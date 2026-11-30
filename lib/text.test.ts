@@ -1,11 +1,13 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { defaultEditionLangs } from "./langs";
+import { heuristicJudgment } from "./mock-ember";
 import { pairPrompt, pairVariable, stableArticlePrefix } from "./prompts";
 import { normalizeQuote, quoteAppears } from "./text";
 import { parseWikiUrl, revisionUrl } from "./wikipedia";
 
+describe("quotes and prompts", () => {
 test("accepts any Wikipedia language edition", () => {
   assert.deepEqual(parseWikiUrl("https://en.wikipedia.org/wiki/Ada_Lovelace"), {
     lang: "en",
@@ -105,4 +107,24 @@ test("accepts a verbatim quote after whitespace and dash normalization", () => {
     false
   );
   assert.equal(quoteAppears("too short", "this page says too short words"), false);
+});
+
+test("normalizes curly quotes", () => {
+  assert.equal(normalizeQuote("‘single’"), "'single'");
+  assert.equal(normalizeQuote("“double”"), '"double"');
+  assert.equal(normalizeQuote("‛prime′"), "'prime'");
+});
+
+test("detects a single-year clash and ignores a shared year", () => {
+  const clash = heuristicJudgment(
+    "Victor Marlowe founded the club in 1887.",
+    "Victor Marlowe founded the club in 1889."
+  );
+  assert.equal(clash.contradicts, true);
+  const agreed = heuristicJudgment(
+    "Victor Marlowe founded the club in 1887.",
+    "Victor Marlowe founded the club in 1887."
+  );
+  assert.equal(agreed.contradicts, false);
+});
 });

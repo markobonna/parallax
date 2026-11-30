@@ -44,6 +44,11 @@ export function wordTokens(text: string): string[] {
     .filter(Boolean);
 }
 
+/** Rough token estimate (chars / 4) for holds, ceilings, and mock usage. */
+export function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 4);
+}
+
 /** Content tokens: length >= 4, not stopwords, not all digits. */
 export function contentTokens(text: string): string[] {
   return wordTokens(text).filter(

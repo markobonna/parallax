@@ -5,6 +5,9 @@ import { ContradictionCard } from "@/components/result-view";
 import { formatUsd } from "@/lib/cost";
 import { readLeaderboard } from "@/lib/published";
 
+// Fully dynamic under cacheComponents: render on demand, never prerender.
+export const instant = false;
+
 export default async function LeaderboardPage() {
   await connection();
   const board = await readLeaderboard();

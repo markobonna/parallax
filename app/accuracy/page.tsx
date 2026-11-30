@@ -2,6 +2,9 @@ import { connection } from "next/server";
 
 import { readAccuracy } from "@/lib/published";
 
+// Fully dynamic under cacheComponents: render on demand, never prerender.
+export const instant = false;
+
 function percent(value: number): string {
   return `${Math.round(value * 1000) / 10}%`;
 }

@@ -1,4 +1,8 @@
 import { retry } from "./retry";
+import { estimateTokens } from "./text";
+
+/** Refuse prompts estimated above this: stays in the base price tier. */
+export const SAFETY_CEILING_TOKENS = 150_000;
 
 export class RetryableError extends Error {
   constructor(message: string) {
@@ -75,6 +79,12 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
   data: T;
   usage: EmberUsage;
 }> {
+  const promptTokens = estimateTokens(opts.input);
+  if (promptTokens > SAFETY_CEILING_TOKENS) {
+    throw new Error(
+      `Prompt estimated at ${promptTokens} tokens exceeds the ${SAFETY_CEILING_TOKENS}-token safety ceiling.`
+    );
+  }
   const apiKey = process.env.MODEL_API_KEY ?? "";
   if (!apiKey) throw new Error("MODEL_API_KEY is not set.");
   let nested = false;

@@ -5,6 +5,9 @@ import { ResultView } from "@/components/result-view";
 import { getResult } from "@/lib/pipeline";
 import { resolveStore } from "@/lib/services";
 
+// Fully dynamic under cacheComponents: render on demand, never prerender.
+export const instant = false;
+
 export default async function SharedResultPage({
   params,
 }: {

@@ -13,11 +13,14 @@ import {
   CUE_GROUPS,
   STOPWORDS,
   contentTokens,
+  estimateTokens,
   extractNumbers,
   quoteAppears,
   sharedCueGroup,
   wordTokens,
 } from "./text";
+
+export { estimateTokens };
 import type { CheckMode } from "./types";
 import type { ArticleSection } from "./wikipedia";
 
@@ -39,10 +42,6 @@ export function mockDelayMs(): number {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
 }
 
 const seenPrefixes = new Set<string>();

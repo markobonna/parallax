@@ -8,16 +8,22 @@ export function formatUsd(value: number): string {
 /** Ember USD per 1M tokens at the base tier (prompts up to 200K tokens). */
 export const EMBER_USD_PER_M = { input: 0.1, output: 0.5, cached: 0.004 };
 
+/** Past this many input tokens the whole request bills at 3x. */
+export const TIER_CUTOFF = 200_000;
+const HIGH_TIER_MULTIPLIER = 3;
+
 export function usageCostUsd(usage: {
   inputTokens: number;
   outputTokens: number;
   cachedTokens: number;
 }): number {
+  const mult = usage.inputTokens > TIER_CUTOFF ? HIGH_TIER_MULTIPLIER : 1;
   const fresh = Math.max(0, usage.inputTokens - usage.cachedTokens);
   return (
-    (fresh * EMBER_USD_PER_M.input +
+    ((fresh * EMBER_USD_PER_M.input +
       usage.cachedTokens * EMBER_USD_PER_M.cached +
-      usage.outputTokens * EMBER_USD_PER_M.output) /
+      usage.outputTokens * EMBER_USD_PER_M.output) *
+      mult) /
     1_000_000
   );
 }

@@ -1,10 +1,11 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { BudgetError, Ledger } from "./ledger";
 import { MemoryStore } from "./store";
 
-test("reserves fail past the cap, releasing frees room", async () => {
+describe("spend ledger", () => {
+test("refuses a reservation that would cross the cap and releases unused holds", async () => {
   const ledger = new Ledger({ store: new MemoryStore(), capUsd: 0.05 });
   await ledger.reserve("a", 0.03);
   await assert.rejects(() => ledger.reserve("b", 0.03), BudgetError);
@@ -18,7 +19,7 @@ test("reserves fail past the cap, releasing frees room", async () => {
   );
 });
 
-test("simulated spend does not consume budget", async () => {
+test("does not let simulated mock spend consume the live cap", async () => {
   const ledger = new Ledger({ store: new MemoryStore(), capUsd: 0.05 });
   await ledger.recordSimulated(1.5);
   const state = await ledger.read();
@@ -27,7 +28,7 @@ test("simulated spend does not consume budget", async () => {
   await ledger.assertRoom(0.04);
 });
 
-test("one run per client at a time, hourly limit enforced", async () => {
+test("stops a second overlapping run from the same network", async () => {
   const ledger = new Ledger({
     store: new MemoryStore(),
     capUsd: 0.05,
@@ -41,10 +42,14 @@ test("one run per client at a time, hourly limit enforced", async () => {
   await assert.rejects(() => ledger.beginRun("hash1"), /hour/);
 });
 
-test("committed spend consumes budget", async () => {
+test("fails closed when the floor itself does not fit", async () => {
   const ledger = new Ledger({ store: new MemoryStore(), capUsd: 0.01 });
-  await ledger.commit("zero", 0.01);
+  await ledger.commit("full", 0.01);
+  await assert.rejects(() => ledger.reserve("extra", 0.00001), BudgetError);
+  await assert.rejects(() => ledger.commit("extra", 0.00001), BudgetError);
   const state = await ledger.read();
   assert.equal(state.spentUsd, 0.01);
-  await assert.rejects(() => ledger.assertRoom(0.001), BudgetError);
+  assert.deepEqual(state.reservations, []);
+  assert.ok(state.entries.some((e) => e.kind === "refuse"));
+});
 });

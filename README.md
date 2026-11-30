@@ -1,16 +1,13 @@
-# Parallax
+# WikiCollide Live
 
 Paste a Wikipedia article. See where Wikipedia contradicts itself — across
 linked articles and across language editions.
 
-A parallax is the apparent shift in an object's position when viewed from two
-different vantage points. Wikipedia is treated as the source of truth, but its
-articles and language editions are written independently and disagree.
 Stanford's CLAIRE paper (EMNLP 2025) estimated at least 3.3% of English
-Wikipedia facts are contradicted somewhere else on Wikipedia. Parallax turns
-that research result into a product: paste any article URL, get back concrete
-contradictions with verbatim quotes from both sides, each clickable back to
-the live page.
+Wikipedia facts are contradicted somewhere else on Wikipedia. WikiCollide
+Live turns that research result into a product: paste any article URL, get
+back concrete contradictions with verbatim quotes from both sides, each
+clickable back to the live page.
 
 Built for the Meta Muse Ember Hackathon — competing for both **Best Frontier
 Build** and **Scale the Real World**.
@@ -20,30 +17,62 @@ Build** and **Scale the Real World**.
 Every AI call in this app goes to Muse Ember (`muse-ember-1.0`) via the Meta
 Model API. No other models, anywhere.
 
-## Setup
+## Local
 
 Requires Node 20+ and pnpm.
 
 ```sh
 pnpm install
-cp .env.example .env.local   # then put your Meta Model API key in it
-pnpm dev                     # http://localhost:4317
+cp .env.example .env.local
+pnpm run dev    # http://127.0.0.1:4317
+pnpm test
+pnpm run typecheck
 ```
+
+Leave `MODEL_API_KEY` empty to run in mock mode: the full pipeline works,
+spend is simulated, and `spentUsd` stays 0.
+
+`data/runtime/` appears on the first check (spend ledger, caches, results)
+and is gitignored. `data/published/` holds committed eval and leaderboard
+snapshots plus shareable results.
+
+## Vercel
+
+```sh
+npx vercel
+```
+
+A plan that stops functions at 10 seconds will not finish a live article
+check — `/api/check` allows up to 60 seconds (`maxDuration = 60`).
+
+On Vercel, `dataDir()` is `/tmp/wikicollide`, which is not shared across
+instances and disappears. `persistenceKind()` is `ephemeral` unless
+`BLOB_READ_WRITE_TOKEN` is set, and live checks are refused there:
+
+`Live Ember checks are refused here because the spend ledger would not persist. Set BLOB_READ_WRITE_TOKEN to a private Vercel Blob store, or run locally.`
+
+Set the Blob token before `MODEL_API_KEY` if the deployment should spend.
+Published JSON under `data/published/` is part of the deployment and is what
+`/accuracy` and `/leaderboard` read; it is not the live ledger.
 
 ## Scripts
 
-| Script            | Command                    |
-| ----------------- | -------------------------- |
-| `pnpm dev`        | `next dev --port 4317`     |
-| `pnpm build`      | `next build`               |
-| `pnpm start`      | `next start --port 4317`   |
-| `pnpm lint`       | `eslint`                   |
-| `pnpm typecheck`  | `tsc --noEmit`             |
-| `pnpm test`       | `tsx --test lib/*.test.ts` |
+| Script          | Command                       |
+| --------------- | ----------------------------- |
+| `pnpm dev`      | `next dev --port 4317`        |
+| `pnpm build`    | `next build`                  |
+| `pnpm start`    | `next start --port 4317`      |
+| `pnpm lint`     | `eslint`                      |
+| `pnpm typecheck` | `tsc --noEmit`               |
+| `pnpm test`     | `tsx --test lib/*.test.ts`    |
+| `pnpm run eval` | `tsx scripts/eval.ts`         |
+| `pnpm run scan` | `tsx scripts/scan-top.ts`     |
+| `pnpm run ledger` | `tsx scripts/ledger.ts`     |
 
 ## Budget
 
 Ember is $0.10/M input and $0.50/M output tokens up to 200K tokens per
-prompt (3x above that). Staying under the $10 credit is part of the
-challenge: keep prompts small, cache fetches, and log every call's tokens
-and cost for the submission trace.
+prompt, 3x above that. Prompts are refused past a 150K-token safety ceiling
+so checks stay in the base tier. The default budget cap is $7 with a $0.25
+per-run cap; staying under the $10 credit is part of the challenge, so every
+call's tokens and cost are logged for the submission trace.

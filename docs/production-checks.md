@@ -18,10 +18,12 @@ Run from the repo root. All four must pass.
 
 | File | Covers |
 | ---- | ------ |
-| `lib/utils.test.ts` | `cn()` joins, conflict resolution, falsy drops |
-| `lib/text.test.ts` | `parseWikiUrl` across editions/hosts/scripts, rejection copy; pair prompts share a model-text prefix without the variable marker; Arabic diacritic and fullwidth quote matching; whitespace/dash verbatim matching |
-| `lib/ledger.test.ts` | Reserve past cap fails, release frees room; simulated spend never touches `spentUsd`; one run per client + hourly limit; commit consumes budget (`BudgetError`) |
-| `lib/cost.test.ts` | `formatUsd` floors and magnitude-scaled decimals |
+| `lib/cost.test.ts` | `Ember pricing`: base rates, cached-as-subset, 3x tier past 200K, worst-case reserves, safety ceiling under the tier |
+| `lib/ledger.test.ts` | `spend ledger`: reserve/release, simulated isolation, overlapping runs, failing closed at a full cap |
+| `lib/pipeline.test.ts` | `check pipeline`: verbatim year clash + free re-check, three mock-heuristic negatives, cross-language verbatim gating |
+| `lib/text.test.ts` | `quotes and prompts`: verbatim/dash/curly/non-Latin normalization, year-clash detection, shared prefix, URL editions |
+
+20 tests total. `pnpm test` must report 20 passing, 0 failing.
 
 ## Manual checks
 

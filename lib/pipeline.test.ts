@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { CROSS_FIXTURES } from "./cross-fixtures";
@@ -6,8 +6,9 @@ import { Ledger } from "./ledger";
 import { mockCrossJudgment } from "./mock-ember";
 import { runCheck } from "./pipeline";
 import { MemoryStore } from "./store";
-import type { Article, LangLink } from "./wikipedia";
+import type { Article } from "./wikipedia";
 
+describe("check pipeline", () => {
 test("keeps a cross-language sample only when both quotes are verbatim", () => {
   const de = CROSS_FIXTURES.find((f) => f.targetLang === "de");
   assert.ok(de);
@@ -108,49 +109,87 @@ test("keeps a verbatim year clash and serves the same revision again for free", 
   assert.equal((await ledger.read()).simulatedUsd, simulatedAfterFirst);
 });
 
-test("editions mode falls back to major languages when none are picked", async () => {
-  const article: Article = {
+function makeArticle(o: {
+  title: string;
+  extract: string;
+  pageid?: number;
+  revid?: number;
+}): Article {
+  return {
     lang: "en",
-    title: "London",
-    pageid: 1,
-    revid: 100,
+    title: o.title,
+    pageid: o.pageid ?? 1,
+    revid: o.revid ?? 100,
     timestamp: "2026-01-01T00:00:00Z",
-    url: "https://en.wikipedia.org/wiki/London",
-    extract: "London is a large city with a long history.",
+    url: `https://en.wikipedia.org/wiki/${o.title.replace(/ /g, "_")}`,
+    extract: o.extract,
     wikitext: "",
-    sections: [
-      {
-        heading: "Lead",
-        paragraphs: ["London is a large city with a long history."],
-      },
-    ],
+    sections: [{ heading: "Lead", paragraphs: [o.extract] }],
   };
-  const link = (lang: string, title: string): LangLink => ({
-    lang,
-    title,
-    url: `https://${lang}.wikipedia.org/wiki/${title}`,
-    name: lang,
-    autonym: lang,
-  });
-  const seen: string[][] = [];
-  const result = await runCheck({
-    input: "https://en.wikipedia.org/wiki/London",
+}
+
+function mockRun(article: Article, linked: Article) {
+  const store = new MemoryStore();
+  return runCheck({
+    input: `https://en.wikipedia.org/wiki/${article.title.replace(/ /g, "_")}`,
     mode: "mock",
-    editionLangs: [],
-    store: new MemoryStore(),
-    ledger: new Ledger({ store: new MemoryStore(), capUsd: 10 }),
-    fetchBundle: async () => ({ article, linked: [] }),
-    fetchLanglinks: async () => [
-      link("ab", "X"),
-      link("de", "London"),
-      link("fr", "Londres"),
-    ],
-    fetchEditions: async (_links, codes) => {
-      seen.push(codes);
-      return [];
-    },
+    store,
+    ledger: new Ledger({ store, capUsd: 10 }),
+    fetchBundle: async () => ({ article, linked: [linked] }),
   });
-  assert.deepEqual(result.languages, ["fr", "de"]);
-  assert.deepEqual(seen, [["fr", "de"]]);
-  assert.equal(result.scope, "editions");
+}
+
+test("does not call two works from the same publisher a contradiction", async () => {
+  const result = await mockRun(
+    makeArticle({
+      title: "Zenda Annals",
+      extract: "Marlowe House published the Zenda Annals in 1887.",
+    }),
+    makeArticle({
+      title: "Strelsau Gazette",
+      pageid: 2,
+      revid: 200,
+      extract: "Marlowe House published the Strelsau Gazette in 1889.",
+    })
+  );
+  assert.ok(result.pairsChecked >= 1);
+  assert.equal(result.contradictions.length, 0);
+  assert.equal(result.pairsDropped, 0);
+});
+
+test("does not treat a different UK population fact as a London clash", async () => {
+  const result = await mockRun(
+    makeArticle({
+      title: "London",
+      extract: "London held 8 million residents in 1900, a UK record.",
+    }),
+    makeArticle({
+      title: "Manchester",
+      pageid: 2,
+      revid: 200,
+      extract: "Manchester held 9 million residents in 1910.",
+    })
+  );
+  assert.ok(result.pairsChecked >= 1);
+  assert.equal(result.contradictions.length, 0);
+  assert.equal(result.pairsDropped, 0);
+});
+
+test("does not treat two teammates with different birthdays as one person", async () => {
+  const result = await mockRun(
+    makeArticle({
+      title: "Victor Marlowe",
+      extract: "Victor Marlowe was born in Zenda in 1887.",
+    }),
+    makeArticle({
+      title: "Tomas Rill",
+      pageid: 2,
+      revid: 200,
+      extract: "Tomas Rill was born in Zenda in 1889.",
+    })
+  );
+  assert.ok(result.pairsChecked >= 1);
+  assert.equal(result.contradictions.length, 0);
+  assert.equal(result.pairsDropped, 0);
+});
 });

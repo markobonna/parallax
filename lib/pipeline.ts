@@ -21,6 +21,7 @@ import {
   resolveMode,
 } from "./mock-ember";
 import { extractPrompt, pairPrompt } from "./prompts";
+import { persistenceKind } from "./services";
 import { FileStore, publishedDir, type Store } from "./store";
 import { normalizeQuote, quoteAppears } from "./text";
 import type {
@@ -146,6 +147,12 @@ function parseInput(input: string): WikiRef {
 
 export async function runCheck(opts: RunCheckOptions): Promise<CheckResult> {
   const mode = opts.mode && opts.mode !== "auto" ? opts.mode : resolveMode();
+  if (mode === "live" && persistenceKind() === "ephemeral") {
+    throw new Error(
+      "Live Ember checks are refused here because the spend ledger would not persist. " +
+        "Set BLOB_READ_WRITE_TOKEN to a private Vercel Blob store, or run locally."
+    );
+  }
   const store = opts.store ?? new FileStore();
   const ledger = opts.ledger ?? new Ledger({ store, capUsd: budgetCapUsd() });
   const ipHash = opts.ip ? hashIp(opts.ip) : null;
