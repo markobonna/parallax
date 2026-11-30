@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { formatUsd, usageCostUsd } from "./cost";
-import type { EmberUsage } from "./ember";
+import { emberModelId, type EmberUsage } from "./ember";
+import { MAJOR_LANGS, defaultEditionLangs } from "./langs";
 import { BudgetError, Ledger, hashIp } from "./ledger";
 import { selectEditionPairs, selectLinkedPairs } from "./lexical";
 import {
@@ -18,62 +19,34 @@ import {
   mockExtractClaims,
   mockJudgePair,
   resolveMode,
-  type CheckMode,
 } from "./mock-ember";
 import { extractPrompt, pairPrompt } from "./prompts";
 import { FileStore, publishedDir, type Store } from "./store";
 import { normalizeQuote, quoteAppears } from "./text";
+import type {
+  CheckMode,
+  CheckResult,
+  Contradiction,
+  CostTotals,
+  ProgressEvent,
+  StoppedReason,
+} from "./types";
 import {
   articleForModel,
+  extractLinks,
   fetchBundle as liveFetchBundle,
   fetchEditions as liveFetchEditions,
   fetchLanglinks as liveFetchLanglinks,
   parseWikiUrl,
+  revisionUrl,
+  sectionUrl,
   type Article,
+  type LangLink,
   type WikiBundle,
   type WikiRef,
 } from "./wikipedia";
 
-export type StoppedReason = "budget" | "cancelled" | null;
-
-export type FindingCard = {
-  id: string;
-  claim: string;
-  claimQuote: string;
-  claimSection: string;
-  quoteA: string;
-  quoteB: string;
-  quoteBTranslation: string;
-  explanation: string;
-  confidence: number;
-  inconsistencyType: string;
-  sourceA: { title: string; lang: string; url: string; revid: number };
-  sourceB: { title: string; lang: string; url: string; revid: number };
-};
-
-export type CheckCost = {
-  usd: number;
-  simulated: boolean;
-  inputTokens: number;
-  outputTokens: number;
-  cachedTokens: number;
-  reasoningTokens: number;
-};
-
-export type CheckResult = {
-  id: string;
-  mode: CheckMode;
-  cached: boolean;
-  article: { lang: string; title: string; url: string; pageid: number; revid: number };
-  cards: FindingCard[];
-  notes: string[];
-  cost: CheckCost;
-  stoppedReason: StoppedReason;
-};
-
-export type CheckEvent = { type: "dropped"; count: number };
-
-export function blankCost(simulated: boolean): CheckCost {
+export function blankCost(simulated: boolean): CostTotals {
   return {
     usd: 0,
     simulated,
@@ -81,6 +54,7 @@ export function blankCost(simulated: boolean): CheckCost {
     outputTokens: 0,
     cachedTokens: 0,
     reasoningTokens: 0,
+    calls: 0,
   };
 }
 
@@ -121,7 +95,7 @@ export function runCapUsd(): number {
 
 export function budgetCapUsd(): number {
   const n = Number(process.env.WIKICOLLIDE_BUDGET_USD);
-  return Number.isFinite(n) && n > 0 ? n : 10;
+  return Number.isFinite(n) && n > 0 ? n : 7;
 }
 
 export type RunCheckOptions = {
@@ -138,7 +112,7 @@ export type RunCheckOptions = {
   fetchBundle?: (ref: WikiRef, maxLinks?: number) => Promise<WikiBundle>;
   fetchLanglinks?: typeof liveFetchLanglinks;
   fetchEditions?: typeof liveFetchEditions;
-  onEvent?: (event: CheckEvent) => void;
+  onEvent?: (event: ProgressEvent) => void;
 };
 
 const RESULT_ID_RE = /^[\w-]{4,40}$/;
@@ -190,9 +164,21 @@ async function runInner(
   ledger: Ledger
 ): Promise<CheckResult> {
   const id = randomBytes(6).toString("base64url");
+  const emit = (event: ProgressEvent) => opts.onEvent?.(event);
   const ref = parseInput(opts.input);
+  const editionsMode = opts.editionLangs !== undefined;
+  const explicitCodes = editionsMode ? [...new Set(opts.editionLangs!)].sort() : [];
+  const maxLinks = editionsMode ? 0 : (opts.maxLinks ?? 60);
+
+  emit({
+    type: "stage",
+    stage: "fetch",
+    detail: editionsMode
+      ? `Fetching ${ref.title} and its editions…`
+      : `Fetching ${ref.title} and up to ${maxLinks} linked pages…`,
+  });
   const doFetchBundle = opts.fetchBundle ?? liveFetchBundle;
-  const bundle = await doFetchBundle(ref, opts.maxLinks ?? 60);
+  const bundle = await doFetchBundle(ref, maxLinks);
   const article = bundle.article;
   const modelText = articleForModel(article);
   const promptArticle = {
@@ -202,24 +188,33 @@ async function runInner(
     modelText,
   };
 
-  const editionsMode = !!opts.editionLangs?.length;
-  const langsPart = editionsMode
-    ? [...new Set(opts.editionLangs!)].sort().join("-")
-    : "links";
-  const key = cacheKey(mode, article.lang, langsPart, article.pageid, article.revid);
+  const doFetchLanglinks = opts.fetchLanglinks ?? liveFetchLanglinks;
+  const doFetchEditions = opts.fetchEditions ?? liveFetchEditions;
+  let codes = explicitCodes;
+  let langlinks: LangLink[] | null = null;
+  if (editionsMode && codes.length === 0) {
+    langlinks = await doFetchLanglinks({ lang: article.lang, title: article.title });
+    codes = defaultEditionLangs(
+      langlinks.map((l) => l.lang),
+      article.lang,
+      MAJOR_LANGS.length
+    );
+  }
 
+  const langsPart = editionsMode ? codes.join("-") : "links";
+  const key = cacheKey(mode, article.lang, langsPart, article.pageid, article.revid);
   const hit = await store.get(key);
   if (hit !== null) {
     const stored = JSON.parse(hit) as CheckResult;
-    const original = stored.cost.usd;
-    const simulated = stored.cost.simulated;
+    emit({ type: "cached" });
     return {
       ...stored,
       cached: true,
       cost: blankCost(mode === "mock"),
       notes: [
         `No new spend. Revision ${article.revid} was already checked. ` +
-          `The first pass cost ${formatUsd(original)}${simulated ? " simulated" : ""}.`,
+          `The first pass cost ${formatUsd(stored.cost.usd)}` +
+          `${stored.cost.simulated ? " simulated" : ""}.`,
         ...stored.notes,
       ],
     };
@@ -227,15 +222,23 @@ async function runInner(
 
   let editions: Article[] = [];
   if (editionsMode) {
-    const codes = [...new Set(opts.editionLangs!)].sort();
-    const doFetchLanglinks = opts.fetchLanglinks ?? liveFetchLanglinks;
-    const doFetchEditions = opts.fetchEditions ?? liveFetchEditions;
-    const langlinks = await doFetchLanglinks({
-      lang: article.lang,
-      title: article.title,
-    });
+    langlinks ??= await doFetchLanglinks({ lang: article.lang, title: article.title });
     editions = await doFetchEditions(langlinks, codes, codes.length);
+    emit({ type: "fetched", done: editions.length, total: editions.length });
+  } else {
+    emit({
+      type: "fetched",
+      done: bundle.linked.length,
+      total: bundle.linked.length,
+    });
   }
+  emit({
+    type: "article",
+    title: article.title,
+    url: article.url,
+    revid: article.revid,
+    linked: editionsMode ? editions.length : bundle.linked.length,
+  });
 
   const guard = new SpendGuard(opts.runCap ?? runCapUsd());
   const notes: string[] = [];
@@ -246,9 +249,10 @@ async function runInner(
     );
   }
   const cost = blankCost(mode === "mock");
+  let pairsChecked = 0;
   let pairsDropped = 0;
   let stoppedReason: StoppedReason = null;
-  const cards: FindingCard[] = [];
+  const contradictions: Contradiction[] = [];
   const seenCards = new Set<string>();
 
   type CallOutcome<T> =
@@ -295,6 +299,8 @@ async function runInner(
     cost.outputTokens += result.usage.outputTokens;
     cost.cachedTokens += result.usage.cachedTokens;
     cost.reasoningTokens += result.usage.reasoningTokens;
+    cost.calls += 1;
+    emit({ type: "cost", cost: { ...cost } });
     return { ok: true, value: result.value };
   };
 
@@ -306,7 +312,9 @@ async function runInner(
     }
     const result: CheckResult = {
       id,
+      createdAt: new Date().toISOString(),
       mode,
+      model: mode === "live" ? emberModelId() : "mock",
       cached: false,
       article: {
         lang: article.lang,
@@ -314,11 +322,22 @@ async function runInner(
         url: article.url,
         pageid: article.pageid,
         revid: article.revid,
+        timestamp: article.timestamp,
       },
-      cards,
-      notes,
+      linkedConsidered: editionsMode
+        ? 0
+        : extractLinks(article.wikitext, article.title, maxLinks).length,
+      linkedFetched: editionsMode ? 0 : bundle.linked.length,
+      claims: keptClaims,
+      pairsChecked,
+      pairsDropped,
+      contradictions,
       cost,
+      notes,
+      truncated: stoppedReason !== null,
       stoppedReason,
+      scope: editionsMode ? "editions" : "links",
+      ...(editionsMode ? { languages: codes } : {}),
     };
     if (stoppedReason === null && !opts.signal?.aborted) {
       await store.set(key, JSON.stringify(result));
@@ -327,6 +346,7 @@ async function runInner(
     return result;
   };
 
+  emit({ type: "stage", stage: "extract", detail: "Extracting atomic claims…" });
   const extractPromptText = extractPrompt(promptArticle);
   const extracted = await guardedCall<AtomicClaim[]>(
     `extract-${id}`,
@@ -357,10 +377,12 @@ async function runInner(
       `${droppedClaims} extracted claim(s) dropped because the quote was not verbatim in the fetched article.`
     );
   }
+  emit({ type: "claims", count: keptClaims.length });
 
   type PairJob = {
     claim: AtomicClaim;
     passageText: string;
+    passageSection: string;
     otherTitle: string;
     otherLang: string;
     otherUrl: string;
@@ -378,6 +400,7 @@ async function runInner(
     jobs = selected.map((s) => ({
       claim: keptClaims[s.claimIndex],
       passageText: s.passage,
+      passageSection: s.section,
       otherTitle: bundle.linked[s.pageIndex].title,
       otherLang: article.lang,
       otherUrl: bundle.linked[s.pageIndex].url,
@@ -390,6 +413,7 @@ async function runInner(
     jobs = selected.map((s) => ({
       claim: keptClaims[s.claimIndex],
       passageText: s.passage,
+      passageSection: "Lead",
       otherTitle: editions[s.editionIndex].title,
       otherLang: editions[s.editionIndex].lang,
       otherUrl: editions[s.editionIndex].url,
@@ -399,6 +423,8 @@ async function runInner(
     }));
   }
 
+  emit({ type: "stage", stage: "judge", detail: `Judging ${jobs.length} pair(s)…` });
+  emit({ type: "checks", done: 0, total: jobs.length, inflight: 0 });
   for (const [i, job] of jobs.entries()) {
     if (opts.signal?.aborted) {
       stoppedReason = "cancelled";
@@ -450,6 +476,7 @@ async function runInner(
       stoppedReason = "budget";
       break;
     }
+    pairsChecked += 1;
     const verdict = judged.value;
     const quotesOk =
       quoteAppears(verdict.quoteA, article.extract) &&
@@ -458,36 +485,39 @@ async function runInner(
       const dedupKey = `${normalizeQuote(verdict.quoteA)}||${normalizeQuote(verdict.quoteB)}`;
       if (!seenCards.has(dedupKey)) {
         seenCards.add(dedupKey);
-        cards.push({
-          id: `card-${cards.length + 1}`,
+        const translation =
+          job.otherLang === "en" ? "" : verdict.quoteBTranslation;
+        const contradiction: Contradiction = {
+          id: `card-${contradictions.length + 1}`,
           claim: job.claim.text,
           claimQuote: job.claim.quote,
           claimSection: job.claim.section,
           quoteA: verdict.quoteA,
           quoteB: verdict.quoteB,
-          quoteBTranslation:
-            job.otherLang === "en" ? "" : verdict.quoteBTranslation,
+          ...(translation ? { quoteBTranslation: translation } : {}),
+          titleA: article.title,
+          titleB: job.otherTitle,
+          sectionUrlA: sectionUrl(article.url, job.claim.section),
+          sectionUrlB: sectionUrl(job.otherUrl, job.passageSection),
+          revisionUrlA: revisionUrl(article.url, article.revid),
+          revisionUrlB: revisionUrl(job.otherUrl, job.otherRevid),
+          revidA: article.revid,
+          revidB: job.otherRevid,
+          langA: article.lang,
+          langB: job.otherLang,
           explanation: verdict.explanation,
           confidence: verdict.confidence,
           inconsistencyType: verdict.inconsistencyType,
-          sourceA: {
-            title: article.title,
-            lang: article.lang,
-            url: article.url,
-            revid: article.revid,
-          },
-          sourceB: {
-            title: job.otherTitle,
-            lang: job.otherLang,
-            url: job.otherUrl,
-            revid: job.otherRevid,
-          },
-        });
+          source: mode === "mock" ? "mock" : "ember",
+        };
+        contradictions.push(contradiction);
+        emit({ type: "contradiction", contradiction: { ...contradiction } });
       }
     } else if (verdict.contradicts) {
       pairsDropped += 1;
-      opts.onEvent?.({ type: "dropped", count: pairsDropped });
+      emit({ type: "dropped", count: pairsDropped });
     }
+    emit({ type: "checks", done: i + 1, total: jobs.length, inflight: 0 });
   }
 
   return finish();

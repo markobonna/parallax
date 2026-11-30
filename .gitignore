@@ -134,3 +134,6 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local spend ledger, caches, and results (data/published/ is committed)
+data/runtime/

@@ -39,7 +39,7 @@ type ResponsesPayload = {
   error?: { message?: string; code?: string };
 };
 
-function modelId(): string {
+export function emberModelId(): string {
   return process.env.WIKICOLLIDE_MODEL ?? "muse-ember-1.0";
 }
 
@@ -60,7 +60,7 @@ function requestBody(opts: EmberCallOptions, nested: boolean): Record<string, un
         schema: opts.schema,
       };
   return {
-    model: modelId(),
+    model: emberModelId(),
     input: opts.input,
     reasoning: { effort: opts.effort },
     max_output_tokens: opts.maxOutputTokens,

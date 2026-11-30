@@ -6,7 +6,7 @@ import { Ledger } from "./ledger";
 import { mockCrossJudgment } from "./mock-ember";
 import { runCheck } from "./pipeline";
 import { MemoryStore } from "./store";
-import type { Article } from "./wikipedia";
+import type { Article, LangLink } from "./wikipedia";
 
 test("keeps a cross-language sample only when both quotes are verbatim", () => {
   const de = CROSS_FIXTURES.find((f) => f.targetLang === "de");
@@ -87,8 +87,16 @@ test("keeps a verbatim year clash and serves the same revision again for free", 
   };
   const first = await runCheck(opts);
   assert.equal(first.cached, false);
-  assert.equal(first.cards.length, 1);
-  assert.ok(first.cards[0].quoteB.includes("1815"));
+  assert.equal(first.contradictions.length, 1);
+  assert.ok(first.contradictions[0].quoteB.includes("1815"));
+  assert.equal(first.contradictions[0].source, "mock");
+  assert.equal(first.scope, "links");
+  assert.equal(first.pairsChecked, 1);
+  assert.equal(first.pairsDropped, 0);
+  assert.equal(first.claims.length, 1);
+  assert.equal(first.cost.calls, 2);
+  assert.equal(first.truncated, false);
+  assert.equal(first.stoppedReason, null);
   assert.equal((await ledger.read()).spentUsd, 0);
   const simulatedAfterFirst = (await ledger.read()).simulatedUsd;
   assert.ok(simulatedAfterFirst > 0);
@@ -98,4 +106,51 @@ test("keeps a verbatim year clash and serves the same revision again for free", 
   assert.equal(second.cost.usd, 0);
   assert.ok(second.notes[0].startsWith("No new spend."));
   assert.equal((await ledger.read()).simulatedUsd, simulatedAfterFirst);
+});
+
+test("editions mode falls back to major languages when none are picked", async () => {
+  const article: Article = {
+    lang: "en",
+    title: "London",
+    pageid: 1,
+    revid: 100,
+    timestamp: "2026-01-01T00:00:00Z",
+    url: "https://en.wikipedia.org/wiki/London",
+    extract: "London is a large city with a long history.",
+    wikitext: "",
+    sections: [
+      {
+        heading: "Lead",
+        paragraphs: ["London is a large city with a long history."],
+      },
+    ],
+  };
+  const link = (lang: string, title: string): LangLink => ({
+    lang,
+    title,
+    url: `https://${lang}.wikipedia.org/wiki/${title}`,
+    name: lang,
+    autonym: lang,
+  });
+  const seen: string[][] = [];
+  const result = await runCheck({
+    input: "https://en.wikipedia.org/wiki/London",
+    mode: "mock",
+    editionLangs: [],
+    store: new MemoryStore(),
+    ledger: new Ledger({ store: new MemoryStore(), capUsd: 10 }),
+    fetchBundle: async () => ({ article, linked: [] }),
+    fetchLanglinks: async () => [
+      link("ab", "X"),
+      link("de", "London"),
+      link("fr", "Londres"),
+    ],
+    fetchEditions: async (_links, codes) => {
+      seen.push(codes);
+      return [];
+    },
+  });
+  assert.deepEqual(result.languages, ["fr", "de"]);
+  assert.deepEqual(seen, [["fr", "de"]]);
+  assert.equal(result.scope, "editions");
 });

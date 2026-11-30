@@ -5,6 +5,8 @@
  * Only this module talks to *.wikipedia.org / wikimedia.org.
  */
 
+import { UserInputError } from "./errors";
+
 export const WIKI_USER_AGENT =
   "WikiCollideLive/0.1 (educational research demo; corpus inconsistency check; contact: local)";
 
@@ -91,9 +93,9 @@ export function apiFor(lang: string): string {
 
 export function parseWikiUrl(input: string): WikiRef {
   const raw = input.trim();
-  if (!raw) throw new Error("Paste a Wikipedia article URL.");
-  const fail = (reason: string): Error =>
-    new Error(`${reason} Not a Wikipedia article URL. ${URL_EXAMPLES}`);
+  if (!raw) throw new UserInputError("Paste a Wikipedia article URL.");
+  const fail = (reason: string): UserInputError =>
+    new UserInputError(`${reason} Not a Wikipedia article URL. ${URL_EXAMPLES}`);
   const withScheme = raw.includes("://") ? raw : `https://${raw}`;
   let url: URL;
   try {

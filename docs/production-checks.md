@@ -27,10 +27,17 @@ Run from the repo root. All four must pass.
 
 - `pnpm dev`, open `http://127.0.0.1:4317`: 8px `#e23b14` stripe on the
   left edge, paper `#f3eadc` behind the type.
+- Status endpoint:
+  `curl -s http://127.0.0.1:4317/api/status` shows `"mode":"mock"` with no
+  key set, `"spentUsd":0`, `"totalCapUsd":7`.
 - Editions endpoint:
   `curl -s "http://127.0.0.1:4317/api/editions?url=https://fr.wikipedia.org/wiki/Londres"`
-  returns `sourceLang: "fr"`, English among `selected: true`, French absent,
-  at most 80 entries.
+  returns `sourceLang: "fr"`, `title`, English among `selected: true`,
+  French absent, at most 80 entries.
+- Check endpoint rejects bad input as JSON, not SSE:
+  `curl -s -X POST http://127.0.0.1:4317/api/check -H 'Content-Type: application/json' -d '{"url":"https://example.com/wiki/Nope"}'`
+  returns 400 with an `error` field. A valid URL returns
+  `text/event-stream` frames ending in `{ type: "done", result }`.
 - Every AI call in the app goes to Muse Ember (`muse-ember-1.0`) via
   `MODEL_API_BASE` (default `https://api.meta.ai/v1`). No other models.
   Key comes from `MODEL_API_KEY` in `.env.local` (see `.env.example` for

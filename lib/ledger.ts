@@ -1,14 +1,10 @@
 import { createHash } from "node:crypto";
 
 import { formatUsd } from "./cost";
+import { BudgetError, RateLimitError } from "./errors";
 import type { Store } from "./store";
 
-export class BudgetError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "BudgetError";
-  }
-}
+export { BudgetError };
 
 export type LedgerEntryKind = "charge" | "simulate" | "release" | "refuse";
 
@@ -207,7 +203,7 @@ export class Ledger {
       state.inflightByIp[ipHash] = (state.inflightByIp[ipHash] ?? 0) + 1;
       return state;
     });
-    if (failed) throw new Error(failed);
+    if (failed) throw new RateLimitError(failed);
   }
 
   async endRun(ipHash: string): Promise<void> {

@@ -30,3 +30,55 @@ export function defaultEditionLangs(
   }
   return out;
 }
+
+export const LABELS: Record<string, string> = {
+  en: "English",
+  fr: "French",
+  de: "German",
+  es: "Spanish",
+  it: "Italian",
+  pt: "Portuguese",
+  ja: "Japanese",
+  zh: "Chinese",
+  ru: "Russian",
+  ar: "Arabic",
+  nl: "Dutch",
+  pl: "Polish",
+  uk: "Ukrainian",
+  sv: "Swedish",
+  ca: "Catalan",
+  no: "Norwegian",
+  fi: "Finnish",
+  da: "Danish",
+  hu: "Hungarian",
+  cs: "Czech",
+  ro: "Romanian",
+  el: "Greek",
+  he: "Hebrew",
+  hi: "Hindi",
+  ko: "Korean",
+  th: "Thai",
+  vi: "Vietnamese",
+  id: "Indonesian",
+  ms: "Malay",
+  tr: "Turkish",
+  fa: "Persian",
+  ur: "Urdu",
+  bn: "Bengali",
+  ta: "Tamil",
+  te: "Telugu",
+  mr: "Marathi",
+  sw: "Swahili",
+  simple: "Simple English",
+  eo: "Esperanto",
+  la: "Latin",
+};
+
+export function languageLabel(code: string, autonym?: string): string {
+  if (autonym) return autonym;
+  return LABELS[code] ?? code;
+}
+
+export function languageBadge(code: string): string {
+  return code.toUpperCase();
+}

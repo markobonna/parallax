@@ -18,9 +18,8 @@ import {
   sharedCueGroup,
   wordTokens,
 } from "./text";
+import type { CheckMode } from "./types";
 import type { ArticleSection } from "./wikipedia";
-
-export type CheckMode = "mock" | "live";
 
 export function resolveMode(): CheckMode {
   const raw = process.env.WIKICOLLIDE_MODE ?? "auto";

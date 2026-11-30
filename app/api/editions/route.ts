@@ -1,19 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 
+import { statusFor } from "@/lib/errors";
 import { MAJOR_LANGS } from "@/lib/langs";
 import { fetchLanglinks, parseWikiUrl } from "@/lib/wikipedia";
 
 const MAJOR_ORDER = new Map(MAJOR_LANGS.map((lang, i) => [lang, i]));
 
-export async function GET(req: Request) {
+export async function GET(req: Request): Promise<Response> {
+  await connection();
   const raw = new URL(req.url).searchParams.get("url") ?? "";
-  let ref;
   try {
-    ref = parseWikiUrl(raw);
-  } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 400 });
-  }
-  try {
+    const ref = parseWikiUrl(raw);
     const links = await fetchLanglinks(ref);
     const available = new Set(links.map((l) => l.lang));
     const selected = new Set(
@@ -28,8 +25,11 @@ export async function GET(req: Request) {
           a.lang.localeCompare(b.lang)
       )
       .slice(0, 80);
-    return NextResponse.json({ sourceLang: ref.lang, editions });
+    return NextResponse.json({ sourceLang: ref.lang, title: ref.title, editions });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 502 });
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : String(e) },
+      { status: statusFor(e) }
+    );
   }
 }
