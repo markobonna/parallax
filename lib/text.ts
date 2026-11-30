@@ -24,7 +24,7 @@ export const CUE_GROUPS: string[][] = [
   ["elected", "inaugurated"],
 ];
 
-const STOPWORDS = new Set(
+export const STOPWORDS = new Set(
   (
     "a about above after again against all also always am an and any are around " +
     "as at away be became because become been before being below between both but by " +
