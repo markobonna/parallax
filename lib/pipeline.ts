@@ -106,7 +106,7 @@ export type RunCheckOptions = {
   maxPairs?: number;
   runCap?: number;
   signal?: AbortSignal;
-  clientIp?: string;
+  ip?: string | null;
   store?: Store;
   ledger?: Ledger;
   fetchBundle?: (ref: WikiRef, maxLinks?: number) => Promise<WikiBundle>;
@@ -148,7 +148,7 @@ export async function runCheck(opts: RunCheckOptions): Promise<CheckResult> {
   const mode = opts.mode && opts.mode !== "auto" ? opts.mode : resolveMode();
   const store = opts.store ?? new FileStore();
   const ledger = opts.ledger ?? new Ledger({ store, capUsd: budgetCapUsd() });
-  const ipHash = opts.clientIp ? hashIp(opts.clientIp) : null;
+  const ipHash = opts.ip ? hashIp(opts.ip) : null;
   if (ipHash) await ledger.beginRun(ipHash);
   try {
     return await runInner(opts, mode, store, ledger);

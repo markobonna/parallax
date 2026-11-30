@@ -1,10 +1,29 @@
+import Link from "next/link";
 import { connection } from "next/server";
 
+import { ContradictionCard } from "@/components/result-view";
+import { formatUsd } from "@/lib/cost";
 import { readLeaderboard } from "@/lib/published";
 
 export default async function LeaderboardPage() {
   await connection();
   const board = await readLeaderboard();
+  if (!board) {
+    return (
+      <section className="px-5 py-12 sm:px-10">
+        <p className="text-sm font-semibold uppercase tracking-widest text-ember">
+          Leaderboard
+        </p>
+        <h1 className="mt-2 font-serif text-5xl">Most contradicted.</h1>
+        <p className="mt-8 border border-line bg-white/40 p-5">
+          No published runs yet. Run <code>pnpm run scan</code> or{" "}
+          <code>pnpm run scan -- --dry-run</code> to generate one.
+        </p>
+      </section>
+    );
+  }
+  const withCards = board.entries.filter((e) => e.contradictionCount > 0);
+  const quiet = board.entries.filter((e) => e.contradictionCount === 0);
   return (
     <section className="px-5 py-12 sm:px-10">
       <p className="text-sm font-semibold uppercase tracking-widest text-ember">
@@ -12,40 +31,72 @@ export default async function LeaderboardPage() {
       </p>
       <h1 className="mt-2 font-serif text-5xl">Most contradicted.</h1>
       <p className="mt-4 max-w-2xl text-ink-soft">
-        Articles ranked by verified contradictions found across their linked
-        pages and editions.
+        {board.day} · {board.articlesScanned} of {board.articlesRequested}{" "}
+        articles · {board.contradictions} contradictions ·{" "}
+        {formatUsd(board.costUsd)} {board.simulated ? "simulated" : "live"} ·
+        estimated {formatUsd(board.estimateUsd)}
+        {board.stopped ? ` · stopped: ${board.stopped}` : ""}
       </p>
-      {!board || board.entries.length === 0 ? (
+      {board.entries.length === 0 ? (
         <p className="mt-8 border border-line bg-white/40 p-5">
-          No published runs yet. The first scan will appear here.
+          Row detail is unavailable in this snapshot. Run{" "}
+          <code>pnpm run scan</code> to regenerate it with rows.
         </p>
       ) : (
-        <div className="mt-8">
-          <ol>
-            {board.entries.map((entry) => (
-              <li
-                key={`${entry.lang}:${entry.title}`}
-                className="flex items-baseline justify-between gap-4 border-b border-line py-3"
-              >
-                <a
-                  href={entry.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium underline decoration-ember decoration-2 underline-offset-4"
-                >
-                  {entry.title}
-                </a>
-                <span className="shrink-0 text-sm text-ink-soft">
-                  {entry.contradictions} contradiction
-                  {entry.contradictions === 1 ? "" : "s"}
-                </span>
-              </li>
+        <>
+          <div className="mt-8 grid gap-5">
+            {withCards.map((row) => (
+              <div key={`${row.lang}:${row.title}`}>
+                <p className="mb-3 flex flex-wrap items-baseline gap-x-3">
+                  <a
+                    href={row.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-serif text-2xl underline decoration-ember decoration-2 underline-offset-4"
+                  >
+                    {row.title}
+                  </a>
+                  {row.resultId && (
+                    <Link
+                      href={`/r/${row.resultId}`}
+                      className="text-sm text-ink-soft underline"
+                    >
+                      full result
+                    </Link>
+                  )}
+                </p>
+                <div className="grid gap-5">
+                  {row.top.slice(0, 2).map((c) => (
+                    <ContradictionCard key={c.id} contradiction={c} />
+                  ))}
+                </div>
+              </div>
             ))}
-          </ol>
-          <p className="mt-6 text-sm text-ink-soft">
-            Updated {board.updatedAt}.
-          </p>
-        </div>
+          </div>
+          {quiet.length > 0 && (
+            <div className="mt-10">
+              <h2 className="font-serif text-2xl">Also scanned, nothing kept</h2>
+              <ul className="mt-4">
+                {quiet.map((row) => (
+                  <li
+                    key={`${row.lang}:${row.title}`}
+                    className="border-b border-line py-2 text-ink-soft"
+                  >
+                    <a
+                      href={row.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      {row.title}
+                    </a>
+                    {row.error ? ` · ${row.error}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

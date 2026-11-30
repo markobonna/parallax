@@ -9,7 +9,10 @@
     "start": "next start --port 4317",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/*.test.ts"
+    "test": "tsx --test lib/*.test.ts",
+    "eval": "tsx scripts/eval.ts",
+    "scan": "tsx scripts/scan-top.ts",
+    "ledger": "tsx scripts/ledger.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

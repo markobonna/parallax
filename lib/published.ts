@@ -2,26 +2,52 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { publishedDir } from "./store";
+import type { Contradiction } from "./types";
+
+export type AccuracyMiss = {
+  claimId: string;
+  claimText: string;
+  score: number;
+  retrievalMiss: boolean;
+  note: string;
+};
 
 export type AccuracyReport = {
-  updatedAt: string;
-  dataset: string;
-  pairs: number;
+  generatedAt: string;
+  mode: string;
+  model: string;
+  threshold: number;
   precision: number;
   recall: number;
-  notes: string[];
+  f1: number;
+  auroc: number;
+  tp: number;
+  fp: number;
+  tn: number;
+  fn: number;
+  misses: AccuracyMiss[];
 };
 
 export type LeaderboardEntry = {
   title: string;
   url: string;
   lang: string;
-  contradictions: number;
-  checkedAt: string;
+  contradictionCount: number;
+  top: Contradiction[];
+  resultId?: string;
+  error?: string;
 };
 
 export type Leaderboard = {
-  updatedAt: string;
+  generatedAt: string;
+  day: string;
+  articlesScanned: number;
+  articlesRequested: number;
+  contradictions: number;
+  costUsd: number;
+  simulated: boolean;
+  stopped: string | null;
+  estimateUsd: number;
   entries: LeaderboardEntry[];
 };
 

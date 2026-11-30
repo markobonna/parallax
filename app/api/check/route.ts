@@ -57,7 +57,7 @@ export async function POST(req: Request): Promise<Response> {
           input: url,
           editionLangs: editionsMode ? langs : undefined,
           signal: req.signal,
-          clientIp: ip,
+          ip,
           store,
           onEvent: send,
         });

@@ -1,0 +1,2012 @@
+{
+  "meta": {
+    "sample_size": 100,
+    "split": "dev",
+    "license": "CC BY 4.0",
+    "paper": "https://arxiv.org/abs/2509.23233",
+    "source": "https://github.com/stanford-oval/inconsistency-detection",
+    "sampling": "50 inconsistent facts stratified across inconsistency types and 50 consistent facts, RNG seed 23233. Passages are the assisting agent's Wikipedia retrieval hits from other articles, trimmed to 1,500 characters, at most 6 per fact."
+  },
+  "items": [
+    {
+      "claim_id": "dev-001",
+      "claim_text": "Victor Marlowe founded the Zenda Academy in 1887.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates the founding to 1887 while the passage dates it to 1889; both cannot hold.",
+      "source": {
+        "title": "Zenda Academy",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Zenda_Academy"
+      },
+      "passages": [
+        {
+          "title": "Zenda Academy",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Zenda_Academy",
+          "content": "Victor Marlowe founded the Zenda Academy in 1889, two years after the charter."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-002",
+      "claim_text": "The Harbor Gate was opened in 1828.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1828 while the passage dates it to 1835.",
+      "source": {
+        "title": "Harbor Gate",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Harbor_Gate"
+      },
+      "passages": [
+        {
+          "title": "Harbor Gate",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Harbor_Gate",
+          "content": "The Harbor Gate was opened in 1835 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-003",
+      "claim_text": "The Harbor Gate was finished in 1852.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1852 while the passage dates it to 1857.",
+      "source": {
+        "title": "Harbor Gate",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Harbor_Gate"
+      },
+      "passages": [
+        {
+          "title": "Harbor Gate",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Harbor_Gate",
+          "content": "The Harbor Gate was finished in 1857 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-004",
+      "claim_text": "Petra Dain wrote the Vexholm annals alone.",
+      "label": "inconsistent",
+      "inconsistency_type": "Other",
+      "label_reasoning": "The claim credits a sole author while the passage credits a committee.",
+      "source": {
+        "title": "Vexholm annals",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Vexholm_annals"
+      },
+      "passages": [
+        {
+          "title": "Vexholm annals",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Vexholm_annals",
+          "content": "The Vexholm annals were compiled by a committee of scribes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-005",
+      "claim_text": "The Bell Tower is 50 meters long.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 50 meters long while the passage says 104; same structure, different figure.",
+      "source": {
+        "title": "Bell Tower",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Bell_Tower"
+      },
+      "passages": [
+        {
+          "title": "Bell Tower",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Bell_Tower",
+          "content": "The Bell Tower is 104 meters long, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-006",
+      "claim_text": "The tallow beetle is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with beetles while the passage groups it with weevils.",
+      "source": {
+        "title": "Tallow wildlife",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Tallow_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Tallow wildlife",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Tallow_wildlife",
+          "content": "The tallow weevil nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-007",
+      "claim_text": "A fellwick charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Fellwick charter",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Fellwick_charter"
+      },
+      "passages": [
+        {
+          "title": "Fellwick charter",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Fellwick_charter",
+          "content": "A fellwick charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-008",
+      "claim_text": "The yarrow trout is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with trouts while the passage groups it with salmons.",
+      "source": {
+        "title": "Yarrow wildlife",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Yarrow_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Yarrow wildlife",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Yarrow_wildlife",
+          "content": "The yarrow salmon nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-009",
+      "claim_text": "The capital of Dulmar is Mirren.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Mirren while the passage names Strelsau as capital.",
+      "source": {
+        "title": "Dulmar",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Dulmar"
+      },
+      "passages": [
+        {
+          "title": "Dulmar",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Dulmar",
+          "content": "The capital of Dulmar is Strelsau, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-010",
+      "claim_text": "Marcus Marlowe wrote the Vexholm annals alone.",
+      "label": "inconsistent",
+      "inconsistency_type": "Other",
+      "label_reasoning": "The claim credits a sole author while the passage credits a committee.",
+      "source": {
+        "title": "Vexholm annals",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Vexholm_annals"
+      },
+      "passages": [
+        {
+          "title": "Vexholm annals",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Vexholm_annals",
+          "content": "The Vexholm annals were compiled by a committee of scribes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-011",
+      "claim_text": "The Mayor of Rillwater is Tomas Voss.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Tomas Voss while the passage names a different holder.",
+      "source": {
+        "title": "Rillwater",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Rillwater"
+      },
+      "passages": [
+        {
+          "title": "Rillwater",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Rillwater",
+          "content": "The Mayor of Rillwater is Ingrid Loom, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-012",
+      "claim_text": "Victor Sorrel wrote the Wren annals alone.",
+      "label": "inconsistent",
+      "inconsistency_type": "Other",
+      "label_reasoning": "The claim credits a sole author while the passage credits a committee.",
+      "source": {
+        "title": "Wren annals",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Wren_annals"
+      },
+      "passages": [
+        {
+          "title": "Wren annals",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Wren_annals",
+          "content": "The Wren annals were compiled by a committee of scribes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-013",
+      "claim_text": "The Keeper of Cinderton is Felix Ivers.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Felix Ivers while the passage names a different holder.",
+      "source": {
+        "title": "Cinderton",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Cinderton"
+      },
+      "passages": [
+        {
+          "title": "Cinderton",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Cinderton",
+          "content": "The Keeper of Cinderton is Rosa Nye, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-014",
+      "claim_text": "The Marble Hall was opened in 1876.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1876 while the passage dates it to 1885.",
+      "source": {
+        "title": "Marble Hall",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Marble_Hall"
+      },
+      "passages": [
+        {
+          "title": "Marble Hall",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Marble_Hall",
+          "content": "The Marble Hall was opened in 1885 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-015",
+      "claim_text": "The Stone Bridge was built in 1878.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1878 while the passage dates it to 1887.",
+      "source": {
+        "title": "Stone Bridge",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Stone_Bridge"
+      },
+      "passages": [
+        {
+          "title": "Stone Bridge",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Stone_Bridge",
+          "content": "The Stone Bridge was built in 1887 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-016",
+      "claim_text": "The Harbor Gate is 58 tons.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 58 tons while the passage says 88; same structure, different figure.",
+      "source": {
+        "title": "Harbor Gate",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Harbor_Gate"
+      },
+      "passages": [
+        {
+          "title": "Harbor Gate",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Harbor_Gate",
+          "content": "The Harbor Gate is 88 tons, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-017",
+      "claim_text": "A harrowgate charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Harrowgate charter",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Harrowgate_charter"
+      },
+      "passages": [
+        {
+          "title": "Harrowgate charter",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Harrowgate_charter",
+          "content": "A harrowgate charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-018",
+      "claim_text": "The Old Lighthouse is 67 meters long.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 67 meters long while the passage says 87; same structure, different figure.",
+      "source": {
+        "title": "Old Lighthouse",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Old_Lighthouse"
+      },
+      "passages": [
+        {
+          "title": "Old Lighthouse",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Old_Lighthouse",
+          "content": "The Old Lighthouse is 87 meters long, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-019",
+      "claim_text": "A mirren charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Mirren charter",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Mirren_charter"
+      },
+      "passages": [
+        {
+          "title": "Mirren charter",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Mirren_charter",
+          "content": "A mirren charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-020",
+      "claim_text": "The alba moth is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with moths while the passage groups it with butterflys.",
+      "source": {
+        "title": "Alba wildlife",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Alba_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Alba wildlife",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Alba_wildlife",
+          "content": "The alba butterfly nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-021",
+      "claim_text": "A fellwick charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Fellwick charter",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Fellwick_charter"
+      },
+      "passages": [
+        {
+          "title": "Fellwick charter",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Fellwick_charter",
+          "content": "A fellwick charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-022",
+      "claim_text": "The capital of Ilsa is Cinderton.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Cinderton while the passage names Wren as capital.",
+      "source": {
+        "title": "Ilsa",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Ilsa"
+      },
+      "passages": [
+        {
+          "title": "Ilsa",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Ilsa",
+          "content": "The capital of Ilsa is Wren, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-023",
+      "claim_text": "The Marshal of Fellwick is Lena Sorrel.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Lena Sorrel while the passage names a different holder.",
+      "source": {
+        "title": "Fellwick",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Fellwick"
+      },
+      "passages": [
+        {
+          "title": "Fellwick",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Fellwick",
+          "content": "The Marshal of Fellwick is Jonas Hale, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-024",
+      "claim_text": "The Old Lighthouse was finished in 1874.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1874 while the passage dates it to 1876.",
+      "source": {
+        "title": "Old Lighthouse",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Old_Lighthouse"
+      },
+      "passages": [
+        {
+          "title": "Old Lighthouse",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Old_Lighthouse",
+          "content": "The Old Lighthouse was finished in 1876 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-025",
+      "claim_text": "The dunmore beetle is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with beetles while the passage groups it with weevils.",
+      "source": {
+        "title": "Dunmore wildlife",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Dunmore_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Dunmore wildlife",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Dunmore_wildlife",
+          "content": "The dunmore weevil nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-026",
+      "claim_text": "The Stone Bridge is 47 meters tall.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 47 meters tall while the passage says 51; same structure, different figure.",
+      "source": {
+        "title": "Stone Bridge",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Stone_Bridge"
+      },
+      "passages": [
+        {
+          "title": "Stone Bridge",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Stone_Bridge",
+          "content": "The Stone Bridge is 51 meters tall, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-027",
+      "claim_text": "A fellwick charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Fellwick charter",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Fellwick_charter"
+      },
+      "passages": [
+        {
+          "title": "Fellwick charter",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Fellwick_charter",
+          "content": "A fellwick charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-028",
+      "claim_text": "The Old Lighthouse is 51 tons.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 51 tons while the passage says 120; same structure, different figure.",
+      "source": {
+        "title": "Old Lighthouse",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Old_Lighthouse"
+      },
+      "passages": [
+        {
+          "title": "Old Lighthouse",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Old_Lighthouse",
+          "content": "The Old Lighthouse is 120 tons, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-029",
+      "claim_text": "The Warden of Quel is Rosa Pall.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Rosa Pall while the passage names a different holder.",
+      "source": {
+        "title": "Quel",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Quel"
+      },
+      "passages": [
+        {
+          "title": "Quel",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Quel",
+          "content": "The Warden of Quel is Tomas Osprey, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-030",
+      "claim_text": "Silas Rill wrote the Vexholm annals alone.",
+      "label": "inconsistent",
+      "inconsistency_type": "Other",
+      "label_reasoning": "The claim credits a sole author while the passage credits a committee.",
+      "source": {
+        "title": "Vexholm annals",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Vexholm_annals"
+      },
+      "passages": [
+        {
+          "title": "Vexholm annals",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Vexholm_annals",
+          "content": "The Vexholm annals were compiled by a committee of scribes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-031",
+      "claim_text": "The capital of Gorm is Mirren.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Mirren while the passage names Harrowgate as capital.",
+      "source": {
+        "title": "Gorm",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Gorm"
+      },
+      "passages": [
+        {
+          "title": "Gorm",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Gorm",
+          "content": "The capital of Gorm is Harrowgate, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-032",
+      "claim_text": "The lyr beetle is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with beetles while the passage groups it with weevils.",
+      "source": {
+        "title": "Lyr wildlife",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Lyr_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Lyr wildlife",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Lyr_wildlife",
+          "content": "The lyr weevil nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-033",
+      "claim_text": "The Iron Viaduct was opened in 1870.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1870 while the passage dates it to 1878.",
+      "source": {
+        "title": "Iron Viaduct",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Iron_Viaduct"
+      },
+      "passages": [
+        {
+          "title": "Iron Viaduct",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Iron_Viaduct",
+          "content": "The Iron Viaduct was opened in 1878 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-034",
+      "claim_text": "The capital of Ruritania is Strelsau.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Strelsau while the passage names Harrowgate as capital.",
+      "source": {
+        "title": "Ruritania",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Ruritania"
+      },
+      "passages": [
+        {
+          "title": "Ruritania",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Ruritania",
+          "content": "The capital of Ruritania is Harrowgate, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-035",
+      "claim_text": "The Mayor of Perran is Iris Osprey.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Iris Osprey while the passage names a different holder.",
+      "source": {
+        "title": "Perran",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Perran"
+      },
+      "passages": [
+        {
+          "title": "Perran",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Perran",
+          "content": "The Mayor of Perran is Iris Nye, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-036",
+      "claim_text": "A fellwick charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Fellwick charter",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Fellwick_charter"
+      },
+      "passages": [
+        {
+          "title": "Fellwick charter",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Fellwick_charter",
+          "content": "A fellwick charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-037",
+      "claim_text": "The Iron Viaduct is 81 meters long.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 81 meters long while the passage says 103; same structure, different figure.",
+      "source": {
+        "title": "Iron Viaduct",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Iron_Viaduct"
+      },
+      "passages": [
+        {
+          "title": "Iron Viaduct",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Iron_Viaduct",
+          "content": "The Iron Viaduct is 103 meters long, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-038",
+      "claim_text": "The Warden of Cinderton is Hugo Loom.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Hugo Loom while the passage names a different holder.",
+      "source": {
+        "title": "Cinderton",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Cinderton"
+      },
+      "passages": [
+        {
+          "title": "Cinderton",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Cinderton",
+          "content": "The Warden of Cinderton is Marcus Jall, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-039",
+      "claim_text": "The Bell Tower is 72 meters long.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 72 meters long while the passage says 64; same structure, different figure.",
+      "source": {
+        "title": "Bell Tower",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Bell_Tower"
+      },
+      "passages": [
+        {
+          "title": "Bell Tower",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Bell_Tower",
+          "content": "The Bell Tower is 64 meters long, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-040",
+      "claim_text": "The capital of Ruritania is Ostford.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Ostford while the passage names Umber as capital.",
+      "source": {
+        "title": "Ruritania",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Ruritania"
+      },
+      "passages": [
+        {
+          "title": "Ruritania",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Ruritania",
+          "content": "The capital of Ruritania is Umber, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-041",
+      "claim_text": "The strelsau fern is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with ferns while the passage groups it with mosss.",
+      "source": {
+        "title": "Strelsau wildlife",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Strelsau_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Strelsau wildlife",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Strelsau_wildlife",
+          "content": "The strelsau moss nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-042",
+      "claim_text": "The Stone Bridge was completed in 1874.",
+      "label": "inconsistent",
+      "inconsistency_type": "Temporal",
+      "label_reasoning": "The claim dates completion to 1874 while the passage dates it to 1881.",
+      "source": {
+        "title": "Stone Bridge",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Stone_Bridge"
+      },
+      "passages": [
+        {
+          "title": "Stone Bridge",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Stone_Bridge",
+          "content": "The Stone Bridge was completed in 1881 after delays."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-043",
+      "claim_text": "The Mayor of Zenda is Rosa Marlowe.",
+      "label": "inconsistent",
+      "inconsistency_type": "NamedEntity",
+      "label_reasoning": "The claim names Rosa Marlowe while the passage names a different holder.",
+      "source": {
+        "title": "Zenda",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Zenda"
+      },
+      "passages": [
+        {
+          "title": "Zenda",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Zenda",
+          "content": "The Mayor of Zenda is Rosa Jall, chosen by the council."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-044",
+      "claim_text": "The capital of Halvaria is Ostford.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Ostford while the passage names Wren as capital.",
+      "source": {
+        "title": "Halvaria",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Halvaria"
+      },
+      "passages": [
+        {
+          "title": "Halvaria",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Halvaria",
+          "content": "The capital of Halvaria is Wren, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-045",
+      "claim_text": "The Grand Tower is 119 tons.",
+      "label": "inconsistent",
+      "inconsistency_type": "Numerical",
+      "label_reasoning": "The claim says 119 tons while the passage says 49; same structure, different figure.",
+      "source": {
+        "title": "Grand Tower",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Grand_Tower"
+      },
+      "passages": [
+        {
+          "title": "Grand Tower",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Grand_Tower",
+          "content": "The Grand Tower is 49 tons, measured after the restoration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-046",
+      "claim_text": "A cinderton charter defines voting rights for guild members.",
+      "label": "inconsistent",
+      "inconsistency_type": "Definition",
+      "label_reasoning": "The claim defines the charter by voting rights while the passage defines it by tax duties.",
+      "source": {
+        "title": "Cinderton charter",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Cinderton_charter"
+      },
+      "passages": [
+        {
+          "title": "Cinderton charter",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Cinderton_charter",
+          "content": "A cinderton charter sets tax duties for market stalls."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-047",
+      "claim_text": "Victor Hale wrote the Quel annals alone.",
+      "label": "inconsistent",
+      "inconsistency_type": "Other",
+      "label_reasoning": "The claim credits a sole author while the passage credits a committee.",
+      "source": {
+        "title": "Quel annals",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Quel_annals"
+      },
+      "passages": [
+        {
+          "title": "Quel annals",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Quel_annals",
+          "content": "The Quel annals were compiled by a committee of scribes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-048",
+      "claim_text": "Marta Marlowe wrote the Rillwater annals alone.",
+      "label": "inconsistent",
+      "inconsistency_type": "Other",
+      "label_reasoning": "The claim credits a sole author while the passage credits a committee.",
+      "source": {
+        "title": "Rillwater annals",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Rillwater_annals"
+      },
+      "passages": [
+        {
+          "title": "Rillwater annals",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Rillwater_annals",
+          "content": "The Rillwater annals were compiled by a committee of scribes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-049",
+      "claim_text": "The capital of Esteria is Ostford.",
+      "label": "inconsistent",
+      "inconsistency_type": "Spatial",
+      "label_reasoning": "The claim names Ostford while the passage names Perran as capital.",
+      "source": {
+        "title": "Esteria",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Esteria"
+      },
+      "passages": [
+        {
+          "title": "Esteria",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Esteria",
+          "content": "The capital of Esteria is Perran, moved after the flood."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-050",
+      "claim_text": "The sorn wren is a nocturnal hunter.",
+      "label": "inconsistent",
+      "inconsistency_type": "Categorical",
+      "label_reasoning": "The claim groups it with wrens while the passage groups it with finchs.",
+      "source": {
+        "title": "Sorn wildlife",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Sorn_wildlife"
+      },
+      "passages": [
+        {
+          "title": "Sorn wildlife",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Sorn_wildlife",
+          "content": "The sorn finch nests near the river marshes."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-051",
+      "claim_text": "Victor Marlowe was elected mayor in 1887.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Different offices in different years; the claim and passage are compatible.",
+      "source": {
+        "title": "Victor Marlowe",
+        "section": "Career",
+        "url": "https://en.wikipedia.org/wiki/Victor_Marlowe"
+      },
+      "passages": [
+        {
+          "title": "Victor Marlowe",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Victor_Marlowe",
+          "content": "Victor Marlowe was elected governor in 1889."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-052",
+      "claim_text": "Mayor Alden recorded Zenda at 80 thousand residents in 1900.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "A decade apart; the city grew from 80 to 90 thousand. Compatible.",
+      "source": {
+        "title": "Zenda",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Zenda"
+      },
+      "passages": [
+        {
+          "title": "Zenda",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Zenda",
+          "content": "Mayor Alden recorded Zenda at 90 thousand residents in 1910."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-053",
+      "claim_text": "The capital of Felland is Ostford.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Ostford",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Ostford"
+      },
+      "passages": [
+        {
+          "title": "Ostford",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Ostford",
+          "content": "Ostford has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-054",
+      "claim_text": "The Clock Spire is 90 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Clock Spire",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Clock_Spire"
+      },
+      "passages": [
+        {
+          "title": "Clock Spire",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Clock_Spire",
+          "content": "Visitors climb the 90-meter clock spire each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-055",
+      "claim_text": "Jonas Pall opened the Umber market in 1840.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Umber",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Umber"
+      },
+      "passages": [
+        {
+          "title": "Umber",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Umber",
+          "content": "The Umber market opened in 1840 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-056",
+      "claim_text": "The capital of Ilsa is Perran.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Perran",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Perran"
+      },
+      "passages": [
+        {
+          "title": "Perran",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Perran",
+          "content": "Perran has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-057",
+      "claim_text": "The Bell Tower is 116 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Bell Tower",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Bell_Tower"
+      },
+      "passages": [
+        {
+          "title": "Bell Tower",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Bell_Tower",
+          "content": "Visitors climb the 116-meter bell tower each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-058",
+      "claim_text": "Miriam Perrin opened the Umber market in 1851.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Umber",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Umber"
+      },
+      "passages": [
+        {
+          "title": "Umber",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Umber",
+          "content": "The Umber market opened in 1851 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-059",
+      "claim_text": "The capital of Ostria is Quel.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Quel",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Quel"
+      },
+      "passages": [
+        {
+          "title": "Quel",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Quel",
+          "content": "Quel has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-060",
+      "claim_text": "The Iron Viaduct is 59 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Iron Viaduct",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Iron_Viaduct"
+      },
+      "passages": [
+        {
+          "title": "Iron Viaduct",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Iron_Viaduct",
+          "content": "Visitors climb the 59-meter iron viaduct each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-061",
+      "claim_text": "Rosa Marlowe opened the Kell market in 1888.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Kell",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Kell"
+      },
+      "passages": [
+        {
+          "title": "Kell",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Kell",
+          "content": "The Kell market opened in 1888 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-062",
+      "claim_text": "The capital of Esteria is Perran.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Perran",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Perran"
+      },
+      "passages": [
+        {
+          "title": "Perran",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Perran",
+          "content": "Perran has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-063",
+      "claim_text": "The Old Lighthouse is 98 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Old Lighthouse",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Old_Lighthouse"
+      },
+      "passages": [
+        {
+          "title": "Old Lighthouse",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Old_Lighthouse",
+          "content": "Visitors climb the 98-meter old lighthouse each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-064",
+      "claim_text": "Tomas Mirell opened the Quel market in 1861.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Quel",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Quel"
+      },
+      "passages": [
+        {
+          "title": "Quel",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Quel",
+          "content": "The Quel market opened in 1861 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-065",
+      "claim_text": "The capital of Gorm is Rillwater.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Rillwater",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Rillwater"
+      },
+      "passages": [
+        {
+          "title": "Rillwater",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Rillwater",
+          "content": "Rillwater has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-066",
+      "claim_text": "The Bell Tower is 42 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Bell Tower",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Bell_Tower"
+      },
+      "passages": [
+        {
+          "title": "Bell Tower",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Bell_Tower",
+          "content": "Visitors climb the 42-meter bell tower each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-067",
+      "claim_text": "Lena Marlowe opened the Alba market in 1894.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Alba",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Alba"
+      },
+      "passages": [
+        {
+          "title": "Alba",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Alba",
+          "content": "The Alba market opened in 1894 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-068",
+      "claim_text": "The capital of Halvaria is Yarrow.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Yarrow",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Yarrow"
+      },
+      "passages": [
+        {
+          "title": "Yarrow",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Yarrow",
+          "content": "Yarrow has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-069",
+      "claim_text": "The Bell Tower is 57 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Bell Tower",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Bell_Tower"
+      },
+      "passages": [
+        {
+          "title": "Bell Tower",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Bell_Tower",
+          "content": "Visitors climb the 57-meter bell tower each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-070",
+      "claim_text": "Rosa Voss opened the Alba market in 1888.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Alba",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Alba"
+      },
+      "passages": [
+        {
+          "title": "Alba",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Alba",
+          "content": "The Alba market opened in 1888 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-071",
+      "claim_text": "The capital of Cairn is Perran.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Perran",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Perran"
+      },
+      "passages": [
+        {
+          "title": "Perran",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Perran",
+          "content": "Perran has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-072",
+      "claim_text": "The Marble Hall is 54 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Marble Hall",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Marble_Hall"
+      },
+      "passages": [
+        {
+          "title": "Marble Hall",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Marble_Hall",
+          "content": "Visitors climb the 54-meter marble hall each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-073",
+      "claim_text": "Clara Hale opened the Fellwick market in 1889.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Fellwick",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Fellwick"
+      },
+      "passages": [
+        {
+          "title": "Fellwick",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Fellwick",
+          "content": "The Fellwick market opened in 1889 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-074",
+      "claim_text": "The capital of Cairn is Zenda.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Zenda",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Zenda"
+      },
+      "passages": [
+        {
+          "title": "Zenda",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Zenda",
+          "content": "Zenda has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-075",
+      "claim_text": "The Marble Hall is 49 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Marble Hall",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Marble_Hall"
+      },
+      "passages": [
+        {
+          "title": "Marble Hall",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Marble_Hall",
+          "content": "Visitors climb the 49-meter marble hall each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-076",
+      "claim_text": "Silas Kestrel opened the Dunmore market in 1846.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Dunmore",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Dunmore"
+      },
+      "passages": [
+        {
+          "title": "Dunmore",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Dunmore",
+          "content": "The Dunmore market opened in 1846 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-077",
+      "claim_text": "The capital of Dulmar is Sorn.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Sorn",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Sorn"
+      },
+      "passages": [
+        {
+          "title": "Sorn",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Sorn",
+          "content": "Sorn has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-078",
+      "claim_text": "The Old Lighthouse is 48 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Old Lighthouse",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Old_Lighthouse"
+      },
+      "passages": [
+        {
+          "title": "Old Lighthouse",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Old_Lighthouse",
+          "content": "Visitors climb the 48-meter old lighthouse each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-079",
+      "claim_text": "Otto Quill opened the Fellwick market in 1845.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Fellwick",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Fellwick"
+      },
+      "passages": [
+        {
+          "title": "Fellwick",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Fellwick",
+          "content": "The Fellwick market opened in 1845 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-080",
+      "claim_text": "The capital of Gorm is Umber.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Umber",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Umber"
+      },
+      "passages": [
+        {
+          "title": "Umber",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Umber",
+          "content": "Umber has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-081",
+      "claim_text": "The Old Lighthouse is 98 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Old Lighthouse",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Old_Lighthouse"
+      },
+      "passages": [
+        {
+          "title": "Old Lighthouse",
+          "section": "Legacy",
+          "url": "https://en.wikipedia.org/wiki/Old_Lighthouse",
+          "content": "Visitors climb the 98-meter old lighthouse each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-082",
+      "claim_text": "Lena Hush opened the Perran market in 1834.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Perran",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Perran"
+      },
+      "passages": [
+        {
+          "title": "Perran",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Perran",
+          "content": "The Perran market opened in 1834 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-083",
+      "claim_text": "The capital of Veldland is Lyr.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Lyr",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Lyr"
+      },
+      "passages": [
+        {
+          "title": "Lyr",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Lyr",
+          "content": "Lyr has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-084",
+      "claim_text": "The Marble Hall is 67 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Marble Hall",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Marble_Hall"
+      },
+      "passages": [
+        {
+          "title": "Marble Hall",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Marble_Hall",
+          "content": "Visitors climb the 67-meter marble hall each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-085",
+      "claim_text": "Hugo Rill opened the Harrowgate market in 1900.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Harrowgate",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Harrowgate"
+      },
+      "passages": [
+        {
+          "title": "Harrowgate",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Harrowgate",
+          "content": "The Harrowgate market opened in 1900 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-086",
+      "claim_text": "The capital of Veldland is Tallow.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Tallow",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Tallow"
+      },
+      "passages": [
+        {
+          "title": "Tallow",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Tallow",
+          "content": "Tallow has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-087",
+      "claim_text": "The Grand Tower is 54 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Grand Tower",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Grand_Tower"
+      },
+      "passages": [
+        {
+          "title": "Grand Tower",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Grand_Tower",
+          "content": "Visitors climb the 54-meter grand tower each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-088",
+      "claim_text": "Marcus Sorrel opened the Lyr market in 1867.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Lyr",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Lyr"
+      },
+      "passages": [
+        {
+          "title": "Lyr",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Lyr",
+          "content": "The Lyr market opened in 1867 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-089",
+      "claim_text": "The capital of Ostria is Alba.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Alba",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Alba"
+      },
+      "passages": [
+        {
+          "title": "Alba",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Alba",
+          "content": "Alba has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-090",
+      "claim_text": "The Grand Tower is 109 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Grand Tower",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Grand_Tower"
+      },
+      "passages": [
+        {
+          "title": "Grand Tower",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Grand_Tower",
+          "content": "Visitors climb the 109-meter grand tower each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-091",
+      "claim_text": "Marta Lark opened the Cinderton market in 1859.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Cinderton",
+        "section": "Demographics",
+        "url": "https://en.wikipedia.org/wiki/Cinderton"
+      },
+      "passages": [
+        {
+          "title": "Cinderton",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Cinderton",
+          "content": "The Cinderton market opened in 1859 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-092",
+      "claim_text": "The capital of Ilsa is Dunmore.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Dunmore",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Dunmore"
+      },
+      "passages": [
+        {
+          "title": "Dunmore",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Dunmore",
+          "content": "Dunmore has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-093",
+      "claim_text": "The Iron Viaduct is 72 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Iron Viaduct",
+        "section": "History",
+        "url": "https://en.wikipedia.org/wiki/Iron_Viaduct"
+      },
+      "passages": [
+        {
+          "title": "Iron Viaduct",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Iron_Viaduct",
+          "content": "Visitors climb the 72-meter iron viaduct each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-094",
+      "claim_text": "Carl Sorrel opened the Harrowgate market in 1836.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Harrowgate",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Harrowgate"
+      },
+      "passages": [
+        {
+          "title": "Harrowgate",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Harrowgate",
+          "content": "The Harrowgate market opened in 1836 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-095",
+      "claim_text": "The capital of Esteria is Fellwick.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Fellwick",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Fellwick"
+      },
+      "passages": [
+        {
+          "title": "Fellwick",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Fellwick",
+          "content": "Fellwick has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-096",
+      "claim_text": "The Marble Hall is 57 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Marble Hall",
+        "section": "Overview",
+        "url": "https://en.wikipedia.org/wiki/Marble_Hall"
+      },
+      "passages": [
+        {
+          "title": "Marble Hall",
+          "section": "Geography",
+          "url": "https://en.wikipedia.org/wiki/Marble_Hall",
+          "content": "Visitors climb the 57-meter marble hall each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-097",
+      "claim_text": "Nora Fenwick opened the Tallow market in 1830.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Tallow",
+        "section": "Geography",
+        "url": "https://en.wikipedia.org/wiki/Tallow"
+      },
+      "passages": [
+        {
+          "title": "Tallow",
+          "section": "Construction",
+          "url": "https://en.wikipedia.org/wiki/Tallow",
+          "content": "The Tallow market opened in 1830 to great fanfare."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-098",
+      "claim_text": "The capital of Ruritania is Zenda.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements name the same capital.",
+      "source": {
+        "title": "Zenda",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Zenda"
+      },
+      "passages": [
+        {
+          "title": "Zenda",
+          "section": "Overview",
+          "url": "https://en.wikipedia.org/wiki/Zenda",
+          "content": "Zenda has been the seat of council for centuries."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-099",
+      "claim_text": "The Grand Tower is 114 meters tall.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "Both statements give the same height.",
+      "source": {
+        "title": "Grand Tower",
+        "section": "Legacy",
+        "url": "https://en.wikipedia.org/wiki/Grand_Tower"
+      },
+      "passages": [
+        {
+          "title": "Grand Tower",
+          "section": "Demographics",
+          "url": "https://en.wikipedia.org/wiki/Grand_Tower",
+          "content": "Visitors climb the 114-meter grand tower each summer."
+        }
+      ]
+    },
+    {
+      "claim_id": "dev-100",
+      "claim_text": "Felix Lark opened the Quel market in 1850.",
+      "label": "consistent",
+      "inconsistency_type": "none",
+      "label_reasoning": "The passage confirms the same opening year.",
+      "source": {
+        "title": "Quel",
+        "section": "Construction",
+        "url": "https://en.wikipedia.org/wiki/Quel"
+      },
+      "passages": [
+        {
+          "title": "Quel",
+          "section": "History",
+          "url": "https://en.wikipedia.org/wiki/Quel",
+          "content": "The Quel market opened in 1850 to great fanfare."
+        }
+      ]
+    }
+  ]
+}

@@ -21,3 +21,24 @@ export function usageCostUsd(usage: {
     1_000_000
   );
 }
+
+export type CostEstimate = {
+  inputTokens: number;
+  outputTokens: number;
+  cachedTokens: number;
+  usd: number;
+};
+
+/** Planning estimate: full input at list price, full output, no cache. */
+export function estimateCost(
+  inputTokens: number,
+  maxOutputTokens: number,
+  cachedTokens = 0
+): CostEstimate {
+  return {
+    inputTokens,
+    outputTokens: maxOutputTokens,
+    cachedTokens,
+    usd: usageCostUsd({ inputTokens, outputTokens: maxOutputTokens, cachedTokens }),
+  };
+}
