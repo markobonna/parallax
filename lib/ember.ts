@@ -1,0 +1,152 @@
+import { retry } from "./retry";
+
+export class RetryableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RetryableError";
+  }
+}
+
+export type EmberUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  cachedTokens: number;
+  reasoningTokens: number;
+};
+
+export type EmberCallOptions = {
+  input: string;
+  schemaName: string;
+  schema: Record<string, unknown>;
+  effort: string;
+  maxOutputTokens: number;
+  cacheKey: string;
+};
+
+type ResponsesPayload = {
+  output_text?: string;
+  output?: { content?: { text?: string }[] }[];
+  usage?: {
+    input_tokens?: number;
+    prompt_tokens?: number;
+    output_tokens?: number;
+    completion_tokens?: number;
+    input_tokens_details?: { cached_tokens?: number };
+    prompt_tokens_details?: { cached_tokens?: number };
+    output_tokens_details?: { reasoning_tokens?: number };
+    completion_tokens_details?: { reasoning_tokens?: number };
+  };
+  error?: { message?: string; code?: string };
+};
+
+function modelId(): string {
+  return process.env.WIKICOLLIDE_MODEL ?? "muse-ember-1.0";
+}
+
+function apiBase(): string {
+  return process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
+}
+
+function requestBody(opts: EmberCallOptions, nested: boolean): Record<string, unknown> {
+  const format = nested
+    ? {
+        type: "json_schema",
+        json_schema: { name: opts.schemaName, strict: true, schema: opts.schema },
+      }
+    : {
+        type: "json_schema",
+        name: opts.schemaName,
+        strict: true,
+        schema: opts.schema,
+      };
+  return {
+    model: modelId(),
+    input: opts.input,
+    reasoning: { effort: opts.effort },
+    max_output_tokens: opts.maxOutputTokens,
+    store: false,
+    prompt_cache_retention: "in_memory",
+    prompt_cache_key: opts.cacheKey.slice(0, 64),
+    text: { format },
+  };
+}
+
+export async function callEmber<T>(opts: EmberCallOptions): Promise<{
+  data: T;
+  usage: EmberUsage;
+}> {
+  const apiKey = process.env.MODEL_API_KEY ?? "";
+  if (!apiKey) throw new Error("MODEL_API_KEY is not set.");
+  let nested = false;
+  return retry(
+    async () => {
+      const post = async (useNested: boolean) => {
+        const res = await fetch(`${apiBase()}/responses`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(requestBody(opts, useNested)),
+        });
+        const text = await res.text();
+        let json: ResponsesPayload | null = null;
+        try {
+          json = JSON.parse(text) as ResponsesPayload;
+        } catch {
+          json = null;
+        }
+        return { status: res.status, json, text };
+      };
+      let first = await post(nested);
+      if (
+        !nested &&
+        first.status === 400 &&
+        /format|schema|json_schema/i.test(first.json?.error?.message ?? "")
+      ) {
+        nested = true;
+        first = await post(true);
+      }
+      const { status, json, text } = first;
+      if (status === 401 || status === 403) {
+        throw new Error("Ember rejected MODEL_API_KEY. Check the key on dev.meta.ai.");
+      }
+      if (status === 429 || status >= 500) {
+        throw new RetryableError(
+          `Ember retryable status ${status}: ${(json?.error?.message ?? text).slice(0, 300)}`
+        );
+      }
+      if (status < 200 || status >= 300 || !json) {
+        throw new Error(
+          `Ember error ${status}: ${(json?.error?.message ?? text).slice(0, 300)}`
+        );
+      }
+      const usage: EmberUsage = {
+        inputTokens: json.usage?.input_tokens ?? json.usage?.prompt_tokens ?? 0,
+        outputTokens: json.usage?.output_tokens ?? json.usage?.completion_tokens ?? 0,
+        cachedTokens:
+          json.usage?.input_tokens_details?.cached_tokens ??
+          json.usage?.prompt_tokens_details?.cached_tokens ??
+          0,
+        reasoningTokens:
+          json.usage?.output_tokens_details?.reasoning_tokens ??
+          json.usage?.completion_tokens_details?.reasoning_tokens ??
+          0,
+      };
+      const outputText =
+        typeof json.output_text === "string" && json.output_text
+          ? json.output_text
+          : (json.output ?? [])
+              .flatMap((item) => (item.content ?? []).map((c) => c.text ?? ""))
+              .join("");
+      let data: T;
+      try {
+        data = JSON.parse(outputText) as T;
+      } catch {
+        throw new Error(`Ember returned invalid JSON: ${outputText.slice(0, 300)}`);
+      }
+      return { data, usage };
+    },
+    { attempts: 3, shouldRetry: (e) => e instanceof RetryableError }
+  );
+}
