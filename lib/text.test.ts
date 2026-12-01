@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { defaultEditionLangs } from "./langs";
 import { heuristicJudgment } from "./mock-ember";
 import { pairPrompt, pairVariable, stableArticlePrefix } from "./prompts";
-import { normalizeQuote, quoteAppears } from "./text";
+import { answerAppears, normalizeQuote, quoteAppears } from "./text";
 import { parseWikiUrl, revisionUrl } from "./wikipedia";
 
 describe("quotes and prompts", () => {
@@ -126,5 +126,13 @@ test("detects a single-year clash and ignores a shared year", () => {
     "Victor Marlowe founded the club in 1887."
   );
   assert.equal(agreed.contradicts, false);
+});
+
+test("accepts a short answer only when it is a verbatim slice of its quote", () => {
+  const quote = "Broccoli, You Too? won the award for “Song is Universal.”";
+  assert.equal(answerAppears("Song is Universal", quote), true);
+  assert.equal(answerAppears("Universal Song", quote), false);
+  assert.equal(answerAppears("", quote), false);
+  assert.equal(answerAppears("song is universal and everybody knows it " + "x".repeat(60), quote), false);
 });
 });

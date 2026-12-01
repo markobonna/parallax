@@ -119,3 +119,14 @@ export function quoteAppears(quote: string, page: string): boolean {
   if (q.length < (dense ? 8 : 24)) return false;
   return normalizeQuote(page).includes(q);
 }
+
+/**
+ * A short answer is displayable only when it is a verbatim slice of its
+ * quote: same normalization as quotes, but no minimum length (answers are
+ * short by design) and a maximum so a copied sentence never poses as one.
+ */
+export function answerAppears(answer: string, quote: string): boolean {
+  const a = normalizeQuote(answer);
+  if (a.length === 0 || a.length > 80) return false;
+  return normalizeQuote(quote).includes(a);
+}

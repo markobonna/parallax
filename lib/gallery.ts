@@ -2,11 +2,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { readShares } from "./published";
+import { publishedDir } from "./store";
+import { answerAppears } from "./text";
 import type { Contradiction } from "./types";
 
 export type GalleryCard = {
   contradiction: Contradiction;
   resultId: string;
+  checkedAt: string;
 };
 
 export type GalleryTabs = {
@@ -29,12 +32,18 @@ export async function getGallery(): Promise<GalleryTabs> {
   const scoped: { card: GalleryCard; scope: string | undefined }[] = [];
   for (const r of results) {
     for (const contradiction of r.contradictions) {
-      scoped.push({ card: { contradiction, resultId: r.id }, scope: r.scope });
+      scoped.push({
+        card: { contradiction, resultId: r.id, checkedAt: r.createdAt },
+        scope: r.scope,
+      });
     }
   }
   return {
     featured: [...scoped]
-      .sort((a, b) => b.card.contradiction.confidence - a.card.contradiction.confidence)
+      .sort(
+        (a, b) =>
+          (b.card.contradiction.confidence ?? 0) - (a.card.contradiction.confidence ?? 0)
+      )
       .slice(0, 3)
       .map((s) => s.card),
     links: scoped
@@ -48,25 +57,13 @@ export async function getGallery(): Promise<GalleryTabs> {
   };
 }
 
-export type GalleryResearchCard = {
-  claimId: string;
-  claimText: string;
-  type: string;
-  reasoning: string;
-  sourceTitle: string;
-  sourceUrl: string;
-  passageTitle: string;
-  passageUrl: string;
-  passageSnippet: string;
-};
-
-type RawResearchItem = {
+export type RawResearchItem = {
   claim_id?: string;
   claim_text?: string;
   label?: string;
   inconsistency_type?: string;
   label_reasoning?: string;
-  source?: { title?: string; url?: string };
+  source?: { title?: string; section?: string; url?: string };
   passages?: { title?: string; url?: string; content?: string }[];
 };
 
@@ -75,33 +72,143 @@ function snippet(text: string, max: number): string {
   return flat.length > max ? flat.slice(0, max).trimEnd() + "…" : flat;
 }
 
-/** Stanford-labeled contradictions for the Research tab. Display-trimmed. */
-export async function getResearch(): Promise<GalleryResearchCard[]> {
-  "use cache";
-  let file: { items?: RawResearchItem[] };
+export function normalizeTitle(title: string): string {
+  return title.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function contentTokens(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((t) => t.length >= 4)
+  );
+}
+
+function unescapeMd(text: string): string {
+  return text.replace(/\\([|_\\*\-#.])/g, "$1");
+}
+
+/**
+ * Pick the passage row or sentence that shares the most content with the
+ * claim. Benchmark passages are often whole tables, so quoting the first
+ * 300 characters shows an unrelated row. A table header rides along so the
+ * row still reads as a table.
+ */
+export function pickResearchQuote(passage: string, claim: string, max = 300): string {
+  const flat = passage.replace(/\s+/g, " ").trim();
+  const rows = passage
+    .split("\n")
+    .map((r) => r.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const isTable = rows.some((r) => r.includes("---") && r.includes("|"));
+  const header = isTable ? rows[0] : "";
+  const rowPool = rows.filter((r) => r !== header && !(r.includes("---") && r.includes("|")));
+  const pool =
+    rowPool.length > 1 ? rowPool : flat.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const claimTokens = contentTokens(claim);
+  let best = "";
+  let bestScore = -1;
+  for (const candidate of pool.length > 0 ? pool : [flat]) {
+    const tokens = contentTokens(candidate);
+    let score = 0;
+    for (const t of tokens) if (claimTokens.has(t)) score++;
+    if (score > bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  const out = header && best && best !== header ? `${header} ${best}` : best || flat.slice(0, max);
+  return unescapeMd(snippet(out, max));
+}
+
+export type ResearchQA = { question: string; answerA?: string; answerB?: string };
+
+export function buildResearchCard(
+  item: RawResearchItem,
+  index: number,
+  questions?: Record<string, ResearchQA>
+): Contradiction | null {
+  if (!item || item.label !== "inconsistent") return null;
+  const passage = (item.passages ?? [])[0];
+  if (!item.claim_text || !passage?.content) return null;
+  const claim = item.claim_text;
+  const quoteB = pickResearchQuote(passage.content, claim);
+  const entry = questions?.[String(item.claim_id ?? "")];
+  const question = (typeof entry?.question === "string" ? entry.question : "").trim();
+  const answerA =
+    entry?.answerA && answerAppears(entry.answerA, claim) ? entry.answerA.trim() : "";
+  const answerB =
+    entry?.answerB && answerAppears(entry.answerB, quoteB) ? entry.answerB.trim() : "";
+  return {
+    id: `wclc:${String(item.claim_id ?? index)}`,
+    claim,
+    claimQuote: claim,
+    claimSection: String(item.source?.section ?? ""),
+    quoteA: claim,
+    quoteB,
+    titleA: String(item.source?.title ?? ""),
+    titleB: String(passage.title ?? ""),
+    sectionUrlA: String(item.source?.url ?? ""),
+    sectionUrlB: String(passage.url ?? ""),
+    revisionUrlA: "",
+    revisionUrlB: "",
+    revidA: 0,
+    revidB: 0,
+    explanation: snippet(item.label_reasoning || claim, 400),
+    ...(question ? { question } : {}),
+    ...(answerA ? { answerA } : {}),
+    ...(answerB ? { answerB } : {}),
+    inconsistencyType: String(item.inconsistency_type ?? "Other"),
+    source: "wikicollide",
+  };
+}
+
+async function readBenchmarkItems(): Promise<RawResearchItem[]> {
   try {
-    file = JSON.parse(
+    const file = JSON.parse(
       await readFile(join(process.cwd(), "data/benchmark/wikicollide-all.json"), "utf8")
     ) as { items?: RawResearchItem[] };
+    return file.items ?? [];
   } catch {
     return [];
   }
-  const out: GalleryResearchCard[] = [];
-  for (const item of file.items ?? []) {
-    if (!item || item.label !== "inconsistent") continue;
-    const passage = (item.passages ?? [])[0];
-    if (!item.claim_text || !passage?.content) continue;
-    out.push({
-      claimId: String(item.claim_id ?? `${out.length}`),
-      claimText: item.claim_text,
-      type: String(item.inconsistency_type ?? "Other"),
-      reasoning: snippet(item.label_reasoning ?? "", 400),
-      sourceTitle: String(item.source?.title ?? ""),
-      sourceUrl: String(item.source?.url ?? ""),
-      passageTitle: String(passage.title ?? ""),
-      passageUrl: String(passage.url ?? ""),
-      passageSnippet: snippet(passage.content, 300),
-    });
+}
+
+async function readResearchQuestions(): Promise<Record<string, ResearchQA>> {
+  try {
+    const parsed = JSON.parse(
+      await readFile(join(publishedDir(), "research-questions.json"), "utf8")
+    ) as { questions?: Record<string, ResearchQA> };
+    return parsed.questions ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Stanford-labeled contradictions as feed cards (never live-verified). */
+export async function getResearch(): Promise<Contradiction[]> {
+  "use cache";
+  const out: Contradiction[] = [];
+  const [items, questions] = await Promise.all([readBenchmarkItems(), readResearchQuestions()]);
+  for (const [i, item] of items.entries()) {
+    const card = buildResearchCard(item, i, questions);
+    if (card) out.push(card);
+  }
+  return out;
+}
+
+/** Benchmark cards for one article title: the ready-made check cache. */
+export async function findSeedCards(title: string): Promise<Contradiction[]> {
+  "use cache";
+  const want = normalizeTitle(title);
+  const out: Contradiction[] = [];
+  const [items, questions] = await Promise.all([readBenchmarkItems(), readResearchQuestions()]);
+  for (const [i, item] of items.entries()) {
+    if (!item || normalizeTitle(String(item.source?.title ?? "")) !== want) continue;
+    const card = buildResearchCard(item, i, questions);
+    if (card) out.push(card);
   }
   return out;
 }

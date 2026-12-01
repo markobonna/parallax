@@ -45,6 +45,7 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
   const editionsMode = record.scope === "editions";
+  const fresh = record.fresh === true;
   const langs = Array.isArray(record.langs)
     ? record.langs.filter((l): l is string => typeof l === "string")
     : [];
@@ -72,6 +73,7 @@ export async function POST(req: Request): Promise<Response> {
           input: url,
           editionLangs: editionsMode ? langs : undefined,
           maxClaims,
+          fresh,
           signal: req.signal,
           ip,
           store,

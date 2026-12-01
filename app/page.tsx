@@ -116,10 +116,10 @@ export default async function Home() {
       </section>
 
       <Gallery
-        featured={gallery.featured}
-        links={gallery.links}
-        editions={gallery.editions}
+        live={[...gallery.links, ...gallery.editions]}
         research={research}
+        limit={15}
+        moreHref="/explore"
       />
 
       <section className="px-5 py-16 sm:px-10">

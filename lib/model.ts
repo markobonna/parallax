@@ -25,6 +25,21 @@ export const PAIR_SCHEMA: Record<string, unknown> = {
       type: "string",
       description: "One or two sentences explaining the verdict.",
     },
+    question: {
+      type: "string",
+      description:
+        "The single question both quotes answer differently, or empty when there is no contradiction.",
+    },
+    answer_a: {
+      type: "string",
+      description:
+        "The fewest words from quote_a that answer the question, copied verbatim, or empty.",
+    },
+    answer_b: {
+      type: "string",
+      description:
+        "The fewest words from quote_b that answer the question, copied verbatim, or empty.",
+    },
     quote_a: {
       type: "string",
       description: "Verbatim quote from the claim article, or empty.",
@@ -51,6 +66,9 @@ export const PAIR_SCHEMA: Record<string, unknown> = {
     "contradicts",
     "confidence",
     "explanation",
+    "question",
+    "answer_a",
+    "answer_b",
     "quote_a",
     "quote_b",
     "inconsistency_type",
@@ -72,6 +90,9 @@ export const CROSS_PAIR_SCHEMA: Record<string, unknown> = {
     "contradicts",
     "confidence",
     "explanation",
+    "question",
+    "answer_a",
+    "answer_b",
     "quote_a",
     "quote_b",
     "quote_b_en",
@@ -137,6 +158,9 @@ export type PairVerdict = {
   contradicts: boolean;
   confidence: number;
   explanation: string;
+  question: string;
+  answerA: string;
+  answerB: string;
   quoteA: string;
   quoteB: string;
   quoteBTranslation: string;
@@ -172,6 +196,9 @@ export async function judgePair(
     contradicts: data.contradicts === true,
     confidence: typeof data.confidence === "number" ? data.confidence : 0,
     explanation: typeof data.explanation === "string" ? data.explanation : "",
+    question: typeof data.question === "string" ? data.question : "",
+    answerA: typeof data.answer_a === "string" ? data.answer_a : "",
+    answerB: typeof data.answer_b === "string" ? data.answer_b : "",
     quoteA: typeof data.quote_a === "string" ? data.quote_a : "",
     quoteB: typeof data.quote_b === "string" ? data.quote_b : "",
     quoteBTranslation: typeof data.quote_b_en === "string" ? data.quote_b_en : "",

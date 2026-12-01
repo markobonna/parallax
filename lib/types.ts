@@ -33,9 +33,12 @@ export type Contradiction = {
   langA?: string;
   langB?: string;
   explanation: string;
-  confidence: number;
+  question?: string;
+  answerA?: string;
+  answerB?: string;
+  confidence?: number;
   inconsistencyType: string;
-  source: "mock" | "ember";
+  source: "mock" | "ember" | "wikicollide";
 };
 
 export type CheckResult = {
@@ -64,6 +67,7 @@ export type CheckResult = {
   stoppedReason: StoppedReason;
   scope?: "links" | "editions";
   languages?: string[];
+  seeded?: boolean;
 };
 
 export type ProgressEvent =

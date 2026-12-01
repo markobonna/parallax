@@ -6,10 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { formatUsd } from "@/lib/cost";
 import { languageLabel } from "@/lib/langs";
 import { SAMPLES } from "@/lib/samples";
+import { topicOf } from "@/lib/topics";
 import type { CheckResult, Contradiction, CostTotals, ProgressEvent } from "@/lib/types";
 
 import { Neighborhood } from "./neighborhood";
-import { ContradictionCard, ResultView } from "./result-view";
+import { ContradictionCard, formatCheckedDate, ResultView } from "./result-view";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
@@ -212,7 +213,7 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
     }
   };
 
-  const run = async () => {
+  const run = async (fresh = false) => {
     controller.current?.abort();
     const ac = new AbortController();
     controller.current = ac;
@@ -226,6 +227,7 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
           url,
           scope,
           maxClaims,
+          fresh,
           ...(scope === "editions" ? { langs: picked } : {}),
         }),
         signal: ac.signal,
@@ -331,7 +333,7 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
               Stop
             </Button>
           ) : (
-            <Button type="button" size="lg" onClick={run} className="h-16 text-base">
+            <Button type="button" size="lg" onClick={() => run()} className="h-16 text-base">
               Find the contradictions →
             </Button>
           )}
@@ -440,7 +442,12 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
           <p className="font-serif text-3xl">Found so far</p>
           <div className="mt-4 grid gap-5">
             {liveCards.map((c) => (
-              <ContradictionCard key={c.id} contradiction={c} />
+              <ContradictionCard
+                key={c.id}
+                contradiction={c}
+                topic={topicOf(c.titleA, c.claim)}
+                checkedLabel={formatCheckedDate(new Date().toISOString())}
+              />
             ))}
           </div>
         </div>
@@ -449,6 +456,22 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
       {result && (
         <div className="mt-8">
           <ResultView result={result} />
+        </div>
+      )}
+
+      {result?.seeded && !running && (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => run(true)}
+            className="rounded-full bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-ember"
+          >
+            Run a fresh live check →
+          </button>
+          <p className="mt-2 text-sm text-ink-soft">
+            This result came from the free benchmark cache. A fresh check spends up to{" "}
+            {statusInfo ? formatUsd(statusInfo.runCapUsd) : "$0.25"} in Ember calls.
+          </p>
         </div>
       )}
 

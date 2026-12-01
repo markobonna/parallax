@@ -180,6 +180,9 @@ function missVerdict(explanation: string): PairVerdict {
     contradicts: false,
     confidence: 0,
     explanation,
+    question: "",
+    answerA: "",
+    answerB: "",
     quoteA: "",
     quoteB: "",
     quoteBTranslation: "",
@@ -232,6 +235,9 @@ export function heuristicJudgment(claimText: string, sentence: string): PairVerd
     quoteA: "",
     quoteB: "",
     quoteBTranslation: "",
+    question: "",
+    answerA: clash.a,
+    answerB: clash.b,
     inconsistencyType: yearClash ? "Temporal" : "Numerical",
   };
 }

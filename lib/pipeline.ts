@@ -1,9 +1,10 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { formatUsd, usageCostUsd } from "./cost";
 import { emberModelId, type EmberUsage } from "./ember";
+import { findSeedCards, normalizeTitle } from "./gallery";
 import { MAJOR_LANGS, defaultEditionLangs } from "./langs";
 import { BudgetError, Ledger, hashIp } from "./ledger";
 import { rankClaimsByCheckability, selectEditionPairs, selectLinkedPairs } from "./lexical";
@@ -23,7 +24,7 @@ import {
 import { extractPrompt, pairPrompt } from "./prompts";
 import { persistenceKind } from "./services";
 import { FileStore, publishedDir, type Store } from "./store";
-import { normalizeQuote, quoteAppears } from "./text";
+import { answerAppears, normalizeQuote, quoteAppears } from "./text";
 import type {
   CheckMode,
   CheckResult,
@@ -109,6 +110,7 @@ export type RunCheckOptions = {
   maxPairs?: number;
   maxClaims?: number;
   runCap?: number;
+  fresh?: boolean;
   signal?: AbortSignal;
   ip?: string | null;
   store?: Store;
@@ -228,6 +230,66 @@ async function runInner(
         ...stored.notes,
       ],
     };
+  }
+
+  // Ready-made cache: Stanford already labeled this article, so serve those
+  // cards instantly with zero Ember calls. A prior live check of this exact
+  // revision (above) still wins, and `fresh` skips the seed. Live only, so
+  // mock mode keeps exercising the real pipeline.
+  if (!editionsMode && mode === "live" && article.lang === "en" && opts.fresh !== true) {
+    const seeds = await findSeedCards(article.title);
+    if (seeds.length > 0) {
+      emit({ type: "article", title: article.title, url: article.url, revid: article.revid, linked: 0 });
+      emit({ type: "claims", count: seeds.length });
+      for (const seed of seeds) emit({ type: "contradiction", contradiction: seed });
+      const seedId =
+        "seed-" +
+        createHash("sha256")
+          .update(`wikicollide:${normalizeTitle(article.title)}`)
+          .digest("hex")
+          .slice(0, 12);
+      const seeded: CheckResult = {
+        id: seedId,
+        createdAt: new Date().toISOString(),
+        mode,
+        model: emberModelId(),
+        cached: true,
+        article: {
+          lang: article.lang,
+          title: article.title,
+          url: article.url,
+          pageid: article.pageid,
+          revid: article.revid,
+          timestamp: article.timestamp,
+        },
+        linkedConsidered: 0,
+        linkedFetched: 0,
+        claims: seeds.map((s) => ({
+          text: s.claim,
+          quote: s.claimQuote,
+          section: s.claimSection,
+          entities: [],
+          dates: [],
+          numbers: [],
+        })),
+        pairsChecked: 0,
+        pairsDropped: 0,
+        contradictions: seeds,
+        cost: blankCost(false),
+        notes: [
+          `${seeds.length} known contradiction${seeds.length === 1 ? "" : "s"} ` +
+            "from the Stanford benchmark for this article. Served instantly, no spend.",
+        ],
+        truncated: false,
+        stoppedReason: null,
+        scope: "links",
+        seeded: true,
+      };
+      // Stored under the deterministic id only, never under the revision
+      // cache key, so a fresh live check of this revision still runs.
+      if (!opts.signal?.aborted) await store.set(`result_${seedId}`, JSON.stringify(seeded));
+      return seeded;
+    }
   }
 
   let editions: Article[] = [];
@@ -507,6 +569,16 @@ async function runInner(
         seenCards.add(dedupKey);
         const translation =
           job.otherLang === "en" ? "" : verdict.quoteBTranslation;
+        // Short answers display only when copied verbatim from their quote.
+        // Anything else falls back to the quote itself, never shown invented.
+        const answerA =
+          verdict.answerA && answerAppears(verdict.answerA, verdict.quoteA)
+            ? verdict.answerA.trim()
+            : "";
+        const answerB =
+          verdict.answerB && answerAppears(verdict.answerB, verdict.quoteB)
+            ? verdict.answerB.trim()
+            : "";
         const contradiction: Contradiction = {
           id: `card-${contradictions.length + 1}`,
           claim: job.claim.text,
@@ -526,6 +598,9 @@ async function runInner(
           langA: article.lang,
           langB: job.otherLang,
           explanation: verdict.explanation,
+          ...(verdict.question ? { question: verdict.question.trim() } : {}),
+          ...(answerA ? { answerA } : {}),
+          ...(answerB ? { answerB } : {}),
           confidence: verdict.confidence,
           inconsistencyType: verdict.inconsistencyType,
           source: mode === "mock" ? "mock" : "ember",

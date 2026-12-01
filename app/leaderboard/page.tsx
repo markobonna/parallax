@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ContradictionCard } from "@/components/result-view";
 import { formatUsd } from "@/lib/cost";
 import { readLeaderboard } from "@/lib/published";
+import { topicOf } from "@/lib/topics";
 
 // Fully dynamic under cacheComponents: render on demand, never prerender.
 export const instant = false;
@@ -27,6 +28,11 @@ export default async function LeaderboardPage() {
   }
   const withCards = board.entries.filter((e) => e.contradictionCount > 0);
   const quiet = board.entries.filter((e) => e.contradictionCount === 0);
+  const checkedLabel = new Date(board.generatedAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
   return (
     <section className="px-5 py-12 sm:px-10">
       <p className="text-sm font-semibold uppercase tracking-widest text-ember">
@@ -70,7 +76,13 @@ export default async function LeaderboardPage() {
                 </p>
                 <div className="grid gap-5">
                   {row.top.slice(0, 2).map((c) => (
-                    <ContradictionCard key={c.id} contradiction={c} />
+                    <ContradictionCard
+                      key={c.id}
+                      contradiction={c}
+                      topic={topicOf(c.titleA, c.claim)}
+                      checkedLabel={checkedLabel}
+                      sharePath={row.resultId ? `/r/${row.resultId}` : undefined}
+                    />
                   ))}
                 </div>
               </div>
