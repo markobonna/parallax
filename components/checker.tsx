@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { formatUsd } from "@/lib/cost";
 import { languageLabel } from "@/lib/langs";
@@ -67,7 +68,13 @@ function Meter({
 }
 
 export function Checker() {
-  const [url, setUrl] = useState("https://en.wikipedia.org/wiki/London");
+  const params = useSearchParams();
+  const initialUrl = params.get("url") ?? "https://en.wikipedia.org/wiki/London";
+  return <CheckerInner key={initialUrl} initialUrl={initialUrl} />;
+}
+
+function CheckerInner({ initialUrl }: { initialUrl: string }) {
+  const [url, setUrl] = useState(initialUrl);
   const [scope, setScope] = useState<"links" | "editions">("links");
   const [maxClaims, setMaxClaims] = useState<number>(10);
   const [editions, setEditions] = useState<Edition[]>([]);

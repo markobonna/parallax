@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { Checker } from "@/components/checker";
 import { Gallery } from "@/components/gallery";
-import { getGallery } from "@/lib/gallery";
+import { getGallery, getResearch } from "@/lib/gallery";
 
 function PageSketch({ tone, highlightRow }: { tone: "red" | "cyan"; highlightRow: number }) {
   const red = tone === "red";
@@ -64,7 +65,7 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const gallery = await getGallery();
+  const [gallery, research] = await Promise.all([getGallery(), getResearch()]);
   return (
     <>
       <section className="px-5 pb-12 pt-8 sm:px-10 sm:pt-14">
@@ -92,7 +93,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <Checker />
+      <Suspense fallback={<div aria-hidden="true" className="min-h-[300px] px-5 sm:px-10" />}>
+        <Checker />
+      </Suspense>
 
       <section className="mt-16 border-y border-line bg-paper/85 px-5 py-10 sm:px-10">
         <dl className="grid gap-8 sm:grid-cols-3">
@@ -112,7 +115,12 @@ export default async function Home() {
         </p>
       </section>
 
-      <Gallery featured={gallery.featured} links={gallery.links} editions={gallery.editions} />
+      <Gallery
+        featured={gallery.featured}
+        links={gallery.links}
+        editions={gallery.editions}
+        research={research}
+      />
 
       <section className="px-5 py-16 sm:px-10">
         <h2 className="font-serif text-5xl leading-none">How a contradiction gets found</h2>

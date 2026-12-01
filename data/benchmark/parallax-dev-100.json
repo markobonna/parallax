@@ -6,7 +6,7 @@
     "paper": "https://arxiv.org/abs/2509.23233",
     "source": "https://github.com/stanford-oval/inconsistency-detection",
     "built_by": "scripts/build-benchmark.mjs",
-    "built_at": "2026-12-01T06:12:25.408Z",
+    "built_at": "2026-12-01T06:30:34.857Z",
     "sampling": "50 inconsistent facts stratified across inconsistency types and 50 consistent facts, RNG seed 23233. Passages are the assisting agent's Wikipedia retrieval hits from other articles, trimmed to 1500 characters, at most 6 per fact."
   },
   "items": [

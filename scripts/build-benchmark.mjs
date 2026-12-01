@@ -13,6 +13,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const OUT = "data/benchmark/parallax-dev-100.json";
+const OUT_ALL = "data/benchmark/wikicollide-all.json";
 const URLS = [
   "https://raw.githubusercontent.com/stanford-oval/inconsistency-detection/main/wikicollide_dataset/dev.json",
   "https://raw.githubusercontent.com/stanford-oval/inconsistency-detection/master/wikicollide_dataset/dev.json",
@@ -184,3 +185,13 @@ const out = {
 await mkdir("data/benchmark", { recursive: true });
 await writeFile(OUT, JSON.stringify(out, null, 2) + "\n");
 console.log(`Wrote ${OUT}: ${items.length} real WikiCollide items. Spot-check a few claims, then run: pnpm run eval`);
+const allOut = {
+  meta: {
+    ...out.meta,
+    sample_size: usable.length,
+    note: "All usable WikiCollide dev items; powers the website Research tab.",
+  },
+  items: usable,
+};
+await writeFile(OUT_ALL, JSON.stringify(allOut, null, 2) + "\n");
+console.log(`Wrote ${OUT_ALL}: ${usable.length} items for the website.`);
