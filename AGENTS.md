@@ -12,6 +12,7 @@ Working rules for this repo (Next.js + pnpm + Tailwind v4).
   default Node.js runtime and rejects the `runtime` segment config.
 - Budget: never spend past caps. Default budget cap $7, per-run cap $0.25,
   150K-token safety ceiling per prompt. Live checks are refused on ephemeral
-  persistence.
+  persistence. Scripts spend only with an explicit `--live` flag, and `--live`
+  without a key refuses.
 - Secrets: `.env.local`, never committed. `data/runtime/` is gitignored;
   `data/published/` is committed.

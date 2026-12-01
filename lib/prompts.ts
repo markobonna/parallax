@@ -93,8 +93,10 @@ export function extractPrompt(article: PromptArticle): string {
   return [
     `Extract atomic factual claims from this ${article.lang} Wikipedia article.`,
     "An atomic claim states one checkable fact: a date, number, name, place, cause, or event.",
+    "Prefer claims other articles are likely to repeat: dates, figures, names, and places.",
     "The claims and the verbatim quotes stay in the article's language. Do not translate the quote.",
     "Copy each quote verbatim from the text below, name its section, and list its entities, dates, and numbers.",
+    "Return at most 15 atomic claims, most checkable first.",
     `TITLE: ${article.title}`,
     `URL: ${article.url}`,
     "ARTICLE TEXT:",

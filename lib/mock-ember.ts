@@ -1,4 +1,3 @@
-import { CROSS_FIXTURES } from "./cross-fixtures";
 import type { EmberUsage } from "./ember";
 import { PAIR_MAX_OUTPUT, type AtomicClaim, type PairVerdict } from "./model";
 import {
@@ -15,7 +14,6 @@ import {
   contentTokens,
   estimateTokens,
   extractNumbers,
-  quoteAppears,
   sharedCueGroup,
   wordTokens,
 } from "./text";
@@ -248,32 +246,12 @@ export type MockCrossInput = {
   targetExtract: string;
 };
 
-const CROSS_TRIGGER_RE = /population|9\.8|inhabitant/i;
-
+/**
+ * Mock mode never invents a cross-language finding. Comparing editions needs a
+ * real Muse Ember judgment, so without one the answer is always "no finding".
+ */
 export function mockCrossJudgment(input: MockCrossInput): PairVerdict | null {
-  for (const fx of CROSS_FIXTURES) {
-    if (fx.targetLang !== input.targetLang) continue;
-    if (input.articleLang !== fx.sourceLang) continue;
-    if (input.articleTitle.toLowerCase() !== fx.sourceTitle.toLowerCase()) continue;
-    const triggered =
-      CROSS_TRIGGER_RE.test(input.claimText) ||
-      CROSS_TRIGGER_RE.test(input.claimQuote) ||
-      input.claimQuote.includes(fx.quoteA);
-    if (!triggered) continue;
-    if (!quoteAppears(fx.quoteA, input.sourceExtract)) continue;
-    if (!quoteAppears(fx.quoteB, input.targetExtract)) continue;
-    return {
-      contradicts: true,
-      confidence: fx.confidence,
-      explanation:
-        `Sample mock finding: the English and ${fx.targetLang} editions ` +
-        "give different population figures.",
-      quoteA: fx.quoteA,
-      quoteB: fx.quoteB,
-      quoteBTranslation: fx.quoteBTranslation,
-      inconsistencyType: fx.inconsistencyType,
-    };
-  }
+  void input;
   return null;
 }
 
@@ -312,7 +290,7 @@ export async function mockJudgePair(
         targetLang: input.otherLang,
         targetExtract: input.targetExtract,
       }) ??
-      missVerdict("Mock check: no cross-language sample matched these editions.");
+      missVerdict("Mock check, not a Muse Ember judgment: mock mode never reports cross-language findings.");
   } else {
     verdict = missVerdict(
       "Lexical mock check, not a Muse Ember judgment: no conflicting pair found."

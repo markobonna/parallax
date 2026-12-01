@@ -5,7 +5,7 @@ import { emberModelId } from "../lib/ember";
 import { BudgetError, Ledger } from "../lib/ledger";
 import { overlapScore } from "../lib/lexical";
 import { PAIR_MAX_OUTPUT, judgePair } from "../lib/model";
-import { estimateTokens, mockJudgePair, resolveMode } from "../lib/mock-ember";
+import { estimateTokens, mockJudgePair } from "../lib/mock-ember";
 import { SpendGuard, budgetCapUsd, runCapUsd } from "../lib/pipeline";
 import { pairPrompt } from "../lib/prompts";
 import { resolveStore } from "../lib/services";
@@ -117,8 +117,24 @@ async function main(): Promise<void> {
     console.error("eval: --limit, --offset, and --threshold must be numbers.");
     process.exit(1);
   }
-  const mode = resolveMode();
-  const bench = JSON.parse(await readFile(BENCHMARK_PATH, "utf8")) as BenchmarkFile;
+  // Spend requires an explicit flag. No flag, no live calls, regardless of env.
+  if (args.includes("--live") && (process.env.MODEL_API_KEY ?? "") === "") {
+    console.error("eval: --live requires MODEL_API_KEY.");
+    process.exit(1);
+  }
+  const mode = args.includes("--live") ? "live" : "mock";
+  let bench: BenchmarkFile;
+  try {
+    bench = JSON.parse(await readFile(BENCHMARK_PATH, "utf8")) as BenchmarkFile;
+  } catch {
+    console.error(`eval: ${BENCHMARK_PATH} is missing. Build it from Stanford's WikiCollide: node scripts/build-benchmark.mjs`);
+    process.exit(1);
+  }
+  const builtBy = (bench as { meta?: { built_by?: string } }).meta?.built_by;
+  if (builtBy !== "scripts/build-benchmark.mjs") {
+    console.error("eval: refusing a benchmark not built from WikiCollide by scripts/build-benchmark.mjs.");
+    process.exit(1);
+  }
   const rows = bench.items.slice(offset, offset + limit);
 
   const { store } = resolveStore();
@@ -263,6 +279,10 @@ async function main(): Promise<void> {
         note: r.item.label_reasoning.slice(0, 280),
       })),
   };
+  if (mode !== "live") {
+    console.log(`eval (mode=${mode}): mock results are never published. Set MODEL_API_KEY to publish a live eval.`);
+    return;
+  }
   await mkdir("data/published", { recursive: true });
   await writeFile(ACCURACY_PATH, JSON.stringify(report, null, 2) + "\n");
   console.log(

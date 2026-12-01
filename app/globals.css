@@ -1,46 +1,70 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-outfit), "Avenir Next", "Segoe UI", sans-serif;
-  --font-serif: var(--font-fraunces), "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: var(--font-grotesk), "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --color-paper: #f3eadc;
-  --color-paper-deep: #e7dcc8;
-  --color-ink: #1a120c;
-  --color-ink-soft: #5e5348;
-  --color-ember: #e23b14;
-  --color-ember-deep: #8f240c;
-  --color-moss: #1d4a38;
-  --color-line: rgb(26 18 12 / 0.14);
+  --color-paper: #0c0c10;
+  --color-paper-deep: #121217;
+  --color-panel: #15151b;
+  --color-panel-2: #1b1b22;
+  --color-edge: #3a3a44;
+  --color-ink: #f2ede4;
+  --color-ink-soft: #c9c4bb;
+  --color-ink-faint: #8c877f;
+  --color-ember: #ff4d3d;
+  --color-ember-soft: #ff6b5e;
+  --color-ember-deep: #e0392a;
+  --color-cyan: #3de0f5;
+  --color-cyan-soft: #7eebf8;
+  --color-amber: #f5b83d;
+  --color-moss: #5fd38d;
+  --color-line: rgb(255 255 255 / 0.1);
 
-  --color-background: #f3eadc;
-  --color-foreground: #1a120c;
-  --color-primary: #e23b14;
-  --color-primary-foreground: #fff7f2;
-  --color-border: rgb(26 18 12 / 0.22);
-  --color-input: rgb(26 18 12 / 0.28);
-  --color-ring: #e23b14;
-  --color-muted: #e7dcc8;
-  --color-muted-foreground: #5e5348;
+  --color-background: #0c0c10;
+  --color-foreground: #f2ede4;
+  --color-primary: #ff4d3d;
+  --color-primary-foreground: #0c0c10;
+  --color-border: rgb(255 255 255 / 0.14);
+  --color-input: #3a3a44;
+  --color-ring: #3de0f5;
+  --color-muted: #15151b;
+  --color-muted-foreground: #c9c4bb;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
-  background:
-    linear-gradient(#e23b14, #e23b14) left top / 8px 100% no-repeat,
-    #f3eadc;
+  background-color: #0c0c10;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
   color: var(--color-ink);
 }
 
+/* Red/cyan offset: the two readings of one fact. */
+.anaglyph {
+  text-shadow:
+    -0.05em 0 rgb(255 77 61 / 0.9),
+    0.05em 0 rgb(61 224 245 / 0.9);
+}
+
+.anaglyph-sm {
+  text-shadow:
+    -2px 0 rgb(255 77 61 / 0.9),
+    2px 0 rgb(61 224 245 / 0.9);
+}
+
 ::selection {
-  background: #f4c7bb;
+  background: rgb(61 224 245 / 0.35);
 }
 
 :focus-visible {
-  outline: 2px solid #e23b14;
+  outline: 2px solid #3de0f5;
   outline-offset: 2px;
 }
 

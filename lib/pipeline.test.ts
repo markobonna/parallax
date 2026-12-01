@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { CROSS_FIXTURES } from "./cross-fixtures";
 import { Ledger } from "./ledger";
 import { mockCrossJudgment } from "./mock-ember";
 import { runCheck } from "./pipeline";
@@ -9,27 +8,18 @@ import { MemoryStore } from "./store";
 import type { Article } from "./wikipedia";
 
 describe("check pipeline", () => {
-test("keeps a cross-language sample only when both quotes are verbatim", () => {
-  const de = CROSS_FIXTURES.find((f) => f.targetLang === "de");
-  assert.ok(de);
-  const base = {
+test("mock mode never invents a cross-language finding", () => {
+  // Test input only: two editions that disagree on a number.
+  const verdict = mockCrossJudgment({
     articleLang: "en",
-    articleTitle: "London",
-    sourceExtract: `London is a large city. ${de.quoteA} It rains there often.`,
-    claimText: "London population was 9.8 million in 2021.",
-    claimQuote: "London population was 9.8 million in 2021.",
+    articleTitle: "Testville",
+    sourceExtract: "Testville had 100 residents in 2020.",
+    claimText: "Testville had 100 residents in 2020.",
+    claimQuote: "Testville had 100 residents in 2020.",
     targetLang: "de",
-    targetExtract: `London ist groß. ${de.quoteB} Es regnet dort oft.`,
-  };
-  const hit = mockCrossJudgment(base);
-  assert.equal(hit?.contradicts, true);
-  assert.ok(hit?.quoteBTranslation.includes("8.9 million"));
-  assert.ok(hit?.explanation.startsWith("Sample mock finding:"));
-  const miss = mockCrossJudgment({
-    ...base,
-    targetExtract: "London ist groß. Es regnet dort oft.",
+    targetExtract: "Testville hatte 2020 200 Einwohner.",
   });
-  assert.equal(miss, null);
+  assert.equal(verdict, null);
 });
 
 test("keeps a verbatim year clash and serves the same revision again for free", async () => {

@@ -12,7 +12,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="mt-6 inline-block bg-primary px-5 py-3 text-sm font-medium text-primary-foreground hover:bg-ember-deep"
+        className="mt-6 inline-block rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground hover:bg-ember-soft"
       >
         Back to Parallax Live
       </Link>

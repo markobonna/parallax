@@ -60,14 +60,19 @@ async function readJson<T>(name: string): Promise<T | null> {
   }
 }
 
-export function readAccuracy(): Promise<AccuracyReport | null> {
-  return readJson<AccuracyReport>("accuracy.json");
+/** Only a live Muse Ember eval is ever shown. */
+export async function readAccuracy(): Promise<AccuracyReport | null> {
+  const report = await readJson<AccuracyReport>("accuracy.json");
+  return report && report.mode === "live" ? report : null;
 }
 
-export function readLeaderboard(): Promise<Leaderboard | null> {
-  return readJson<Leaderboard>("leaderboard.json");
+/** Only a live scan is ever shown. */
+export async function readLeaderboard(): Promise<Leaderboard | null> {
+  const board = await readJson<Leaderboard>("leaderboard.json");
+  return board && !board.simulated ? board : null;
 }
 
 export async function readShares(): Promise<Record<string, CheckResult>> {
-  return (await readJson<Record<string, CheckResult>>("shares.json")) ?? {};
+  const all = (await readJson<Record<string, CheckResult>>("shares.json")) ?? {};
+  return Object.fromEntries(Object.entries(all).filter(([, r]) => r?.mode === "live"));
 }

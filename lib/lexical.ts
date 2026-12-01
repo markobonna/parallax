@@ -101,6 +101,25 @@ export function selectLinkedPairs(
 
 const EDITION_KEYWORD_RE = /population|inhabitant|capital|founded|born/i;
 
+export type RankableClaim = {
+  text: string;
+  dates: string[];
+  numbers: string[];
+};
+
+/** Checkability score: dated, numbered, topic-ful claims first. */
+export function claimCheckScore(claim: RankableClaim): number {
+  return (
+    claim.dates.length +
+    claim.numbers.length +
+    (EDITION_KEYWORD_RE.test(claim.text) ? 2 : 0)
+  );
+}
+
+export function rankClaimsByCheckability<T extends RankableClaim>(claims: T[]): T[] {
+  return [...claims].sort((a, b) => claimCheckScore(b) - claimCheckScore(a));
+}
+
 export type EditionClaimInput = {
   text: string;
   dates: string[];
@@ -133,10 +152,7 @@ export function selectEditionPairs(
   const ranked = claims
     .map((claim, claimIndex) => ({
       claimIndex,
-      score:
-        claim.dates.length +
-        claim.numbers.length +
-        (EDITION_KEYWORD_RE.test(claim.text) ? 2 : 0),
+      score: claimCheckScore(claim),
     }))
     .sort((a, b) => b.score - a.score);
 

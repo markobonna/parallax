@@ -48,6 +48,11 @@ export async function POST(req: Request): Promise<Response> {
   const langs = Array.isArray(record.langs)
     ? record.langs.filter((l): l is string => typeof l === "string")
     : [];
+  const rawMaxClaims = record.maxClaims;
+  const maxClaims =
+    typeof rawMaxClaims === "number" && Number.isFinite(rawMaxClaims)
+      ? Math.min(40, Math.max(1, Math.floor(rawMaxClaims)))
+      : undefined;
   const forwarded = req.headers.get("x-forwarded-for");
   const ip =
     forwarded?.split(",")[0]?.trim() ||
@@ -66,6 +71,7 @@ export async function POST(req: Request): Promise<Response> {
         const result = await runCheck({
           input: url,
           editionLangs: editionsMode ? langs : undefined,
+          maxClaims,
           signal: req.signal,
           ip,
           store,

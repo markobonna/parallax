@@ -63,6 +63,12 @@ async function main(): Promise<void> {
     console.error("scan: --limit must be a positive integer.");
     process.exit(1);
   }
+  // Spend requires an explicit flag. No flag, no live calls, regardless of env.
+  if (args.includes("--live") && (process.env.MODEL_API_KEY ?? "") === "") {
+    console.error("scan: --live requires MODEL_API_KEY.");
+    process.exit(1);
+  }
+  const mode = args.includes("--live") ? "live" : "mock";
   const { store } = resolveStore();
   const totalCapUsd = budgetCapUsd();
   const ledger = new Ledger({ store, capUsd: totalCapUsd });
@@ -77,9 +83,6 @@ async function main(): Promise<void> {
   const { expected } = expectedArticleUsd(18_000, 24);
   const totalExpected = expected * wanted.length;
 
-  // Mode is resolved inside runCheck; read it the same way for dry-run gating.
-  const { resolveMode } = await import("../lib/mock-ember");
-  const mode = resolveMode();
   if (dryRun) {
     console.log(`scan dry run (mode=${mode}): top day ${dayLabel}, ${wanted.length} articles`);
     console.log(`expectedUsd: ${totalExpected}`);
@@ -135,6 +138,10 @@ async function main(): Promise<void> {
     }
   }
 
+  if (mode !== "live") {
+    console.log(`scan (mode=${mode}): mock results are never published. Set MODEL_API_KEY to publish a live scan.`);
+    return;
+  }
   await mkdir("data/published", { recursive: true });
   let existing: Record<string, CheckResult> = {};
   try {
@@ -150,7 +157,7 @@ async function main(): Promise<void> {
     articlesRequested: wanted.length,
     contradictions,
     costUsd,
-    simulated: mode === "mock",
+    simulated: false, // only live scans reach this point
     stopped,
     estimateUsd: totalExpected,
     entries: rows,

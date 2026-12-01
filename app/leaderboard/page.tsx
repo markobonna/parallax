@@ -18,7 +18,7 @@ export default async function LeaderboardPage() {
           Leaderboard
         </p>
         <h1 className="mt-2 font-serif text-5xl">Most contradicted.</h1>
-        <p className="mt-8 border border-line bg-white/40 p-5">
+        <p className="mt-8 rounded-2xl border border-line bg-panel p-5">
           No published runs yet. Run <code>pnpm run scan</code> or{" "}
           <code>pnpm run scan -- --dry-run</code> to generate one.
         </p>
@@ -41,7 +41,7 @@ export default async function LeaderboardPage() {
         {board.stopped ? ` · stopped: ${board.stopped}` : ""}
       </p>
       {board.entries.length === 0 ? (
-        <p className="mt-8 border border-line bg-white/40 p-5">
+        <p className="mt-8 rounded-2xl border border-line bg-panel p-5">
           Row detail is unavailable in this snapshot. Run{" "}
           <code>pnpm run scan</code> to regenerate it with rows.
         </p>

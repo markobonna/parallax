@@ -30,8 +30,12 @@ pnpm run typecheck
 ```
 
 Checks need `MODEL_API_KEY` — without it `/api/check` refuses with 503.
-`PARALLAX_MODE=mock` keeps scripts and tests runnable without a key; mock
-output is never served as a live result.
+`PARALLAX_MODE=mock` keeps scripts and tests runnable without a key. Mock
+output is never served or published: the scripts publish live runs only, the
+pages read live data only, and mock mode never reports cross-language findings.
+
+The accuracy benchmark is built from Stanford's real WikiCollide dev split:
+`node scripts/build-benchmark.mjs`, then `pnpm run eval`.
 
 `data/runtime/` appears on the first check (spend ledger, caches, results)
 and is gitignored. `data/published/` holds committed eval and leaderboard

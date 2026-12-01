@@ -6,7 +6,7 @@ import { formatUsd, usageCostUsd } from "./cost";
 import { emberModelId, type EmberUsage } from "./ember";
 import { MAJOR_LANGS, defaultEditionLangs } from "./langs";
 import { BudgetError, Ledger, hashIp } from "./ledger";
-import { selectEditionPairs, selectLinkedPairs } from "./lexical";
+import { rankClaimsByCheckability, selectEditionPairs, selectLinkedPairs } from "./lexical";
 import {
   EXTRACT_MAX_OUTPUT,
   PAIR_MAX_OUTPUT,
@@ -99,12 +99,15 @@ export function budgetCapUsd(): number {
   return Number.isFinite(n) && n > 0 ? n : 7;
 }
 
+export const MAX_CLAIMS = 10;
+
 export type RunCheckOptions = {
   input: string;
   mode?: CheckMode | "auto";
   editionLangs?: string[];
   maxLinks?: number;
   maxPairs?: number;
+  maxClaims?: number;
   runCap?: number;
   signal?: AbortSignal;
   ip?: string | null;
@@ -251,14 +254,15 @@ async function runInner(
   const notes: string[] = [];
   if (editionsMode && mode === "mock") {
     notes.push(
-      "Cross-language cards in mock mode are sample findings. " +
-        "They appear only when both quotes are still verbatim in the fetched editions."
+      "Mock mode never reports cross-language findings. " +
+        "Comparing editions needs a live Muse Ember check."
     );
   }
   const cost = blankCost(mode === "mock");
   let pairsChecked = 0;
   let pairsDropped = 0;
   let stoppedReason: StoppedReason = null;
+  let rankedClaims: AtomicClaim[] = [];
   const contradictions: Contradiction[] = [];
   const seenCards = new Set<string>();
 
@@ -335,7 +339,7 @@ async function runInner(
         ? 0
         : extractLinks(article.wikitext, article.title, maxLinks).length,
       linkedFetched: editionsMode ? 0 : bundle.linked.length,
-      claims: keptClaims,
+      claims: rankedClaims,
       pairsChecked,
       pairsDropped,
       contradictions,
@@ -384,7 +388,16 @@ async function runInner(
       `${droppedClaims} extracted claim(s) dropped because the quote was not verbatim in the fetched article.`
     );
   }
-  emit({ type: "claims", count: keptClaims.length });
+  rankedClaims = rankClaimsByCheckability(keptClaims).slice(
+    0,
+    opts.maxClaims ?? MAX_CLAIMS
+  );
+  if (keptClaims.length > rankedClaims.length) {
+    notes.push(
+      `${keptClaims.length - rankedClaims.length} lower-ranked claim(s) skipped; checking the top ${rankedClaims.length}.`
+    );
+  }
+  emit({ type: "claims", count: rankedClaims.length });
 
   type PairJob = {
     claim: AtomicClaim;
@@ -400,12 +413,12 @@ async function runInner(
   let jobs: PairJob[];
   if (!editionsMode) {
     const selected = selectLinkedPairs(
-      keptClaims,
+      rankedClaims,
       bundle.linked,
       opts.maxPairs ?? 24
     );
     jobs = selected.map((s) => ({
-      claim: keptClaims[s.claimIndex],
+      claim: rankedClaims[s.claimIndex],
       passageText: s.passage,
       passageSection: s.section,
       otherTitle: bundle.linked[s.pageIndex].title,
@@ -416,9 +429,9 @@ async function runInner(
       crossLingual: false,
     }));
   } else {
-    const selected = selectEditionPairs(keptClaims, editions, opts.maxPairs ?? 16);
+    const selected = selectEditionPairs(rankedClaims, editions, opts.maxPairs ?? 16);
     jobs = selected.map((s) => ({
-      claim: keptClaims[s.claimIndex],
+      claim: rankedClaims[s.claimIndex],
       passageText: s.passage,
       passageSection: "Lead",
       otherTitle: editions[s.editionIndex].title,
