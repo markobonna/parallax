@@ -29,8 +29,9 @@ pnpm test
 pnpm run typecheck
 ```
 
-Leave `MODEL_API_KEY` empty to run in mock mode: the full pipeline works,
-spend is simulated, and `spentUsd` stays 0.
+Checks need `MODEL_API_KEY` — without it `/api/check` refuses with 503.
+`PARALLAX_MODE=mock` keeps scripts and tests runnable without a key; mock
+output is never served as a live result.
 
 `data/runtime/` appears on the first check (spend ledger, caches, results)
 and is gitignored. `data/published/` holds committed eval and leaderboard

@@ -1,4 +1,4 @@
-import { BlobError, BlobPreconditionFailedError, get, put } from "@vercel/blob";
+import { BlobError, BlobPreconditionFailedError, get, list, put } from "@vercel/blob";
 
 import { retry } from "./retry";
 import { sanitizeKey, type Store } from "./store";
@@ -55,6 +55,23 @@ export class BlobStore implements Store {
       token: this.token,
       ...(found ? { ifMatch: found.etag } : {}),
     });
+  }
+
+  async listFiles(prefix: string): Promise<string[]> {
+    const pathPrefix = `${PREFIX}${sanitizeKey(prefix, 160)}`;
+    const out: string[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: pathPrefix, cursor, token: this.token });
+      for (const blob of page.blobs) {
+        if (!blob.pathname.startsWith(PREFIX) || !blob.pathname.endsWith(".json")) {
+          continue;
+        }
+        out.push(blob.pathname.slice(PREFIX.length, -".json".length));
+      }
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+    return out;
   }
 
   async update<T>(

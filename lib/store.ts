@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 
 export type Store = {
@@ -8,6 +8,8 @@ export type Store = {
     key: string,
     updater: (current: T | null) => T | Promise<T>
   ): Promise<T>;
+  /** Stored keys (sans `.json`) under prefix. Absent when unlistable. */
+  listFiles?(prefix: string): Promise<string[]>;
 };
 
 export function dataDir(): string {
@@ -59,6 +61,18 @@ export class FileStore implements Store {
     const tmp = `${file}.${process.pid}.tmp`;
     await writeFile(tmp, value, "utf8");
     await rename(tmp, file);
+  }
+
+  async listFiles(prefix: string): Promise<string[]> {
+    try {
+      const names = await readdir(this.dir);
+      return names
+        .filter((n) => n.startsWith(prefix) && n.endsWith(".json"))
+        .map((n) => n.slice(0, -".json".length));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw e;
+    }
   }
 
   async update<T>(

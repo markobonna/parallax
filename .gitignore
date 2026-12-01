@@ -137,3 +137,5 @@ dist
 
 # Local spend ledger, caches, and results (data/published/ is committed)
 data/runtime/
+.vercel
+.env*

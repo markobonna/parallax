@@ -44,7 +44,8 @@ type ResponsesPayload = {
 };
 
 export function emberModelId(): string {
-  return process.env.PARALLAX_MODEL ?? "muse-ember-1.0";
+  // Hardcoded: the app may only ever call Muse Ember. No override exists.
+  return "muse-ember-1.0";
 }
 
 function apiBase(): string {

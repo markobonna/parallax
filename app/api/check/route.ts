@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { statusFor } from "@/lib/errors";
+import { resolveMode } from "@/lib/mock-ember";
 import { runCheck } from "@/lib/pipeline";
 import { resolveStore } from "@/lib/services";
 import type { ProgressEvent } from "@/lib/types";
@@ -32,6 +33,15 @@ export async function POST(req: Request): Promise<Response> {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : String(e) },
       { status: statusFor(e) }
+    );
+  }
+  if (resolveMode() !== "live") {
+    return NextResponse.json(
+      {
+        error:
+          "Live Ember checks need MODEL_API_KEY. Add it to .env.local (locally) or the deployment environment, then try again.",
+      },
+      { status: 503 }
     );
   }
   const editionsMode = record.scope === "editions";

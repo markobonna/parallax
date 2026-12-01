@@ -34,7 +34,7 @@ type StatusInfo = {
 
 const BLANK_COST: CostTotals = {
   usd: 0,
-  simulated: true,
+  simulated: false,
   inputTokens: 0,
   outputTokens: 0,
   cachedTokens: 0,
@@ -244,7 +244,6 @@ export function Checker() {
 
   const stop = () => controller.current?.abort();
   const running = status === "running";
-  const live = statusInfo?.mode === "live";
   const scopeSelected = "border-ember bg-ember text-white";
   const scopeIdle = "border-ink/25 bg-white/40";
 
@@ -328,12 +327,9 @@ export function Checker() {
       )}
 
       <p className="mt-4 text-sm text-ink-soft">
-        {live ? "Live Muse Ember" : "Mock mode"}
+        Live Muse Ember
         {statusInfo &&
           ` · run ${formatUsd(cost.usd)} of ${formatUsd(statusInfo.runCapUsd)} cap`}
-        {!live &&
-          statusInfo &&
-          ` · ${formatUsd(statusInfo.simulatedUsd)} simulated total`}
         {statusInfo?.persistence === "ephemeral" &&
           " · live calls stay off until a persistent ledger is attached"}
       </p>
@@ -346,13 +342,13 @@ export function Checker() {
           total={fetched.total}
         />
         <Meter
-          label={live ? "Ember checks" : "Checks"}
+          label="Ember checks"
           display={`${checks.done}/${checks.total}`}
           done={checks.done}
           total={checks.total}
         />
         <Meter
-          label={live ? "Live cost" : "Simulated cost"}
+          label="Live cost"
           display={formatUsd(cost.usd)}
           done={cost.calls}
           total={Math.max(cost.calls, checks.total + 1)}

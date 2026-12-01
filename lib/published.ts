@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { publishedDir } from "./store";
-import type { Contradiction } from "./types";
+import type { CheckResult, Contradiction } from "./types";
 
 export type AccuracyMiss = {
   claimId: string;
@@ -66,4 +66,8 @@ export function readAccuracy(): Promise<AccuracyReport | null> {
 
 export function readLeaderboard(): Promise<Leaderboard | null> {
   return readJson<Leaderboard>("leaderboard.json");
+}
+
+export async function readShares(): Promise<Record<string, CheckResult>> {
+  return (await readJson<Record<string, CheckResult>>("shares.json")) ?? {};
 }
