@@ -36,6 +36,12 @@ export type Contradiction = {
   question?: string;
   answerA?: string;
   answerB?: string;
+  /** Kind both answers are (year, person, ...), set when the card passed the gate. */
+  answerKind?: string;
+  /** True when the card passed the gate in lib/card.ts and can be featured and shared. */
+  shareable?: boolean;
+  /** Why the card failed the gate, when it did. Shown to no one; used for scoring. */
+  cardProblems?: string[];
   confidence?: number;
   inconsistencyType: string;
   source: "mock" | "ember" | "wikicollide";

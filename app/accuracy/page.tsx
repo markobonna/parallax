@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { formatUsd } from "@/lib/cost";
+import { getResearchStats } from "@/lib/gallery";
 import { readAccuracy } from "@/lib/published";
 import { resolveStore } from "@/lib/services";
 import { readAutoStats } from "@/lib/stats";
@@ -26,7 +27,11 @@ const LIT = new Set([17, 44, 73, 98, 131, 166, 190, 223, 251, 286]);
 export default async function FrontierResearchPage() {
   await connection();
   const { store } = resolveStore();
-  const [report, auto] = await Promise.all([readAccuracy(), readAutoStats(store)]);
+  const [report, auto, research] = await Promise.all([
+    readAccuracy(),
+    readAutoStats(store),
+    getResearchStats(),
+  ]);
   const ours = report ? report.auroc * 100 : null;
   const flagged = auto.contradictions + auto.pairsDropped;
   const funnel = [
@@ -145,6 +150,36 @@ export default async function FrontierResearchPage() {
           </div>
         </dl>
       </section>
+
+      {research.built > 0 && (
+        <section className="py-8">
+          <h2 className="font-serif text-4xl leading-tight">Stanford&apos;s contradictions, re-found live</h2>
+          <p className="mt-3 max-w-3xl text-lg text-ink-soft">
+            Stanford&apos;s researchers labeled {research.labeled} contradictions. We ran each one through the same
+            Muse Ember judge a live check uses, with no access to the researchers&apos; notes, and kept only what
+            Ember could quote word for word.
+          </p>
+          <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-panel p-5">
+              <dt className="text-sm text-ink-faint">Checked so far</dt>
+              <dd className="mt-1 font-mono text-4xl">
+                {research.built}
+                <span className="text-xl text-ink-faint"> / {research.labeled}</span>
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-line bg-panel p-5">
+              <dt className="text-sm text-ink-faint">Confirmed with exact quotes</dt>
+              <dd className="mt-1 font-mono text-4xl text-cyan">
+                {Math.round((research.confirmed / research.built) * 100)}%
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-line bg-panel p-5">
+              <dt className="text-sm text-ink-faint">Became shareable cards</dt>
+              <dd className="mt-1 font-mono text-4xl text-ember-soft">{research.shareable}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
 
       <section className="py-12">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

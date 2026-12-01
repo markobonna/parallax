@@ -1,71 +1,72 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import {
-  buildResearchCard,
-  findSeedCards,
-  normalizeTitle,
-  pickResearchQuote,
-} from "./gallery";
+import { buildResearchCard, findSeedCards, normalizeTitle, type ResearchCardEntry } from "./gallery";
+
+// Test inputs only; never published.
+const item = {
+  claim_id: "x",
+  claim_text: "The bridge opened to traffic in 1843.",
+  label: "inconsistent",
+  label_reasoning: "",
+  source: { title: "Test Bridge", url: "https://example.org/a" },
+  passages: [
+    { title: "Unrelated Page", url: "https://example.org/b", content: "Nothing about the bridge here." },
+    { title: "Test County", url: "https://example.org/c", content: "The bridge was completed and opened in 1847." },
+  ],
+};
+
+const confirmed: ResearchCardEntry = {
+  found: true,
+  split: "tune",
+  passageIndex: 1,
+  quoteA: "The bridge opened to traffic in 1843.",
+  quoteB: "The bridge was completed and opened in 1847.",
+  question: "When did the bridge open?",
+  answerA: "1843",
+  answerB: "1847",
+  answerKind: "year",
+  shareable: true,
+  problems: [],
+  confidence: 0.9,
+  explanation: "The two pages give different opening years.",
+};
 
 describe("research cards", () => {
-  test("picks the table row that shares the claim's facts, not the first row", () => {
-    const passage =
-      '| Year | Winner | Song |\n| --- | --- | --- |\n| 2024 | Silica Gel | "Machine Boy" |\n| 2010 | "Universal Song" |';
-    const claim =
-      'Broccoli, You Too? won the Best Modern Rock Song at the 2010 Korean Music Awards for "Song is Universal."';
-    const quote = pickResearchQuote(passage, claim);
-    assert.match(quote, /2010/);
-    assert.match(quote, /Universal Song/);
-    assert.doesNotMatch(quote, /2024/);
+  test("hides a benchmark item Ember has not confirmed", () => {
+    assert.equal(buildResearchCard(item, 0), null);
+    assert.equal(
+      buildResearchCard(item, 0, { x: { found: false, split: "tune", shareable: false, problems: ["not confirmed"] } }),
+      null
+    );
   });
 
-  test("falls back to the claim text when the benchmark has no reasoning", () => {
-    const card = buildResearchCard(
-      {
-        claim_id: "x",
-        claim_text: "Some claim.",
-        label: "inconsistent",
-        label_reasoning: "",
-        source: { title: "A" },
-        passages: [{ title: "B", content: "Some other text here." }],
-      },
-      0
-    );
+  test("builds the card from the exact passage and sentence Ember confirmed", () => {
+    const card = buildResearchCard(item, 0, { x: confirmed });
     assert.ok(card);
-    assert.equal(card.explanation, "Some claim.");
+    assert.equal(card.titleB, "Test County");
+    assert.equal(card.quoteB, "The bridge was completed and opened in 1847.");
+    assert.equal(card.question, "When did the bridge open?");
+    assert.equal(card.answerA, "1843");
+    assert.equal(card.answerB, "1847");
+    assert.equal(card.shareable, true);
+  });
+
+  test("keeps a confirmed card that failed the gate, without question or answers", () => {
+    const card = buildResearchCard(item, 0, {
+      x: { ...confirmed, shareable: false, question: "", answerA: "", answerB: "", problems: ["answers are different kinds"] },
+    });
+    assert.ok(card);
+    assert.equal(card.shareable, false);
+    assert.equal(card.question, undefined);
+    assert.equal(card.answerA, undefined);
   });
 
   test("matches seed titles case-insensitively", () => {
     assert.equal(normalizeTitle("  Broccoli,  You Too?"), "broccoli, you too?");
   });
 
-  test("attaches a backfilled question headline when present", () => {
-    const item = {
-      claim_id: "x",
-      claim_text: "Some claim.",
-      label: "inconsistent",
-      source: { title: "A" },
-      passages: [{ title: "B", content: "Some other text here." }],
-    };
-    const withMap = buildResearchCard(item, 0, {
-      x: { question: "What is the claim?", answerA: "Some", answerB: "other" },
-    });
-    assert.equal(withMap?.question, "What is the claim?");
-    assert.equal(withMap?.answerA, "Some");
-    assert.equal(withMap?.answerB, "other");
-    const badSlice = buildResearchCard(item, 0, {
-      x: { question: "What is the claim?", answerA: "banana", answerB: "other" },
-    });
-    assert.equal(badSlice?.answerA, undefined);
-    assert.equal(badSlice?.answerB, "other");
-    const withoutMap = buildResearchCard(item, 0);
-    assert.equal(withoutMap?.question, undefined);
-  });
-
-  test("finds seeded contradictions for a benchmarked article", async () => {
-    const seeds = await findSeedCards("broccoli, you too?");
-    assert.ok(seeds.length >= 1);
-    assert.equal(seeds[0].source, "wikicollide");
+  test("finds no seed cards for an article outside the benchmark", async () => {
+    assert.deepEqual(await findSeedCards("an article that is not in the benchmark"), []);
   });
 });

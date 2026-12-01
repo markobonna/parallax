@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
 
 import { formatUsd } from "@/lib/cost";
 import { languageBadge, languageLabel } from "@/lib/langs";
@@ -9,47 +8,6 @@ import { topicOf, type Topic } from "@/lib/topics";
 import type { CheckResult, Contradiction } from "@/lib/types";
 
 import { Neighborhood } from "./neighborhood";
-
-const NUMBER_RE = /\d[\d,.]*\d|\d/g;
-
-function normalize(token: string): string {
-  return token.replace(/,/g, "").replace(/\.$/, "");
-}
-
-/** Numbers that appear in one quote but not the other. Pure string work, no model. */
-function differingNumbers(a: string, b: string): { a: string[]; b: string[] } {
-  const inA = (a.match(NUMBER_RE) ?? []).map(normalize);
-  const inB = (b.match(NUMBER_RE) ?? []).map(normalize);
-  const setA = new Set(inA);
-  const setB = new Set(inB);
-  return {
-    a: [...new Set(inA.filter((t) => !setB.has(t)))],
-    b: [...new Set(inB.filter((t) => !setA.has(t)))],
-  };
-}
-
-function highlight(quote: string, differing: string[], tone: "red" | "cyan"): ReactNode[] {
-  if (differing.length === 0) return [quote];
-  const set = new Set(differing);
-  const out: ReactNode[] = [];
-  let last = 0;
-  for (const m of quote.matchAll(NUMBER_RE)) {
-    const idx = m.index ?? 0;
-    if (!set.has(normalize(m[0]))) continue;
-    out.push(quote.slice(last, idx));
-    out.push(
-      <mark
-        key={`${idx}-${m[0]}`}
-        className={`rounded px-1 text-ink ${tone === "red" ? "bg-ember/30" : "bg-cyan/25"}`}
-      >
-        {m[0]}
-      </mark>
-    );
-    last = idx + m[0].length;
-  }
-  out.push(quote.slice(last));
-  return out;
-}
 
 /** "2026-11-28T…" → "Nov 28, 2026". Shared by every card header. */
 export function formatCheckedDate(iso: string): string {
@@ -61,83 +19,37 @@ export function formatCheckedDate(iso: string): string {
 function Side({
   tone,
   title,
-  quote,
-  marks,
   big,
   lang,
   sectionUrl,
-  revid,
-  revisionUrl,
-  translation,
 }: {
   tone: "red" | "cyan";
   title: string;
-  quote: string;
-  marks: string[];
-  big?: string;
+  big: string;
   lang?: string;
   sectionUrl: string;
-  revid: number;
-  revisionUrl: string;
-  translation?: string;
 }) {
   const red = tone === "red";
   return (
-    <div className={`flex min-w-0 flex-col rounded-2xl p-5 ${red ? "bg-ember/10" : "bg-cyan/10"}`}>
-      <p
+    <a
+      href={sectionUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={`flex min-w-0 flex-col rounded-2xl p-5 transition hover:brightness-125 ${red ? "bg-ember/10" : "bg-cyan/10"}`}
+    >
+      <span
         className={`flex items-center gap-2 font-mono text-xs uppercase tracking-wider ${red ? "text-ember-soft" : "text-cyan-soft"}`}
       >
         <span className="truncate">{title}</span>
-        {lang && (
+        {lang && lang !== "en" && (
           <span title={languageLabel(lang)} className="shrink-0 rounded border border-current px-1.5 py-0.5">
             {languageBadge(lang)}
           </span>
         )}
-      </p>
-      {big && (
-        <p className={`mt-2 font-serif text-5xl leading-none ${red ? "text-ember-soft" : "text-cyan"}`}>
-          {big}
-        </p>
-      )}
-      {big ? (
-        <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-ink-soft hover:text-ink">Exact quote</summary>
-          <blockquote dir="auto" className="mt-2 text-base leading-relaxed text-ink">
-            “{highlight(quote, marks, tone)}”
-          </blockquote>
-          {translation && lang && lang !== "en" && (
-            <p className="mt-2 text-sm text-ink-soft">English: {translation}</p>
-          )}
-        </details>
-      ) : (
-        <>
-          <blockquote dir="auto" className="mt-3 text-base leading-relaxed text-ink">
-            “{highlight(quote, marks, tone)}”
-          </blockquote>
-          {translation && lang && lang !== "en" && (
-            <p className="mt-2 text-sm text-ink-soft">English: {translation}</p>
-          )}
-        </>
-      )}
-      <p className="mt-auto pt-4 text-sm">
-        <a
-          href={sectionUrl}
-          target="_blank"
-          rel="noreferrer"
-          className={red ? "text-ember-soft hover:text-ink" : "text-cyan-soft hover:text-ink"}
-        >
-          Check this source ↗
-        </a>
-        {revid > 0 && (
-          <>
-            {" · "}
-            <a href={revisionUrl} target="_blank" rel="noreferrer" className="text-ink-faint underline hover:text-ink">
-              exact revision
-            </a>
-          </>
-        )}
-      </p>
-    </div>
+        <span className="ml-auto shrink-0">↗</span>
+      </span>
+      <span className={`mt-2 font-serif text-5xl leading-none ${red ? "text-ember-soft" : "text-cyan"}`}>{big}</span>
+    </a>
   );
 }
 
@@ -271,7 +183,7 @@ function ShareButton({
   const share = async () => {
     if (state === "working") return;
     const url = `${window.location.origin}${path}`;
-    const headline = card.question || card.explanation;
+    const headline = card.question ?? "";
     const answers =
       card.answerA && card.answerB ? `${card.answerA} vs ${card.answerB}` : "";
     const text = answers ? `${headline} — ${answers}` : headline;
@@ -351,49 +263,21 @@ export function ContradictionCard({
   stack?: boolean;
   sharePath?: string;
 }) {
-  const diff = differingNumbers(c.quoteA, c.quoteB);
-  // Benchmark snippets are auto-picked rows, so giant values only make sense
-  // when researchers labeled the conflict numeric. Live quotes are
-  // model-picked sentences, where a differing number is the finding.
-  const numericOk =
-    c.source !== "wikicollide" ||
-    ["numerical", "temporal", "spatial"].includes(c.inconsistencyType.toLowerCase());
-  const showBig = numericOk && diff.a.length > 0 && diff.b.length > 0;
-  const marksA = numericOk ? diff.a : [];
-  const marksB = numericOk ? diff.b : [];
-  const bigA = c.answerA || (showBig ? diff.a[0] : undefined);
-  const bigB = c.answerB || (showBig ? diff.b[0] : undefined);
+  // A card is category, date, short question, two answers, share. A
+  // contradiction that never became a short question gets no card.
+  if (!c.shareable || !c.question || !c.answerA || !c.answerB) return null;
+  const bigA = c.answerA;
+  const bigB = c.answerB;
   return (
     <article id={`card-${c.id}`} className="flex scroll-mt-6 flex-col gap-5 rounded-3xl border border-line bg-panel p-5 sm:p-7">
       <header className="flex items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-wider">
         <span className="text-amber">{topic.charAt(0).toUpperCase() + topic.slice(1)}</span>
         <span className="shrink-0 text-ink-faint">{checkedLabel}</span>
       </header>
-      <p className="font-serif text-2xl leading-snug sm:text-3xl">{c.question || c.explanation}</p>
+      <p className="font-serif text-2xl leading-snug sm:text-3xl">{c.question}</p>
       <div className={stack ? "grid gap-3" : "grid gap-3 md:grid-cols-2"}>
-        <Side
-          tone="red"
-          title={c.titleA}
-          quote={c.quoteA}
-          marks={marksA}
-          big={bigA}
-          lang={c.langA}
-          sectionUrl={c.sectionUrlA}
-          revid={c.revidA}
-          revisionUrl={c.revisionUrlA}
-        />
-        <Side
-          tone="cyan"
-          title={c.titleB}
-          quote={c.quoteB}
-          marks={marksB}
-          big={bigB}
-          lang={c.langB}
-          sectionUrl={c.sectionUrlB}
-          revid={c.revidB}
-          revisionUrl={c.revisionUrlB}
-          translation={c.quoteBTranslation}
-        />
+        <Side tone="red" title={c.titleA} big={bigA} lang={c.langA} sectionUrl={c.sectionUrlA} />
+        <Side tone="cyan" title={c.titleB} big={bigB} lang={c.langB} sectionUrl={c.sectionUrlB} />
       </div>
       {sharePath && (
         <footer className="text-sm">
@@ -506,7 +390,7 @@ export function ResultView({ result }: { result: CheckResult }) {
 
       {n > 0 && (
         <div className="mt-8 grid gap-5">
-          {result.contradictions.map((c) => (
+          {result.contradictions.filter((c) => c.shareable).map((c) => (
             <ContradictionCard
               key={c.id}
               contradiction={c}

@@ -1,5 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
+import {
+  benchmarkArticle,
+  type BenchmarkFile,
+  type BenchmarkItem,
+  type BenchmarkPassage,
+} from "../lib/benchmark";
 import { estimateCost, usageCostUsd } from "../lib/cost";
 import { emberModelId } from "../lib/ember";
 import { BudgetError, Ledger } from "../lib/ledger";
@@ -10,30 +16,8 @@ import { SpendGuard, budgetCapUsd, runCapUsd } from "../lib/pipeline";
 import { pairPrompt } from "../lib/prompts";
 import { resolveStore } from "../lib/services";
 import { quoteAppears } from "../lib/text";
-import { articleForModel, type Article } from "../lib/wikipedia";
 import { loadEnvFiles } from "./load-env";
 
-type BenchmarkPassage = {
-  title: string;
-  section: string;
-  url: string;
-  content: string;
-};
-
-type BenchmarkItem = {
-  claim_id: string;
-  claim_text: string;
-  label: "consistent" | "inconsistent";
-  inconsistency_type: string;
-  label_reasoning: string;
-  source: { title: string; section: string; url: string };
-  passages: BenchmarkPassage[];
-};
-
-type BenchmarkFile = {
-  meta: Record<string, unknown>;
-  items: BenchmarkItem[];
-};
 
 const BENCHMARK_PATH = "data/benchmark/parallax-dev-100.json";
 const ACCURACY_PATH = "data/published/accuracy.json";
@@ -47,19 +31,6 @@ function flagValue(name: string, def: string): string {
   return def;
 }
 
-function syntheticArticle(title: string, section: string, text: string, url: string): Article {
-  return {
-    lang: "en",
-    title,
-    pageid: 0,
-    revid: 0,
-    timestamp: "",
-    url,
-    extract: text,
-    wikitext: "",
-    sections: [{ heading: section || "Lead", paragraphs: [text] }],
-  };
-}
 
 function selectPairs(
   claimText: string,
@@ -145,19 +116,7 @@ async function main(): Promise<void> {
   const remainingUsd = Math.max(0, totalCapUsd - state.spentUsd - reserved);
 
   const work = rows.map((item) => {
-    const claimArticle = syntheticArticle(
-      item.source.title,
-      item.source.section,
-      item.claim_text,
-      item.source.url
-    );
-    const modelText = articleForModel(claimArticle);
-    const promptArticle = {
-      lang: "en",
-      title: item.source.title,
-      url: item.source.url,
-      modelText,
-    };
+    const { claimArticle, promptArticle } = benchmarkArticle(item);
     const pairs = selectPairs(item.claim_text, item.passages);
     const prompts = pairs.map((p) =>
       pairPrompt(

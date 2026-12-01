@@ -65,7 +65,7 @@ export function Gallery({
 }) {
   const [tab, setTab] = useState<TabId>("all");
   const [query, setQuery] = useState("");
-  const rows: FeedRow[] = [
+  const allRows: FeedRow[] = [
     ...live.map(
       (card): FeedRow => ({
         kind: "live",
@@ -81,6 +81,8 @@ export function Gallery({
       })
     ),
   ];
+  // Only cards that passed the share gate are cards, here and on Explore.
+  const rows = allRows.filter((r) => rowContradiction(r).shareable === true);
   const countFor = (id: TabId) =>
     id === "all" ? rows.length : rows.filter((r) => r.topic === id).length;
   const q = query.trim().toLowerCase();

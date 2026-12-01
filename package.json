@@ -13,7 +13,8 @@
     "eval": "tsx scripts/eval.ts",
     "scan": "tsx scripts/scan-top.ts",
     "ledger": "tsx scripts/ledger.ts",
-    "questions": "tsx scripts/backfill-questions.ts"
+    "cards": "tsx scripts/research-cards.ts",
+    "score": "tsx scripts/score-cards.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

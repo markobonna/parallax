@@ -1,3 +1,12 @@
+import {
+  ANSWER_KINDS,
+  MAX_ANSWER_WORDS,
+  MAX_QUESTION_WORDS,
+  REPAIR_MAX_OUTPUT,
+  REPAIR_SCHEMA,
+  repairPrompt,
+  type CardDraft,
+} from "./card";
 import { callEmber, type EmberUsage } from "./ember";
 import {
   extractPrompt,
@@ -21,24 +30,25 @@ export const PAIR_SCHEMA: Record<string, unknown> = {
       type: "number",
       description: "Confidence in the verdict, from 0 to 1.",
     },
-    explanation: {
-      type: "string",
-      description: "One or two sentences explaining the verdict.",
-    },
     question: {
       type: "string",
       description:
-        "The single question both quotes answer differently, or empty when there is no contradiction.",
+        `The one question both quotes answer differently, at most ${MAX_QUESTION_WORDS} words, or empty when there is no clean two-value conflict.`,
     },
     answer_a: {
       type: "string",
       description:
-        "The fewest words from quote_a that answer the question, copied verbatim, or empty.",
+        `The conflicting value from quote_a, copied verbatim, at most ${MAX_ANSWER_WORDS} words, or empty.`,
     },
     answer_b: {
       type: "string",
       description:
-        "The fewest words from quote_b that answer the question, copied verbatim, or empty.",
+        `The conflicting value from quote_b, copied verbatim, at most ${MAX_ANSWER_WORDS} words, the same kind as answer_a, or empty.`,
+    },
+    answer_kind: {
+      type: "string",
+      enum: [...ANSWER_KINDS],
+      description: "The kind both answers are.",
     },
     quote_a: {
       type: "string",
@@ -65,10 +75,10 @@ export const PAIR_SCHEMA: Record<string, unknown> = {
   required: [
     "contradicts",
     "confidence",
-    "explanation",
     "question",
     "answer_a",
     "answer_b",
+    "answer_kind",
     "quote_a",
     "quote_b",
     "inconsistency_type",
@@ -89,10 +99,10 @@ export const CROSS_PAIR_SCHEMA: Record<string, unknown> = {
   required: [
     "contradicts",
     "confidence",
-    "explanation",
     "question",
     "answer_a",
     "answer_b",
+    "answer_kind",
     "quote_a",
     "quote_b",
     "quote_b_en",
@@ -161,6 +171,7 @@ export type PairVerdict = {
   question: string;
   answerA: string;
   answerB: string;
+  answerKind: string;
   quoteA: string;
   quoteB: string;
   quoteBTranslation: string;
@@ -199,6 +210,7 @@ export async function judgePair(
     question: typeof data.question === "string" ? data.question : "",
     answerA: typeof data.answer_a === "string" ? data.answer_a : "",
     answerB: typeof data.answer_b === "string" ? data.answer_b : "",
+    answerKind: typeof data.answer_kind === "string" ? data.answer_kind : "other",
     quoteA: typeof data.quote_a === "string" ? data.quote_a : "",
     quoteB: typeof data.quote_b === "string" ? data.quote_b : "",
     quoteBTranslation: typeof data.quote_b_en === "string" ? data.quote_b_en : "",
@@ -209,4 +221,36 @@ export async function judgePair(
     verdict.quoteBTranslation = "";
   }
   return { verdict, usage };
+}
+
+export { REPAIR_MAX_OUTPUT };
+
+/** The single retry a card gets after failing the gate in lib/card.ts. */
+export async function repairCard(opts: {
+  titleA: string;
+  quoteA: string;
+  titleB: string;
+  quoteB: string;
+  draft: CardDraft;
+  problems: string[];
+  cacheKey: string;
+}): Promise<{ draft: CardDraft; usage: EmberUsage }> {
+  const { data, usage } = await callEmber<Record<string, unknown>>({
+    input: repairPrompt(opts),
+    schemaName: "share_card",
+    schema: REPAIR_SCHEMA,
+    effort: process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
+    maxOutputTokens: REPAIR_MAX_OUTPUT,
+    cacheKey: opts.cacheKey,
+  });
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  return {
+    draft: {
+      question: str(data?.question),
+      answerA: str(data?.answer_a),
+      answerB: str(data?.answer_b),
+      answerKind: str(data?.answer_kind),
+    },
+    usage,
+  };
 }

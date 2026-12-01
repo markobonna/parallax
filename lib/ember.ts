@@ -52,7 +52,11 @@ function apiBase(): string {
   return process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
 }
 
-function requestBody(opts: EmberCallOptions, nested: boolean): Record<string, unknown> {
+function requestBody(
+  opts: EmberCallOptions,
+  nested: boolean,
+  maxOutputTokens: number
+): Record<string, unknown> {
   const format = nested
     ? {
         type: "json_schema",
@@ -68,7 +72,7 @@ function requestBody(opts: EmberCallOptions, nested: boolean): Record<string, un
     model: emberModelId(),
     input: opts.input,
     reasoning: { effort: opts.effort },
-    max_output_tokens: opts.maxOutputTokens,
+    max_output_tokens: maxOutputTokens,
     store: false,
     prompt_cache_retention: "in_memory",
     prompt_cache_key: opts.cacheKey.slice(0, 64),
@@ -89,6 +93,8 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
   const apiKey = process.env.MODEL_API_KEY ?? "";
   if (!apiKey) throw new Error("MODEL_API_KEY is not set.");
   let nested = false;
+  // A reply cut off at the output limit is invalid JSON; retry once with twice the room.
+  let maxOutputTokens = opts.maxOutputTokens;
   return retry(
     async () => {
       const post = async (useNested: boolean) => {
@@ -98,7 +104,7 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
           },
-          body: JSON.stringify(requestBody(opts, useNested)),
+          body: JSON.stringify(requestBody(opts, useNested, maxOutputTokens)),
         });
         const text = await res.text();
         let json: ResponsesPayload | null = null;
@@ -154,7 +160,12 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
       try {
         data = JSON.parse(outputText) as T;
       } catch {
-        throw new Error(`Ember returned invalid JSON: ${outputText.slice(0, 300)}`);
+        const message = `Ember returned invalid JSON: ${outputText.slice(0, 300)}`;
+        if (maxOutputTokens === opts.maxOutputTokens) {
+          maxOutputTokens = opts.maxOutputTokens * 2;
+          throw new RetryableError(`${message} (retrying with ${maxOutputTokens} output tokens)`);
+        }
+        throw new Error(message);
       }
       return { data, usage };
     },

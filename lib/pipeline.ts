@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { checkCard, repairPrompt } from "./card";
 import { formatUsd, usageCostUsd } from "./cost";
 import { emberModelId, type EmberUsage } from "./ember";
 import { findSeedCards, normalizeTitle } from "./gallery";
@@ -11,8 +12,10 @@ import { rankClaimsByCheckability, selectEditionPairs, selectLinkedPairs } from 
 import {
   EXTRACT_MAX_OUTPUT,
   PAIR_MAX_OUTPUT,
+  REPAIR_MAX_OUTPUT,
   extractClaims,
   judgePair,
+  repairCard,
   type AtomicClaim,
 } from "./model";
 import {
@@ -24,7 +27,7 @@ import {
 import { extractPrompt, pairPrompt } from "./prompts";
 import { persistenceKind } from "./services";
 import { FileStore, publishedDir, type Store } from "./store";
-import { answerAppears, normalizeQuote, quoteAppears } from "./text";
+import { normalizeQuote, quoteAppears } from "./text";
 import type {
   CheckMode,
   CheckResult,
@@ -327,6 +330,9 @@ async function runInner(
   let rankedClaims: AtomicClaim[] = [];
   const contradictions: Contradiction[] = [];
   const seenCards = new Set<string>();
+  // One repair try per failing card, capped so a check stays inside its time and budget.
+  const MAX_REPAIRS = 3;
+  let repairs = 0;
 
   type CallOutcome<T> =
     | { ok: true; value: T }
@@ -569,16 +575,41 @@ async function runInner(
         seenCards.add(dedupKey);
         const translation =
           job.otherLang === "en" ? "" : verdict.quoteBTranslation;
-        // Short answers display only when copied verbatim from their quote.
-        // Anything else falls back to the quote itself, never shown invented.
-        const answerA =
-          verdict.answerA && answerAppears(verdict.answerA, verdict.quoteA)
-            ? verdict.answerA.trim()
-            : "";
-        const answerB =
-          verdict.answerB && answerAppears(verdict.answerB, verdict.quoteB)
-            ? verdict.answerB.trim()
-            : "";
+        // The share card goes through the same gate as benchmark cards
+        // (lib/card.ts). A failing card stays a quoted contradiction but is
+        // never featured or shared as "question? A vs B".
+        const draft = {
+          question: verdict.question,
+          answerA: verdict.answerA,
+          answerB: verdict.answerB,
+          answerKind: verdict.answerKind,
+        };
+        let card = checkCard(draft, verdict.quoteA, verdict.quoteB);
+        if (!card.shareable && mode === "live" && verdict.question.trim() && repairs < MAX_REPAIRS) {
+          repairs += 1;
+          const repairInput = {
+            titleA: article.title,
+            quoteA: verdict.quoteA,
+            titleB: job.otherTitle,
+            quoteB: verdict.quoteB,
+            draft,
+            problems: card.problems,
+          };
+          const repaired = await guardedCall(
+            `repair-${id}-${i}`,
+            repairPrompt(repairInput),
+            REPAIR_MAX_OUTPUT,
+            () =>
+              repairCard({ ...repairInput, cacheKey: `${key}-repair` }).then((r) => ({
+                value: r.draft,
+                usage: r.usage,
+              }))
+          );
+          if (repaired.ok) {
+            const second = checkCard(repaired.value, verdict.quoteA, verdict.quoteB);
+            if (second.shareable) card = second;
+          }
+        }
         const contradiction: Contradiction = {
           id: `card-${contradictions.length + 1}`,
           claim: job.claim.text,
@@ -598,9 +629,16 @@ async function runInner(
           langA: article.lang,
           langB: job.otherLang,
           explanation: verdict.explanation,
-          ...(verdict.question ? { question: verdict.question.trim() } : {}),
-          ...(answerA ? { answerA } : {}),
-          ...(answerB ? { answerB } : {}),
+          ...(card.shareable
+            ? {
+                question: card.question,
+                answerA: card.answerA,
+                answerB: card.answerB,
+                ...(card.answerKind ? { answerKind: card.answerKind } : {}),
+              }
+            : {}),
+          shareable: card.shareable,
+          ...(card.problems.length > 0 ? { cardProblems: card.problems } : {}),
           confidence: verdict.confidence,
           inconsistencyType: verdict.inconsistencyType,
           source: mode === "mock" ? "mock" : "ember",

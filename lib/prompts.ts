@@ -4,6 +4,8 @@
  * pairPrompt = prefix + "\n\n" + variable.
  */
 
+import { CARD_RULES } from "./card";
+
 export type PromptArticle = {
   lang: string;
   title: string;
@@ -55,7 +57,7 @@ export function stableArticlePrefix(
   return [
     intro,
     "Answer with a single JSON object matching the requested schema. Set contradicts to true only when the two quotes cannot both be true.",
-    "When they contradict, ask the single question both quotes answer differently: the shortest question naming the disputed fact, never containing either answer. Also copy the shortest answering phrase from each quote into answer_a and answer_b: a name, date, or number exactly as it appears, never reworded. If a quote hides its answer behind a pronoun, use the shortest phrase from that quote that still differs, or an empty string. Never supply a name, date, or number from outside the two quotes. Example: quotes 'Ada Lovelace was born on 10 December 1815.' and 'Ada Lovelace was born in 1816.' give question 'In what year was Ada Lovelace born?' with answer_a '10 December 1815' and answer_b '1816'. Set all three to empty strings when there is no contradiction.",
+    CARD_RULES,
     quoteRule,
     "Inconsistency types: Numerical, Temporal, NamedEntity, Spatial, Categorical, Definition, Other, or none when there is no contradiction.",
     `CLAIM ARTICLE LANGUAGE: ${article.lang}`,

@@ -72,6 +72,8 @@ Published JSON under `data/published/` is part of the deployment and is what
 | `pnpm test`     | `tsx --test lib/*.test.ts`    |
 | `pnpm run eval` | `tsx scripts/eval.ts`         |
 | `pnpm run scan` | `tsx scripts/scan-top.ts`     |
+| `pnpm run cards` | `tsx scripts/research-cards.ts` (plan only; `--live` to spend) |
+| `pnpm run score` | `tsx scripts/score-cards.ts` (no spend) |
 | `pnpm run ledger` | `tsx scripts/ledger.ts`     |
 
 ## Budget

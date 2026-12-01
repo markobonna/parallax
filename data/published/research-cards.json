@@ -1,0 +1,226 @@
+{
+  "generatedAt": "2026-12-01T20:59:26.373Z",
+  "model": "muse-ember-1.0",
+  "cards": {
+    "dev-004": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-006": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-008": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-012": {
+      "found": true,
+      "split": "tune",
+      "passageIndex": 5,
+      "quoteA": "All games of the 2009 Letran Knights basketball team during NCAA Season 85 were aired on Studio 23.",
+      "quoteB": "However, on July 27, 2009, ABS-CBN, through UHF channel Studio 23 did not air the scheduled NCAA games to give way for the State of the Nation Address of President Gloria Macapagal Arroyo.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "no question",
+        "missing answer"
+      ],
+      "repaired": false,
+      "confidence": 0.85,
+      "explanation": "The claim says all Letran games aired on Studio 23, but the other passage says scheduled NCAA games were not aired on Studio 23 on July 27, 2009, so both cannot be true.",
+      "inconsistencyType": "Other"
+    },
+    "dev-015": {
+      "found": true,
+      "split": "holdout",
+      "passageIndex": 2,
+      "quoteA": "Infanta Amalia of Spain moved to Munich after marrying Prince Adalbert of Bavaria in 1865.",
+      "quoteB": "In Madrid on 25 August 1856 he married Infanta Amalia of Spain (1834–1905), sister of King-Consort Francis, Duke of Cádiz, sixth daughter and eleventh child of Infante Francisco de Paula of Spain (a younger son of King Charles IV of Spain) and Princess Luisa Carlotta of Bourbon-Two Sicilies.  They had five children :",
+      "question": "When did Prince Adalbert marry Infanta Amalia of Spain?",
+      "answerA": "1865",
+      "answerB": "25 August 1856",
+      "answerKind": "date",
+      "shareable": true,
+      "problems": [],
+      "repaired": false,
+      "confidence": 0.98,
+      "explanation": "The claim says Infanta Amalia married Prince Adalbert in 1865, while the other passage says he married her on 25 August 1856 in Madrid. Both cannot be the marriage year.",
+      "inconsistencyType": "Temporal"
+    },
+    "dev-023": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-034": {
+      "found": true,
+      "split": "tune",
+      "passageIndex": 1,
+      "quoteA": "A second Neptune-like exoplanet was discovered in 2022 in the 83 Leonis system.",
+      "quoteB": "However, in 2023 a different second planet was discovered, also given the designation \"c\".",
+      "question": "When was the second planet in the 83 Leonis system discovered?",
+      "answerA": "2022",
+      "answerB": "2023",
+      "answerKind": "year",
+      "shareable": true,
+      "problems": [],
+      "repaired": false,
+      "confidence": 0.9,
+      "explanation": "The claim dates discovery of the second planet to 2022, while the other passage dates discovery of the different second planet to 2023.",
+      "inconsistencyType": "Temporal"
+    },
+    "dev-035": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-036": {
+      "found": true,
+      "split": "tune",
+      "passageIndex": 0,
+      "quoteA": "Hyacinthe Libelli served as Archbishop of Avignon from 1673 to 1684.",
+      "quoteB": "1673–1686: Hyacinthe Libelli",
+      "question": "When did Hyacinthe Libelli's term as Archbishop of Avignon end?",
+      "answerA": "1684",
+      "answerB": "1686",
+      "answerKind": "year",
+      "shareable": true,
+      "problems": [],
+      "repaired": false,
+      "confidence": 0.95,
+      "explanation": "Claim says Libelli served as Archbishop of Avignon until 1684, while the other list gives his term as ending in 1686. Both cannot be the end year of the same term.",
+      "inconsistencyType": "Temporal"
+    },
+    "dev-037": {
+      "found": true,
+      "split": "holdout",
+      "passageIndex": 5,
+      "quoteA": "Coleura is a genus of sac-winged bats that contains four species.",
+      "quoteB": "Genus Coleura\nAfrican sheath-tailed bat (Coleura afra)\nMadagascar sheath-tailed bat (Coleura kibomalandy)\nSeychelles sheath-tailed bat (Coleura seychellensis)",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "no question",
+        "missing answer"
+      ],
+      "repaired": false,
+      "confidence": 0.85,
+      "explanation": "Claim says Coleura contains four species, but the other passage lists only three Coleura species: afra, kibomalandy, and seychellensis. The counts cannot both be correct, though the passage gives the number only implicitly by listing.",
+      "inconsistencyType": "Numerical"
+    },
+    "dev-039": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-040": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-041": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-051": {
+      "found": true,
+      "split": "holdout",
+      "passageIndex": 5,
+      "quoteA": "Cosmin Radu's European Championship result in 2018 Barcelona was 10th place.",
+      "quoteB": "| 10 | Netherlands |\n| 11 | Romania |",
+      "question": "What place did Cosmin Radu finish at Euro 2018?",
+      "answerA": "10th place",
+      "answerB": "11",
+      "answerKind": "number",
+      "shareable": true,
+      "problems": [],
+      "repaired": false,
+      "confidence": 0.85,
+      "explanation": "Radu's claim gives a 10th-place finish, but the 2018 tournament ranking places Romania, Radu's team, 11th, so the results cannot both be correct.",
+      "inconsistencyType": "Numerical"
+    },
+    "dev-054": {
+      "found": true,
+      "split": "tune",
+      "passageIndex": 0,
+      "quoteA": "Bologna F.C. won Serie A in the 1928–29 season.",
+      "quoteB": "The 1928–29 Divisione Nazionale season was won by Bologna. This was the last edition of the Divisione Nazionale until it was succeeded by the creation of the Serie A and the Serie B.",
+      "question": "What competition did Bologna win in 1928-29?",
+      "answerA": "Serie A",
+      "answerB": "Divisione Nazionale",
+      "answerKind": "title",
+      "shareable": true,
+      "problems": [],
+      "repaired": false,
+      "confidence": 0.85,
+      "explanation": "The claim says Bologna won Serie A in 1928-29, while the other passage says that season was the Divisione Nazionale, which was only succeeded by the creation of Serie A afterward, so Serie A could not have been won that season.",
+      "inconsistencyType": "Temporal"
+    },
+    "dev-055": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-068": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction in any passage"
+      ]
+    },
+    "dev-072": {
+      "found": true,
+      "split": "tune",
+      "passageIndex": 1,
+      "quoteA": "The Etoile Nord-Africaine was renamed to the Mouvement pour le Triomphe des Libertés Démocratiques in 1946.",
+      "quoteB": "The Movement for the Triumph of Democratic Liberties (MTLD), name proposed by Maiza, was created October 1946 to replace the outlawed Parti du Peuple Algerien (PPA).",
+      "question": "What organization did the MTLD replace or rename from?",
+      "answerA": "Etoile Nord-Africaine",
+      "answerB": "Parti du Peuple Algerien",
+      "answerKind": "organization",
+      "shareable": true,
+      "problems": [],
+      "repaired": false,
+      "confidence": 0.7,
+      "explanation": "The claim says the MTLD was a renamed Etoile Nord-Africaine, while the other passage says it was newly created to replace the PPA, giving incompatible predecessor organizations.",
+      "inconsistencyType": "NamedEntity"
+    }
+  }
+}

@@ -3,7 +3,6 @@ import { join } from "node:path";
 
 import { readShares } from "./published";
 import { publishedDir } from "./store";
-import { answerAppears } from "./text";
 import type { Contradiction } from "./types";
 
 export type GalleryCard = {
@@ -42,6 +41,8 @@ export async function getGallery(): Promise<GalleryTabs> {
     featured: [...scoped]
       .sort(
         (a, b) =>
+          Number(b.card.contradiction.shareable === true) -
+            Number(a.card.contradiction.shareable === true) ||
           (b.card.contradiction.confidence ?? 0) - (a.card.contradiction.confidence ?? 0)
       )
       .slice(0, 3)
@@ -76,78 +77,56 @@ export function normalizeTitle(title: string): string {
   return title.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-function contentTokens(text: string): Set<string> {
-  return new Set(
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .split(/\s+/)
-      .filter((t) => t.length >= 4)
-  );
-}
+export const RESEARCH_CARDS_FILE = "research-cards.json";
 
-function unescapeMd(text: string): string {
-  return text.replace(/\\([|_\\*\-#.])/g, "$1");
-}
+/** One benchmark item after scripts/research-cards.ts ran the live pair judge on it. */
+export type ResearchCardEntry = {
+  /** Ember confirmed a contradiction and both quotes were verified word for word. */
+  found: boolean;
+  split: "tune" | "holdout";
+  passageIndex?: number;
+  quoteA?: string;
+  quoteB?: string;
+  question?: string;
+  answerA?: string;
+  answerB?: string;
+  answerKind?: string;
+  /** Passed the card gate in lib/card.ts. */
+  shareable: boolean;
+  problems: string[];
+  repaired?: boolean;
+  confidence?: number;
+  explanation?: string;
+  inconsistencyType?: string;
+  /** What Ember first wrote, kept for diagnosis when the gate rejected it. */
+  draft?: { question: string; answerA: string; answerB: string };
+  /** Why each passage was passed over ("passage 2: Ember said no contradiction"). */
+  misses?: string[];
+};
 
 /**
- * Pick the passage row or sentence that shares the most content with the
- * claim. Benchmark passages are often whole tables, so quoting the first
- * 300 characters shows an unrelated row. A table header rides along so the
- * row still reads as a table.
+ * A Stanford-labeled contradiction becomes a card only when Ember confirmed it
+ * against a specific passage and both quotes were found word for word. The
+ * card shows that exact sentence, never a guessed one.
  */
-export function pickResearchQuote(passage: string, claim: string, max = 300): string {
-  const flat = passage.replace(/\s+/g, " ").trim();
-  const rows = passage
-    .split("\n")
-    .map((r) => r.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  const isTable = rows.some((r) => r.includes("---") && r.includes("|"));
-  const header = isTable ? rows[0] : "";
-  const rowPool = rows.filter((r) => r !== header && !(r.includes("---") && r.includes("|")));
-  const pool =
-    rowPool.length > 1 ? rowPool : flat.split(/(?<=[.!?])\s+/).filter(Boolean);
-  const claimTokens = contentTokens(claim);
-  let best = "";
-  let bestScore = -1;
-  for (const candidate of pool.length > 0 ? pool : [flat]) {
-    const tokens = contentTokens(candidate);
-    let score = 0;
-    for (const t of tokens) if (claimTokens.has(t)) score++;
-    if (score > bestScore) {
-      bestScore = score;
-      best = candidate;
-    }
-  }
-  const out = header && best && best !== header ? `${header} ${best}` : best || flat.slice(0, max);
-  return unescapeMd(snippet(out, max));
-}
-
-export type ResearchQA = { question: string; answerA?: string; answerB?: string };
-
 export function buildResearchCard(
   item: RawResearchItem,
   index: number,
-  questions?: Record<string, ResearchQA>
+  cards?: Record<string, ResearchCardEntry>
 ): Contradiction | null {
-  if (!item || item.label !== "inconsistent") return null;
-  const passage = (item.passages ?? [])[0];
-  if (!item.claim_text || !passage?.content) return null;
-  const claim = item.claim_text;
-  const quoteB = pickResearchQuote(passage.content, claim);
-  const entry = questions?.[String(item.claim_id ?? "")];
-  const question = (typeof entry?.question === "string" ? entry.question : "").trim();
-  const answerA =
-    entry?.answerA && answerAppears(entry.answerA, claim) ? entry.answerA.trim() : "";
-  const answerB =
-    entry?.answerB && answerAppears(entry.answerB, quoteB) ? entry.answerB.trim() : "";
+  if (!item || item.label !== "inconsistent" || !item.claim_text) return null;
+  const entry = cards?.[String(item.claim_id ?? "")];
+  if (!entry?.found || !entry.quoteA || !entry.quoteB || entry.passageIndex === undefined) return null;
+  const passage = (item.passages ?? [])[entry.passageIndex];
+  if (!passage) return null;
+  const shareable = entry.shareable === true && !!entry.question && !!entry.answerA && !!entry.answerB;
   return {
     id: `wclc:${String(item.claim_id ?? index)}`,
-    claim,
-    claimQuote: claim,
+    claim: item.claim_text,
+    claimQuote: entry.quoteA,
     claimSection: String(item.source?.section ?? ""),
-    quoteA: claim,
-    quoteB,
+    quoteA: entry.quoteA,
+    quoteB: entry.quoteB,
     titleA: String(item.source?.title ?? ""),
     titleB: String(passage.title ?? ""),
     sectionUrlA: String(item.source?.url ?? ""),
@@ -156,11 +135,18 @@ export function buildResearchCard(
     revisionUrlB: "",
     revidA: 0,
     revidB: 0,
-    explanation: snippet(item.label_reasoning || claim, 400),
-    ...(question ? { question } : {}),
-    ...(answerA ? { answerA } : {}),
-    ...(answerB ? { answerB } : {}),
-    inconsistencyType: String(item.inconsistency_type ?? "Other"),
+    explanation: snippet(entry.explanation || item.label_reasoning || item.claim_text, 400),
+    ...(shareable
+      ? {
+          question: entry.question,
+          answerA: entry.answerA,
+          answerB: entry.answerB,
+          ...(entry.answerKind ? { answerKind: entry.answerKind } : {}),
+        }
+      : {}),
+    shareable,
+    ...(typeof entry.confidence === "number" ? { confidence: entry.confidence } : {}),
+    inconsistencyType: String(item.inconsistency_type ?? entry.inconsistencyType ?? "Other"),
     source: "wikicollide",
   };
 }
@@ -176,12 +162,12 @@ async function readBenchmarkItems(): Promise<RawResearchItem[]> {
   }
 }
 
-async function readResearchQuestions(): Promise<Record<string, ResearchQA>> {
+async function readResearchCards(): Promise<Record<string, ResearchCardEntry>> {
   try {
     const parsed = JSON.parse(
-      await readFile(join(publishedDir(), "research-questions.json"), "utf8")
-    ) as { questions?: Record<string, ResearchQA> };
-    return parsed.questions ?? {};
+      await readFile(join(publishedDir(), RESEARCH_CARDS_FILE), "utf8")
+    ) as { cards?: Record<string, ResearchCardEntry> };
+    return parsed.cards ?? {};
   } catch {
     return {};
   }
@@ -191,12 +177,13 @@ async function readResearchQuestions(): Promise<Record<string, ResearchQA>> {
 export async function getResearch(): Promise<Contradiction[]> {
   "use cache";
   const out: Contradiction[] = [];
-  const [items, questions] = await Promise.all([readBenchmarkItems(), readResearchQuestions()]);
+  const [items, cards] = await Promise.all([readBenchmarkItems(), readResearchCards()]);
   for (const [i, item] of items.entries()) {
-    const card = buildResearchCard(item, i, questions);
+    const card = buildResearchCard(item, i, cards);
     if (card) out.push(card);
   }
-  return out;
+  // Shareable "question? A vs B" cards first; quoted-only cards after.
+  return [...out.filter((c) => c.shareable), ...out.filter((c) => !c.shareable)];
 }
 
 /** Benchmark cards for one article title: the ready-made check cache. */
@@ -204,11 +191,35 @@ export async function findSeedCards(title: string): Promise<Contradiction[]> {
   "use cache";
   const want = normalizeTitle(title);
   const out: Contradiction[] = [];
-  const [items, questions] = await Promise.all([readBenchmarkItems(), readResearchQuestions()]);
+  const [items, cards] = await Promise.all([readBenchmarkItems(), readResearchCards()]);
   for (const [i, item] of items.entries()) {
     if (!item || normalizeTitle(String(item.source?.title ?? "")) !== want) continue;
-    const card = buildResearchCard(item, i, questions);
+    const card = buildResearchCard(item, i, cards);
     if (card) out.push(card);
   }
   return out;
+}
+
+export type ResearchStats = {
+  /** Stanford-labeled contradictions in the benchmark. */
+  labeled: number;
+  /** Items the card builder has run on so far. */
+  built: number;
+  /** Ember confirmed a contradiction with both quotes found word for word. */
+  confirmed: number;
+  /** Passed the share gate. */
+  shareable: number;
+};
+
+/** How the live pair judge did on Stanford's labeled contradictions. */
+export async function getResearchStats(): Promise<ResearchStats> {
+  const [items, cards] = await Promise.all([readBenchmarkItems(), readResearchCards()]);
+  const labeled = items.filter((it) => it?.label === "inconsistent");
+  const entries = labeled.map((it) => cards[String(it.claim_id ?? "")]).filter(Boolean);
+  return {
+    labeled: labeled.length,
+    built: entries.length,
+    confirmed: entries.filter((e) => e.found).length,
+    shareable: entries.filter((e) => e.found && e.shareable).length,
+  };
 }

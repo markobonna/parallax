@@ -183,6 +183,7 @@ function missVerdict(explanation: string): PairVerdict {
     question: "",
     answerA: "",
     answerB: "",
+    answerKind: "other",
     quoteA: "",
     quoteB: "",
     quoteBTranslation: "",
@@ -238,6 +239,7 @@ export function heuristicJudgment(claimText: string, sentence: string): PairVerd
     question: "",
     answerA: clash.a,
     answerB: clash.b,
+    answerKind: clash.kind === "year" ? "year" : "number",
     inconsistencyType: yearClash ? "Temporal" : "Numerical",
   };
 }
