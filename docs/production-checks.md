@@ -1,6 +1,6 @@
 # Production checks
 
-How to verify wikicollide-live before calling anything done. Automated gates
+How to verify parallax-live before calling anything done. Automated gates
 first, then the manual checks that prove the running app.
 
 ## Gates
@@ -43,7 +43,7 @@ Run from the repo root. All four must pass.
 - Every AI call in the app goes to Muse Ember (`muse-ember-1.0`) via
   `MODEL_API_BASE` (default `https://api.meta.ai/v1`). No other models.
   Key comes from `MODEL_API_KEY` in `.env.local` (see `.env.example` for
-  the optional `WIKICOLLIDE_*` overrides).
+  the optional `PARALLAX_*` overrides).
 
 ## Environment notes
 

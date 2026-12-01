@@ -90,12 +90,12 @@ export class SpendGuard {
 }
 
 export function runCapUsd(): number {
-  const n = Number(process.env.WIKICOLLIDE_RUN_CAP_USD);
+  const n = Number(process.env.PARALLAX_RUN_CAP_USD);
   return Number.isFinite(n) && n > 0 ? n : 0.25;
 }
 
 export function budgetCapUsd(): number {
-  const n = Number(process.env.WIKICOLLIDE_BUDGET_USD);
+  const n = Number(process.env.PARALLAX_BUDGET_USD);
   return Number.isFinite(n) && n > 0 ? n : 7;
 }
 

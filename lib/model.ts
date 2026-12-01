@@ -126,7 +126,7 @@ export async function extractClaims(
     input: extractPrompt(article),
     schemaName: "atomic_claims",
     schema: EXTRACT_SCHEMA,
-    effort: process.env.WIKICOLLIDE_EXTRACT_EFFORT ?? "low",
+    effort: process.env.PARALLAX_EXTRACT_EFFORT ?? "low",
     maxOutputTokens: EXTRACT_MAX_OUTPUT,
     cacheKey,
   });
@@ -164,7 +164,7 @@ export async function judgePair(
     ),
     schemaName: opts.crossLingual ? "cross_language_check" : "pairwise_check",
     schema: opts.crossLingual ? CROSS_PAIR_SCHEMA : PAIR_SCHEMA,
-    effort: process.env.WIKICOLLIDE_REASONING_EFFORT ?? "minimal",
+    effort: process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
     maxOutputTokens: PAIR_MAX_OUTPUT,
     cacheKey: opts.cacheKey,
   });

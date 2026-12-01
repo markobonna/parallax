@@ -3,7 +3,7 @@ import { BlobError, BlobPreconditionFailedError, get, put } from "@vercel/blob";
 import { retry } from "./retry";
 import { sanitizeKey, type Store } from "./store";
 
-const PREFIX = "wikicollide/";
+const PREFIX = "parallax/";
 const UPDATE_ATTEMPTS = 6;
 
 /** Marks a blob write conflict for retry, preserving the original error. */

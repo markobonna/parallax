@@ -53,8 +53,8 @@ type LeaderboardRow = {
 
 async function main(): Promise<void> {
   loadEnvFiles();
-  if (process.env.WIKICOLLIDE_MOCK_DELAY_MS === undefined) {
-    process.env.WIKICOLLIDE_MOCK_DELAY_MS = "0";
+  if (process.env.PARALLAX_MOCK_DELAY_MS === undefined) {
+    process.env.PARALLAX_MOCK_DELAY_MS = "0";
   }
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");

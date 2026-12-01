@@ -1,10 +1,10 @@
-# WikiCollide Live
+# Parallax Live
 
 Paste a Wikipedia article. See where Wikipedia contradicts itself — across
 linked articles and across language editions.
 
 Stanford's CLAIRE paper (EMNLP 2025) estimated at least 3.3% of English
-Wikipedia facts are contradicted somewhere else on Wikipedia. WikiCollide
+Wikipedia facts are contradicted somewhere else on Wikipedia. Parallax
 Live turns that research result into a product: paste any article URL, get
 back concrete contradictions with verbatim quotes from both sides, each
 clickable back to the live page.
@@ -45,7 +45,7 @@ npx vercel
 A plan that stops functions at 10 seconds will not finish a live article
 check — `/api/check` allows up to 60 seconds (`maxDuration = 60`).
 
-On Vercel, `dataDir()` is `/tmp/wikicollide`, which is not shared across
+On Vercel, `dataDir()` is `/tmp/parallax`, which is not shared across
 instances and disappears. `persistenceKind()` is `ephemeral` unless
 `BLOB_READ_WRITE_TOKEN` is set, and live checks are refused there:
 

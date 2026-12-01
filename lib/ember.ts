@@ -44,7 +44,7 @@ type ResponsesPayload = {
 };
 
 export function emberModelId(): string {
-  return process.env.WIKICOLLIDE_MODEL ?? "muse-ember-1.0";
+  return process.env.PARALLAX_MODEL ?? "muse-ember-1.0";
 }
 
 function apiBase(): string {

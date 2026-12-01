@@ -25,15 +25,15 @@ import type { CheckMode } from "./types";
 import type { ArticleSection } from "./wikipedia";
 
 export function resolveMode(): CheckMode {
-  const raw = process.env.WIKICOLLIDE_MODE ?? "auto";
+  const raw = process.env.PARALLAX_MODE ?? "auto";
   if (raw === "mock") return "mock";
   if (raw === "live") return "live";
   if (raw === "auto") return (process.env.MODEL_API_KEY ?? "") !== "" ? "live" : "mock";
-  throw new Error("WIKICOLLIDE_MODE must be auto, mock, or live.");
+  throw new Error("PARALLAX_MODE must be auto, mock, or live.");
 }
 
 export function mockDelayMs(): number {
-  const raw = process.env.WIKICOLLIDE_MOCK_DELAY_MS;
+  const raw = process.env.PARALLAX_MOCK_DELAY_MS;
   if (raw === undefined) return 30;
   const n = Number.parseInt(raw, 10);
   if (!Number.isFinite(n)) return 30;

@@ -11,8 +11,8 @@ export type Store = {
 };
 
 export function dataDir(): string {
-  if (process.env.WIKICOLLIDE_DATA_DIR) return process.env.WIKICOLLIDE_DATA_DIR;
-  if (process.env.VERCEL) return "/tmp/wikicollide";
+  if (process.env.PARALLAX_DATA_DIR) return process.env.PARALLAX_DATA_DIR;
+  if (process.env.VERCEL) return "/tmp/parallax";
   return path.join(process.cwd(), "data", "runtime");
 }
 

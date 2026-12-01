@@ -9,7 +9,7 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 
 export const metadata: Metadata = {
-  title: "WikiCollide Live",
+  title: "Parallax Live",
   description:
     "Find English Wikipedia sentences that contradict a linked article. Quoted, revision-pinned, and capped so a demo cannot spend past its budget.",
 };

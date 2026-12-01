@@ -8,7 +8,7 @@
 import { UserInputError } from "./errors";
 
 export const WIKI_USER_AGENT =
-  "WikiCollideLive/0.1 (educational research demo; corpus inconsistency check; contact: local)";
+  "ParallaxLive/0.1 (educational research demo; corpus inconsistency check; contact: local)";
 
 export type WikiRef = { lang: string; title: string };
 

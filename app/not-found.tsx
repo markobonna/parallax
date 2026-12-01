@@ -14,7 +14,7 @@ export default function NotFound() {
         href="/"
         className="mt-6 inline-block bg-primary px-5 py-3 text-sm font-medium text-primary-foreground hover:bg-ember-deep"
       >
-        Back to WikiCollide Live
+        Back to Parallax Live
       </Link>
     </section>
   );

@@ -35,7 +35,7 @@ export type LedgerState = {
 };
 
 export function hashIp(ip: string): string {
-  const salt = process.env.WIKICOLLIDE_IP_SALT ?? "wikicollide-v1";
+  const salt = process.env.PARALLAX_IP_SALT ?? "parallax-v1";
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 24);
 }
 

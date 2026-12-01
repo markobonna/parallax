@@ -7,7 +7,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="px-5 py-5 sm:px-10">
         <nav className="mx-auto flex w-full max-w-6xl items-baseline gap-6">
           <Link href="/" className="font-serif text-xl">
-            WikiCollide <span className="text-ember">Live</span>
+            Parallax <span className="text-ember">Live</span>
           </Link>
           <span className="flex-1" />
           <Link href="/accuracy" className="text-sm text-ink-soft hover:text-ink">

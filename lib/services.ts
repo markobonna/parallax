@@ -5,7 +5,7 @@ export type Persistence = "file" | "blob" | "ephemeral";
 
 export function persistenceKind(): Persistence {
   if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
-  if (process.env.VERCEL && !process.env.WIKICOLLIDE_DATA_DIR) return "ephemeral";
+  if (process.env.VERCEL && !process.env.PARALLAX_DATA_DIR) return "ephemeral";
   return "file";
 }
 

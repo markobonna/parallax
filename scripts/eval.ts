@@ -35,7 +35,7 @@ type BenchmarkFile = {
   items: BenchmarkItem[];
 };
 
-const BENCHMARK_PATH = "data/benchmark/wikicollide-dev-100.json";
+const BENCHMARK_PATH = "data/benchmark/parallax-dev-100.json";
 const ACCURACY_PATH = "data/published/accuracy.json";
 
 function flagValue(name: string, def: string): string {
@@ -105,8 +105,8 @@ function auroc(rows: { score: number; actual: boolean }[]): number {
 
 async function main(): Promise<void> {
   loadEnvFiles();
-  if (process.env.WIKICOLLIDE_MOCK_DELAY_MS === undefined) {
-    process.env.WIKICOLLIDE_MOCK_DELAY_MS = "0";
+  if (process.env.PARALLAX_MOCK_DELAY_MS === undefined) {
+    process.env.PARALLAX_MOCK_DELAY_MS = "0";
   }
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
