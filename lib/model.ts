@@ -230,9 +230,17 @@ export const CONFIRM_EFFORT = "low";
 export const REFEREE_SCHEMA: Record<string, unknown> = {
   type: "object",
   properties: {
+    a_value_is: {
+      type: "string",
+      description: "What value A measures or dates, in at most 10 words (e.g. 'year the armistice was signed').",
+    },
+    b_value_is: {
+      type: "string",
+      description: "What value B measures or dates, in at most 10 words.",
+    },
     same_question: {
       type: "boolean",
-      description: "True only when both values answer the same question about the same thing.",
+      description: "True only when a_value_is and b_value_is are the same thing.",
     },
     question: {
       type: "string",
@@ -240,11 +248,18 @@ export const REFEREE_SCHEMA: Record<string, unknown> = {
     },
     confidence: { type: "number", description: "Confidence from 0 to 1." },
   },
-  required: ["same_question", "question", "confidence"],
+  required: ["a_value_is", "b_value_is", "same_question", "question", "confidence"],
   additionalProperties: false,
 };
 
-export type RefereeVerdict = { sameQuestion: boolean; question: string; confidence: number };
+export type RefereeVerdict = {
+  sameQuestion: boolean;
+  question: string;
+  confidence: number;
+  /** What Ember says each value refers to, written before it decides. */
+  aIs?: string;
+  bIs?: string;
+};
 
 /** Ember's one job on a code-found clash: same question? If so, write it. */
 export async function refereeClash(
@@ -264,6 +279,8 @@ export async function refereeClash(
       sameQuestion: data.same_question === true,
       question: typeof data.question === "string" ? data.question : "",
       confidence: typeof data.confidence === "number" ? data.confidence : 0,
+      aIs: typeof data.a_value_is === "string" ? data.a_value_is : "",
+      bIs: typeof data.b_value_is === "string" ? data.b_value_is : "",
     },
     usage,
   };

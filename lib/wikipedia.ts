@@ -251,6 +251,20 @@ type ApiResponse = {
 
 type QueryParams = Record<string, string>;
 
+/**
+ * Headers for every Wikipedia request. With WIKIPEDIA_ACCESS_TOKEN (an
+ * owner-only OAuth 2.0 token from meta.wikimedia.org) requests count as
+ * authenticated: 10,000 per hour instead of a few hundred shared by everyone.
+ */
+export function wikiHeaders(): Record<string, string> {
+  const token = process.env.WIKIPEDIA_ACCESS_TOKEN ?? "";
+  return {
+    "User-Agent": WIKI_USER_AGENT,
+    Accept: "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -267,7 +281,7 @@ async function apiGet(lang: string, params: QueryParams): Promise<ApiResponse> {
   let lastError: unknown = new Error("Wikipedia API request failed");
   for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
     const res = await fetch(target, {
-      headers: { "User-Agent": WIKI_USER_AGENT, Accept: "application/json" },
+      headers: wikiHeaders(),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (res.status === 429 || res.status >= 500) {

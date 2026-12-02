@@ -741,6 +741,24 @@ async function runInner(
         notes.push(stopped);
         stoppedReason = "budget";
       }
+      const answered = results.filter((v) => v !== null);
+      const yes = answered.filter((v) => v!.sameQuestion && v!.confidence >= 0.5).length;
+      refereeStage.done(
+        `${clashes.length} suspects sent, ${answered.length} answered, ${clashes.length - answered.length} failed or not sent. ` +
+          `${yes} same question, ${answered.length - yes} not.` +
+          (stopped ? ` Stopped: ${stopped}` : ""),
+        {
+          verdicts: results.map((v, i) => ({
+            n: i + 1,
+            values: `${clashes[i].valueA.text} ≠ ${clashes[i].valueB.text}`,
+            verdict: v === null ? "no answer" : v.sameQuestion ? `yes (${v.confidence})` : `no (${v.confidence})`,
+            question: v?.question ?? "",
+            aIs: v?.aIs ?? "",
+            bIs: v?.bIs ?? "",
+          })),
+          errors,
+        }
+      );
       // Every "yes" gets a second, more careful look. A card needs both.
       const yesIdx = results.flatMap((v, i) => (v && v.sameQuestion && v.confidence >= 0.5 ? [i] : []));
       if (yesIdx.length > 0 && mode === "live" && stoppedReason === null) {
@@ -778,22 +796,6 @@ async function runInner(
           }
         );
       }
-      const answered = results.filter((v) => v !== null);
-      const yes = answered.filter((v) => v!.sameQuestion && v!.confidence >= 0.5).length;
-      refereeStage.done(
-        `${clashes.length} suspects sent, ${answered.length} answered, ${clashes.length - answered.length} failed or not sent. ` +
-          `${yes} same question, ${answered.length - yes} not.` +
-          (stopped ? ` Stopped: ${stopped}` : ""),
-        {
-          verdicts: results.map((v, i) => ({
-            n: i + 1,
-            values: `${clashes[i].valueA.text} ≠ ${clashes[i].valueB.text}`,
-            verdict: v === null ? "no answer" : v.sameQuestion ? `yes (${v.confidence})` : `no (${v.confidence})`,
-            question: v?.question ?? "",
-          })),
-          errors,
-        }
-      );
       const gateStage = startStage(trace, "card-gate");
       const gateRejects: { n: number; why: string }[] = [];
       results.forEach((verdict, i) => {

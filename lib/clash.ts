@@ -397,18 +397,28 @@ export function findSameEvents(
   return out;
 }
 
+/** Words that never carry the meaning of a hunch ("who attacked him" → "attacked"). */
+const HINT_FILLER = new Set(
+  "who whom whose what which when where why how him her his hers its their them they she he it was were did does is are the a an of in on at to for and or about".split(" ")
+);
+
+/** Crude stem so "attacked", "attack" and "attacks" match. */
+function stem(word: string): string {
+  return word.replace(/(ing|ed|es|s)$/u, "").slice(0, 12);
+}
+
 /** Words of a user's hunch worth matching, widened with their cue group (birth → born). */
 export function hintTerms(hint: string): string[] {
   const words = (hint.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(
-    (w) => w.length >= 3 && !STOPWORDS.has(w) && !["his", "her", "its", "their", "the", "was", "did"].includes(w)
+    (w) => w.length >= 3 && !STOPWORDS.has(w) && !HINT_FILLER.has(w)
   );
-  const out = new Set(words.map(singular));
+  const out = new Set(words);
   for (const group of CUE_GROUPS) if (group.some((t) => out.has(t))) for (const t of group) out.add(t);
-  return [...out];
+  return [...new Set([...out].map(stem))];
 }
 
 function hits(text: string, terms: string[]): number {
-  const words = new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map(singular));
+  const words = new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map(stem));
   return terms.filter((t) => words.has(t)).length;
 }
 
