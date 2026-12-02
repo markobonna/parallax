@@ -218,7 +218,7 @@ test("records every stage, and a free debug run makes no Ember calls and saves n
   );
   assert.equal(free.cost.calls, 0);
   const compare = trace.find((t) => t.stage === "compare")!;
-  assert.match(compare.summary, /1 suspects found/);
+  assert.match(compare.summary, /1 different-value suspects found/);
   assert.equal(await store.get(`result_${free.id}`), null);
 });
 
@@ -255,4 +255,35 @@ test("a repeat check of the same article is served from the saved check with no 
   assert.equal(fetches, 2);
   assert.equal(fresh.cached, false);
 });
+
+test("a hunch is checked fresh and its outcome is recorded", async () => {
+  const article = makeArticle({
+    title: "Charles Dickens",
+    extract: "Charles Dickens was born in Portsmouth in 1812. He wrote many novels.",
+  });
+  const linked = makeArticle({
+    title: "John Dickens",
+    pageid: 2,
+    revid: 200,
+    extract: "His son Charles Dickens was born in Portsmouth in 1811.",
+  });
+  const store = new MemoryStore();
+  let fetches = 0;
+  const opts = {
+    input: "https://en.wikipedia.org/wiki/Charles_Dickens",
+    mode: "mock" as const,
+    store,
+    ledger: new Ledger({ store, capUsd: 10 }),
+    fetchBundle: async () => {
+      fetches += 1;
+      return { article, linked: [linked] };
+    },
+  };
+  await runCheck(opts);
+  const withHunch = await runCheck({ ...opts, hint: "his birth year" });
+  assert.equal(fetches, 2, "a hunch never serves the saved check");
+  assert.equal(withHunch.hint?.text, "his birth year");
+  assert.equal(withHunch.hint?.pairs, 1);
 });
+});
+

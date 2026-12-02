@@ -1,10 +1,12 @@
 import type { EmberUsage } from "./ember";
-import { PAIR_MAX_OUTPUT, type AtomicClaim, type PairVerdict, type RefereeVerdict } from "./model";
+import { PAIR_MAX_OUTPUT, type AtomicClaim, type EventVerdict, type PairVerdict, type RefereeVerdict } from "./model";
 import {
   extractPrompt,
   pairPrompt,
   refereePrompt,
+  eventPrompt,
   stableArticlePrefix,
+  type EventInput,
   type RefereeInput,
   type PairClaim,
   type PairPassage,
@@ -333,4 +335,11 @@ export async function mockRefereeClash(
     ? { sameQuestion: true, question: "Which value is right?", confidence: judged.confidence }
     : { sameQuestion: false, question: "", confidence: 0 };
   return { verdict, usage: usageForPrompt(refereePrompt(input), JSON.stringify(verdict)) };
+}
+
+/** Mock same-event check: never invents a disagreement in wording. */
+export async function mockJudgeEvent(input: EventInput): Promise<{ verdict: EventVerdict; usage: EmberUsage }> {
+  await sleep(mockDelayMs());
+  const verdict: EventVerdict = { disagree: false, question: "", answerA: "", answerB: "", quoteA: "", quoteB: "", confidence: 0 };
+  return { verdict, usage: usageForPrompt(eventPrompt(input), JSON.stringify(verdict)) };
 }

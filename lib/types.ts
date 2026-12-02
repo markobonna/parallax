@@ -41,6 +41,8 @@ export type Contradiction = {
   answerKind?: string;
   /** True when the card passed the gate in lib/card.ts and can be featured and shared. */
   shareable?: boolean;
+  /** Found by checking the user's hunch first. */
+  fromHint?: boolean;
   /** Why the card failed the gate, when it did. Shown to no one; used for scoring. */
   cardProblems?: string[];
   confidence?: number;
@@ -75,7 +77,9 @@ export type CheckResult = {
   scope?: "links" | "editions";
   languages?: string[];
   seeded?: boolean;
-  /** What each stage did. Shown at /wiki/<title>?debug=1 and by `pnpm run check`. */
+  /** The user's hunch, if they gave one: how many pairs were read, how many cards it produced. */
+  hint?: { text: string; pairs: number; cards: number };
+  /** What each stage did. Shown at /wiki/<title>?debug=1 and by `pnpm run debug`. */
   trace?: StageTrace[];
 };
 
@@ -89,7 +93,7 @@ export type ProgressEvent =
   | { type: "contradiction"; contradiction: Contradiction }
   | { type: "dropped"; count: number }
   /** A code-found suspect, shown on the waiting screen before Ember rules on it. */
-  | { type: "suspect"; n: number; valueA: string; valueB: string; page: string }
+  | { type: "suspect"; n: number; valueA: string; valueB: string; page: string; label?: string }
   /** Ember's ruling on suspect n. */
   | { type: "verdict"; n: number; yes: boolean }
   | { type: "cached" }

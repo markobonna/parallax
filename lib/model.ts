@@ -8,6 +8,8 @@ import {
   extractPrompt,
   pairPrompt,
   refereePrompt,
+  eventPrompt,
+  type EventInput,
   type RefereeInput,
   type PairClaim,
   type PairPassage,
@@ -222,6 +224,8 @@ export async function judgePair(
 }
 
 export const REFEREE_MAX_OUTPUT = 300;
+/** Reasoning effort for the second look Ember takes at every "yes". */
+export const CONFIRM_EFFORT = "low";
 
 export const REFEREE_SCHEMA: Record<string, unknown> = {
   type: "object",
@@ -244,20 +248,75 @@ export type RefereeVerdict = { sameQuestion: boolean; question: string; confiden
 
 /** Ember's one job on a code-found clash: same question? If so, write it. */
 export async function refereeClash(
-  input: RefereeInput & { cacheKey: string }
+  input: RefereeInput & { cacheKey: string; effort?: string }
 ): Promise<{ verdict: RefereeVerdict; usage: EmberUsage }> {
   const { data, usage } = await callEmber<Record<string, unknown>>({
     input: refereePrompt(input),
     schemaName: "clash_referee",
     schema: REFEREE_SCHEMA,
-    effort: process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
-    maxOutputTokens: REFEREE_MAX_OUTPUT,
+    effort: input.effort ?? process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
+    // Reasoning tokens count against the output limit; a careful pass needs room.
+    maxOutputTokens: input.effort ? REFEREE_MAX_OUTPUT * 4 : REFEREE_MAX_OUTPUT,
     cacheKey: input.cacheKey,
   });
   return {
     verdict: {
       sameQuestion: data.same_question === true,
       question: typeof data.question === "string" ? data.question : "",
+      confidence: typeof data.confidence === "number" ? data.confidence : 0,
+    },
+    usage,
+  };
+}
+
+export const EVENT_MAX_OUTPUT = 500;
+
+export const EVENT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    disagree: { type: "boolean", description: "True only when the two accounts cannot both be true." },
+    question: { type: "string", description: `At most ${MAX_QUESTION_WORDS} words, without either answer, or empty.` },
+    answer_a: { type: "string", description: `From passage A, word for word, at most ${MAX_ANSWER_WORDS} words, or empty.` },
+    answer_b: { type: "string", description: `From passage B, word for word, at most ${MAX_ANSWER_WORDS} words, or empty.` },
+    quote_a: { type: "string", description: "The sentence in passage A holding answer_a, word for word, or empty." },
+    quote_b: { type: "string", description: "The sentence in passage B holding answer_b, word for word, or empty." },
+    confidence: { type: "number", description: "Confidence from 0 to 1." },
+  },
+  required: ["disagree", "question", "answer_a", "answer_b", "quote_a", "quote_b", "confidence"],
+  additionalProperties: false,
+};
+
+export type EventVerdict = {
+  disagree: boolean;
+  question: string;
+  answerA: string;
+  answerB: string;
+  quoteA: string;
+  quoteB: string;
+  confidence: number;
+};
+
+/** Ember reads two accounts of the same event and says whether they conflict. */
+export async function judgeEvent(
+  input: EventInput & { cacheKey: string; effort?: string }
+): Promise<{ verdict: EventVerdict; usage: EmberUsage }> {
+  const { data, usage } = await callEmber<Record<string, unknown>>({
+    input: eventPrompt(input),
+    schemaName: "same_event_check",
+    schema: EVENT_SCHEMA,
+    effort: input.effort ?? process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
+    maxOutputTokens: input.effort ? EVENT_MAX_OUTPUT * 4 : EVENT_MAX_OUTPUT,
+    cacheKey: input.cacheKey,
+  });
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  return {
+    verdict: {
+      disagree: data.disagree === true,
+      question: str(data.question),
+      answerA: str(data.answer_a),
+      answerB: str(data.answer_b),
+      quoteA: str(data.quote_a),
+      quoteB: str(data.quote_b),
       confidence: typeof data.confidence === "number" ? data.confidence : 0,
     },
     usage,

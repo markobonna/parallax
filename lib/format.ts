@@ -16,7 +16,7 @@ export function isCard(c: Contradiction): boolean {
 export function topCards(contradictions: Contradiction[], n = Number.MAX_SAFE_INTEGER): Contradiction[] {
   return contradictions
     .filter(isCard)
-    .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
+    .sort((a, b) => Number(!!b.fromHint) - Number(!!a.fromHint) || (b.confidence ?? 0) - (a.confidence ?? 0))
     .slice(0, n);
 }
 

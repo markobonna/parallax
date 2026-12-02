@@ -12,7 +12,7 @@ import { ContradictionCard, ResultView } from "./result-view";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
-type Suspect = { n: number; valueA: string; valueB: string; page: string; state: "checking" | "yes" | "no" };
+type Suspect = { n: number; valueA: string; valueB: string; page: string; label?: string; state: "checking" | "yes" | "no" };
 
 export function Checker() {
   const params = useSearchParams();
@@ -24,6 +24,7 @@ export function Checker() {
 /** Paste an article, get the top contradictions back. Nothing else. */
 function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFirst: boolean }) {
   const [url, setUrl] = useState(initialUrl);
+  const [hunch, setHunch] = useState("");
   const [status, setStatus] = useState<"idle" | "running" | "done" | "error">("idle");
   const [runError, setRunError] = useState("");
   const [detail, setDetail] = useState("");
@@ -77,7 +78,10 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
         setLiveCards((cards) => [...cards, event.contradiction]);
         break;
       case "suspect":
-        setSuspects((list) => [...list, { n: event.n, valueA: event.valueA, valueB: event.valueB, page: event.page, state: "checking" }]);
+        setSuspects((list) => [
+          ...list,
+          { n: event.n, valueA: event.valueA, valueB: event.valueB, page: event.page, label: event.label, state: "checking" },
+        ]);
         break;
       case "verdict":
         setSuspects((list) => list.map((s) => (s.n === event.n ? { ...s, state: event.yes ? "yes" : "no" } : s)));
@@ -111,7 +115,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
       const res = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, fresh }),
+        body: JSON.stringify({ url, fresh, ...(hunch.trim() ? { hint: hunch.trim() } : {}) }),
         signal: ac.signal,
       });
       if (!res.ok || !res.body) {
@@ -184,6 +188,25 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
           )}
         </div>
 
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label htmlFor="hunch" className="text-sm text-ink-soft">
+            Have a hunch? <span className="text-ink-faint">(optional)</span>
+          </label>
+          <input
+            id="hunch"
+            value={hunch}
+            maxLength={80}
+            onChange={(e) => setHunch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !running) run();
+            }}
+            placeholder="e.g. his birth year"
+            spellCheck={false}
+            autoComplete="off"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-edge bg-panel-2 px-4 outline-none focus:border-cyan"
+          />
+        </div>
+
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm text-ink-faint">Try yours:</span>
           {["your hometown", "your college", "your favorite band"].map((thing) => (
@@ -239,7 +262,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
                             : "animate-pulse border-cyan text-cyan"
                       }`}
                     >
-                      {s.valueA} vs {s.valueB} {s.state === "yes" ? "✓" : s.state === "no" ? "✗" : "?"}
+                      {s.label ?? `${s.valueA} vs ${s.valueB}`} {s.state === "yes" ? "✓" : s.state === "no" ? "✗" : "?"}
                     </li>
                   ))}
                 </ul>

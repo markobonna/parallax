@@ -7,6 +7,7 @@
  *   pnpm run debug -- "Henry Ford"           # full check with Ember (capped at 5¢)
  *   pnpm run debug -- "Henry Ford" --free    # fetch + code only, no Ember calls
  *   pnpm run debug -- "Henry Ford" --saved   # debug the saved check the site shows, no new check
+ *   pnpm run debug -- "Henry Ford" --hint "birth year"   # check a hunch first, like the site's hunch field
  *
  * Takes a title or a Wikipedia URL. Output is also saved under data/runtime/debug/.
  */
@@ -70,7 +71,12 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2).filter((a) => a !== "--");
   const free = args.includes("--free");
   const savedOnly = args.includes("--saved");
-  const input = args.filter((a) => !a.startsWith("--")).join(" ").trim();
+  const hintAt = args.indexOf("--hint");
+  const hint = hintAt >= 0 ? (args[hintAt + 1] ?? "") : "";
+  const input = args
+    .filter((a, i) => !a.startsWith("--") && !(hintAt >= 0 && i === hintAt + 1))
+    .join(" ")
+    .trim();
   if (!input) {
     console.error('Usage: pnpm run debug -- "Henry Ford" [--free | --saved]');
     process.exit(1);
@@ -79,6 +85,7 @@ async function main(): Promise<void> {
   const live = !free && !savedOnly && hasKey;
   log(`PARALLAX DEBUG  ${new Date().toISOString()}`);
   log(`input: ${input}`);
+  if (hint) log(`hunch: ${hint}`);
   log(
     savedOnly
       ? "mode: saved check only (no new check)"
@@ -110,6 +117,7 @@ async function main(): Promise<void> {
         mode: live ? "live" : "mock",
         fresh: true,
         stopBeforeEmber: !live,
+        ...(hint ? { hint } : {}),
         trace,
         onEvent: (e) => {
           if (e.type === "stage") log(`  … ${e.detail}`);
@@ -129,6 +137,12 @@ async function main(): Promise<void> {
   if (result && !free) {
     const { shown, hidden } = screenOf(result);
     log(`\nWHAT THE SCREEN SHOWS  (${result.article.title})`);
+    if (result.hint) {
+      log(
+        `  hunch "${result.hint.text}": ${result.hint.pairs} pair(s) read, ${result.hint.cards} card(s)` +
+          (result.hint.cards > 0 ? " → hunch was right" : result.hint.pairs > 0 ? " → Wikipedia agrees with itself" : " → not found")
+      );
+    }
     if (shown.length === 0) log('  "holds up": no cards');
     for (const [i, c] of shown.entries()) {
       log(`  ${i + 1}. ${c.question}  ${c.answerA} ≠ ${c.answerB}   [${c.titleA} vs ${c.titleB}, confidence ${c.confidence ?? "?"}]`);

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { checkCard } from "./card";
-import { answerKindFor, articleSentences, findClashes } from "./clash";
+import { answerKindFor, articleSentences, findClashes, findHintPairs, findSameEvents, type ClashSentence } from "./clash";
 import { formatUsd, usageCostUsd } from "./cost";
 import { emberModelId, type EmberUsage } from "./ember";
 import { findSeedCards, normalizeTitle } from "./gallery";
@@ -20,6 +20,10 @@ import {
   refereeClash,
   type RefereeVerdict,
   type PairVerdict,
+  EVENT_MAX_OUTPUT,
+  judgeEvent,
+  type EventVerdict,
+  CONFIRM_EFFORT,
 } from "./model";
 import {
   estimateTokens,
@@ -27,8 +31,9 @@ import {
   mockJudgePair,
   resolveMode,
   mockRefereeClash,
+  mockJudgeEvent,
 } from "./mock-ember";
-import { extractPrompt, pairPrompt, refereePrompt } from "./prompts";
+import { eventPrompt, extractPrompt, pairPrompt, refereePrompt } from "./prompts";
 import { persistenceKind } from "./services";
 import { FileStore, publishedDir, type Store } from "./store";
 import { normalizeQuote, quoteAppears } from "./text";
@@ -109,6 +114,8 @@ export function budgetCapUsd(): number {
 }
 
 export const MAX_CLAIMS = 10;
+/** An article this short is sent whole when Ember reads two accounts of one event. */
+const SHORT_ARTICLE_CHARS = 6_000;
 /** Ember calls in flight at once during a check. */
 const EMBER_CONCURRENCY = 8;
 
@@ -133,7 +140,24 @@ export type RunCheckOptions = {
   trace?: StageTrace[];
   /** Free debug run: fetch and compare only, no Ember calls, nothing saved. */
   stopBeforeEmber?: boolean;
+  /** What the user suspects ("his birth year"). Checked first; always a fresh check. */
+  hint?: string;
 };
+
+/** One check that found cards, for the Explore page. */
+export type ExploreEntry = { id: string; title: string; createdAt: string; cards: number };
+export const EXPLORE_INDEX_KEY = "explore_index";
+const EXPLORE_MAX = 500;
+
+/** Every saved check that found at least one card, newest first. */
+export async function readExploreIndex(store?: Store): Promise<ExploreEntry[]> {
+  const raw = await (store ?? new FileStore()).get(EXPLORE_INDEX_KEY);
+  try {
+    return raw ? (JSON.parse(raw) as ExploreEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 /** Store key for the latest saved check of an article, by title. */
 export function articleKey(lang: string, title: string): string {
@@ -210,9 +234,11 @@ async function runInner(
   const maxLinks = editionsMode ? 0 : (opts.maxLinks ?? 60);
   const trace = opts.trace ?? [];
   const startedAt = Date.now();
+  const hint = (opts.hint ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  let hintStats: { text: string; pairs: number; cards: number } | undefined;
 
   // 0. Already checked? Serve the saved result: no fetch, no Ember, no cost.
-  if (!editionsMode && opts.fresh !== true && !opts.stopBeforeEmber) {
+  if (!editionsMode && opts.fresh !== true && !opts.stopBeforeEmber && !hint) {
     const lookup = startStage(trace, "saved");
     const saved = await getLatestResult(ref.lang, ref.title, store);
     if (saved && saved.mode === mode) {
@@ -290,7 +316,7 @@ async function runInner(
   const langsPart = editionsMode ? codes.join("-") : "links";
   const key = cacheKey(mode, article.lang, langsPart, article.pageid, article.revid);
   // "Check again" (fresh) always reruns, even on an unchanged revision.
-  const hit = opts.fresh === true ? null : await store.get(key);
+  const hit = opts.fresh === true || hint ? null : await store.get(key);
   if (hit !== null) {
     const stored = JSON.parse(hit) as CheckResult;
     emit({ type: "cached" });
@@ -493,6 +519,9 @@ async function runInner(
       stoppedReason,
       scope: editionsMode ? "editions" : "links",
       ...(editionsMode ? { languages: codes } : {}),
+      ...(hintStats
+        ? { hint: { ...hintStats, cards: contradictions.filter((c) => c.fromHint && c.shareable).length } }
+        : {}),
     };
     const cards = contradictions.filter((c) => c.shareable).length;
     startStage(trace, "result").done(
@@ -506,6 +535,15 @@ async function runInner(
       // Index by both the title typed and the canonical title.
       await store.set(articleKey(article.lang, article.title), id);
       if (!editionsMode) await store.set(articleKey(ref.lang, ref.title), id);
+      // Explore lists every check that found a card, newest first.
+      if (cards > 0) {
+        await store.update<ExploreEntry[]>(EXPLORE_INDEX_KEY, (current) =>
+          [
+            { id, title: article.title, createdAt: result.createdAt, cards },
+            ...(current ?? []).filter((e) => e.title !== article.title),
+          ].slice(0, EXPLORE_MAX)
+        );
+      }
     }
     return result;
   };
@@ -603,6 +641,16 @@ async function runInner(
     const aSentences = articleSentences(article, -1);
     const bSentences = bundle.linked.flatMap((page, i) => articleSentences(page, i));
     const clashes = findClashes(aSentences, bSentences, { limit: opts.maxPairs ?? 24, stats: clashStats });
+    const eventStats = { found: 0 };
+    const sameEvents = findSameEvents(aSentences, bSentences, { limit: 4, stats: eventStats });
+    const hintPairs = hint ? findHintPairs(hint, aSentences, bSentences, { limit: 4 }) : [];
+    // Passages Ember reads whole: the user's hunch first, then same-date events.
+    type ReadPair = { a: ClashSentence; b: ClashSentence; label: string; date?: string; fromHint?: boolean };
+    const events: ReadPair[] = [
+      ...hintPairs.map((p) => ({ a: p.a, b: p.b, label: "your hunch", fromHint: true })),
+      ...sameEvents.map((e) => ({ a: e.a, b: e.b, label: e.date.text, date: e.date.text })),
+    ];
+    if (hint) hintStats = { text: hint, pairs: hintPairs.length, cards: 0 };
     const suspectRow = (c: (typeof clashes)[number], i: number) => ({
       n: i + 1,
       score: Math.round(c.score * 10) / 10,
@@ -614,11 +662,38 @@ async function runInner(
     compareStage.done(
       `${aSentences.length} article sentences (${clashStats.aWithValues} with a year, date or number) vs ` +
         `${bSentences.length} linked sentences (${clashStats.bWithValues} with values). ` +
-        `${clashStats.found} suspects found, top ${clashes.length} kept, ${Math.max(0, clashStats.found - clashes.length)} dropped.`,
-      { suspects: clashes.map(suspectRow) }
+        `${clashStats.found} different-value suspects found, top ${clashes.length} kept, ${Math.max(0, clashStats.found - clashes.length)} dropped. ` +
+        `${eventStats.found} same-date sentence pairs found, ${sameEvents.length} kept to read as one event.` +
+        (hint ? ` Hunch "${hint}": ${hintPairs.length} sentence pair(s) found.` : ""),
+      {
+        suspects: clashes.map(suspectRow),
+        hunchPairs: hintPairs.map((p, i) => ({
+          n: i + 1,
+          page: bundle.linked[p.b.page]?.title ?? "?",
+          a: clip(p.a.text),
+          b: clip(p.b.text),
+        })),
+        sameEvents: sameEvents.map((e, i) => ({
+          n: i + 1,
+          date: e.date.text,
+          page: bundle.linked[e.b.page]?.title ?? "?",
+          a: clip(e.a.text),
+          b: clip(e.b.text),
+        })),
+      }
     );
     clashes.forEach((c, i) =>
       emit({ type: "suspect", n: i, valueA: c.valueA.text, valueB: c.valueB.text, page: bundle.linked[c.b.page]?.title ?? "" })
+    );
+    events.forEach((e, i) =>
+      emit({
+        type: "suspect",
+        n: clashes.length + i,
+        valueA: e.label,
+        valueB: "",
+        page: bundle.linked[e.b.page]?.title ?? "",
+        label: e.fromHint ? `your hunch · ${bundle.linked[e.b.page]?.title ?? ""}` : `${e.label}: two accounts`,
+      })
     );
     if (opts.stopBeforeEmber) {
       startStage(trace, "ember").done("Skipped: free debug run, no Ember calls.");
@@ -665,6 +740,43 @@ async function runInner(
       if (stopped) {
         notes.push(stopped);
         stoppedReason = "budget";
+      }
+      // Every "yes" gets a second, more careful look. A card needs both.
+      const yesIdx = results.flatMap((v, i) => (v && v.sameQuestion && v.confidence >= 0.5 ? [i] : []));
+      if (yesIdx.length > 0 && mode === "live" && stoppedReason === null) {
+        const confirmStage = startStage(trace, "ember-confirm");
+        const second = await batchCalls<RefereeVerdict>(
+          "confirm",
+          yesIdx.map((i) => ({
+            prompt: refereePrompt(inputs[i]),
+            maxOutput: REFEREE_MAX_OUTPUT * 4,
+            run: () =>
+              refereeClash({ ...inputs[i], cacheKey: `${key}-confirm`, effort: CONFIRM_EFFORT }).then((r) => ({
+                value: r.verdict,
+                usage: r.usage,
+              })),
+          })),
+          () => {}
+        );
+        yesIdx.forEach((i, k) => {
+          const v2 = second.results[k];
+          const kept = !!v2 && v2.sameQuestion && v2.confidence >= 0.5;
+          if (!kept) {
+            results[i] = { ...results[i]!, sameQuestion: false };
+            emit({ type: "verdict", n: i, yes: false });
+          }
+        });
+        confirmStage.done(
+          `${yesIdx.length} "yes" re-checked with more reasoning; ${yesIdx.filter((i) => results[i]?.sameQuestion).length} kept.`,
+          {
+            verdicts: yesIdx.map((i, k) => ({
+              n: i + 1,
+              values: `${clashes[i].valueA.text} ≠ ${clashes[i].valueB.text}`,
+              second: second.results[k] ? `${second.results[k]!.sameQuestion ? "yes" : "no"} (${second.results[k]!.confidence})` : "no answer",
+            })),
+            errors: second.errors,
+          }
+        );
       }
       const answered = results.filter((v) => v !== null);
       const yes = answered.filter((v) => v!.sameQuestion && v!.confidence >= 0.5).length;
@@ -740,8 +852,127 @@ async function runInner(
       });
       gateStage.done(`${yes} confirmed → ${contradictions.length} card(s), ${gateRejects.length} rejected.`, { rejected: gateRejects });
     }
-    if (clashes.length === 0) {
-      startStage(trace, "ember").done("Skipped: our code found no suspects, so Ember was never called.");
+    // Same date, same names: both pages tell the same event. Ember reads both
+    // passages and says whether the accounts conflict.
+    if (events.length > 0 && stoppedReason === null && !opts.signal?.aborted) {
+      const inputs = events.map((e) => ({
+        ...(e.date ? { date: e.date } : { hint }),
+        titleA: article.title,
+        // A short article is the whole account; a long one, the passage around the date.
+        passageA: article.extract.length <= SHORT_ARTICLE_CHARS ? article.extract.replace(/\s+/g, " ").trim() : (e.a.context ?? e.a.text),
+        titleB: bundle.linked[e.b.page].title,
+        passageB: e.b.context ?? e.b.text,
+      }));
+      const eventStage = startStage(trace, "ember-events");
+      const { results, stopped, errors } = await batchCalls<EventVerdict>(
+        "events",
+        inputs.map((input, i) => ({
+          prompt: eventPrompt(input),
+          maxOutput: EVENT_MAX_OUTPUT,
+          run: () =>
+            (mode === "live" ? judgeEvent({ ...input, cacheKey: key }) : mockJudgeEvent(input)).then((r) => {
+              emit({ type: "verdict", n: clashes.length + i, yes: r.verdict.disagree && r.verdict.confidence >= 0.5 });
+              return { value: r.verdict, usage: r.usage };
+            }),
+        })),
+        () => {}
+      );
+      if (stopped) {
+        notes.push(stopped);
+        stoppedReason = "budget";
+      }
+      const eventYes = results.flatMap((v, i) => (v && v.disagree && v.confidence >= 0.5 ? [i] : []));
+      if (eventYes.length > 0 && mode === "live" && stoppedReason === null) {
+        const second = await batchCalls<EventVerdict>(
+          "event-confirm",
+          eventYes.map((i) => ({
+            prompt: eventPrompt(inputs[i]),
+            maxOutput: EVENT_MAX_OUTPUT * 4,
+            run: () =>
+              judgeEvent({ ...inputs[i], cacheKey: `${key}-confirm`, effort: CONFIRM_EFFORT }).then((r) => ({
+                value: r.verdict,
+                usage: r.usage,
+              })),
+          })),
+          () => {}
+        );
+        eventYes.forEach((i, k) => {
+          const v2 = second.results[k];
+          if (!v2 || !v2.disagree || v2.confidence < 0.5) {
+            results[i] = { ...results[i]!, disagree: false };
+            emit({ type: "verdict", n: clashes.length + i, yes: false });
+          }
+        });
+      }
+      const rejects: { n: number; why: string }[] = [];
+      results.forEach((v, i) => {
+        if (!v) return;
+        pairsChecked += 1;
+        if (!v.disagree || v.confidence < 0.5) return;
+        const e = events[i];
+        const page = bundle.linked[e.b.page];
+        if (!quoteAppears(v.quoteA, article.extract) || !quoteAppears(v.quoteB, page.extract)) {
+          pairsDropped += 1;
+          rejects.push({ n: i + 1, why: "a quoted sentence is not on the page word for word" });
+          return;
+        }
+        const card = checkCard(
+          { question: v.question, answerA: v.answerA, answerB: v.answerB },
+          v.quoteA,
+          v.quoteB
+        );
+        if (!card.shareable) {
+          rejects.push({ n: i + 1, why: `${card.problems.join("; ")} (${v.question} ${v.answerA} ≠ ${v.answerB})` });
+          return;
+        }
+        const dedupKey = `${normalizeQuote(v.quoteA)}||${normalizeQuote(v.quoteB)}`;
+        if (seenCards.has(dedupKey)) return;
+        seenCards.add(dedupKey);
+        addContradiction({
+          id: `card-${contradictions.length + 1}`,
+          claim: v.quoteA,
+          claimQuote: v.quoteA,
+          claimSection: e.a.section,
+          quoteA: v.quoteA,
+          quoteB: v.quoteB,
+          titleA: article.title,
+          titleB: page.title,
+          sectionUrlA: sectionUrl(article.url, e.a.section),
+          sectionUrlB: sectionUrl(page.url, e.b.section),
+          revisionUrlA: revisionUrl(article.url, article.revid),
+          revisionUrlB: revisionUrl(page.url, page.revid),
+          revidA: article.revid,
+          revidB: page.revid,
+          langA: article.lang,
+          langB: page.lang,
+          explanation: "",
+          question: card.question,
+          answerA: card.answerA,
+          answerB: card.answerB,
+          shareable: true,
+          ...(e.fromHint ? { fromHint: true } : {}),
+          confidence: v.confidence,
+          inconsistencyType: "Other",
+          source: mode === "mock" ? "mock" : "ember",
+        });
+      });
+      eventStage.done(
+        `${events.length} same-event pair(s) read. Ember said the accounts conflict on ` +
+          `${results.filter((v) => v && v.disagree && v.confidence >= 0.5).length}; ${rejects.length} rejected by the gate.`,
+        {
+          verdicts: results.map((v, i) => ({
+            n: i + 1,
+            about: events[i].label,
+            verdict: v === null ? "no answer" : v.disagree ? `conflict (${v.confidence})` : `agree (${v.confidence})`,
+            card: v && v.disagree ? `${v.question} ${v.answerA} ≠ ${v.answerB}` : "",
+          })),
+          rejected: rejects,
+          errors,
+        }
+      );
+    }
+    if (clashes.length === 0 && events.length === 0) {
+      startStage(trace, "ember").done("Skipped: our code found nothing to check, so Ember was never called.");
     }
     return finish();
   }

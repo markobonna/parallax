@@ -10,6 +10,9 @@ export function Shell({ children }: { children: ReactNode }) {
             Parallax
           </Link>
           <span className="flex-1" />
+          <Link href="/explore" className="text-sm text-ink-soft hover:text-cyan">
+            Explore
+          </Link>
           <Link href="/accuracy" className="text-sm text-ink-soft hover:text-cyan">
             Frontier Research
           </Link>

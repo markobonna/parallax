@@ -95,7 +95,10 @@ export function ContradictionCard({
   return (
     <article id={`card-${c.id}`} className="flex scroll-mt-6 flex-col gap-5 rounded-3xl border border-line bg-panel p-5 sm:p-7">
       <header className="flex items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-wider">
-        <span className="text-amber">{topic.charAt(0).toUpperCase() + topic.slice(1)}</span>
+        <span className="text-amber">
+          {topic.charAt(0).toUpperCase() + topic.slice(1)}
+          {c.fromHint && <span className="ml-3 rounded-full bg-cyan/15 px-2 py-0.5 text-cyan">You suspected this</span>}
+        </span>
         <span className="shrink-0 text-ink-faint">{checkedLabel}</span>
       </header>
       <p className="font-serif text-2xl leading-snug sm:text-3xl">{c.question}</p>
@@ -133,6 +136,15 @@ export function ResultView({ result, onCheckAgain }: { result: CheckResult; onCh
           </>
         )}
       </h2>
+      {result.hint && (
+        <p className="mt-4 text-lg text-ink-soft">
+          {result.hint.cards > 0
+            ? <>Your hunch was right: Wikipedia contradicts itself about “{result.hint.text}”.</>
+            : result.hint.pairs > 0
+              ? <>Wikipedia agrees with itself about “{result.hint.text}”.</>
+              : <>We couldn&apos;t find “{result.hint.text}” in this article and the pages it links to.</>}
+        </p>
+      )}
       {cards.length === 0 && (
         <>
           <Confetti />
@@ -156,6 +168,11 @@ export function ResultView({ result, onCheckAgain }: { result: CheckResult; onCh
               </a>
             )}
           </div>
+          <p className="mt-6">
+            <a href="/explore" className="text-cyan underline hover:text-ink">
+              See contradictions found in other articles →
+            </a>
+          </p>
         </>
       )}
       {cards.length > 0 && (

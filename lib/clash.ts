@@ -8,7 +8,7 @@
  * Muse Ember is then asked one small question per clash (lib/model.ts
  * refereeClash): do these two values answer the same question?
  */
-import { contentTokens, sharedCueGroup, STOPWORDS } from "./text";
+import { CUE_GROUPS, contentTokens, sharedCueGroup, STOPWORDS } from "./text";
 import type { Article } from "./wikipedia";
 
 export type ValueKind = "year" | "month" | "day" | "number" | "ordinal";
@@ -31,6 +31,8 @@ export type ClashSentence = {
   section: string;
   /** Index into the list of other pages, or -1 for the article itself. */
   page: number;
+  /** This sentence plus the next few in its section: the passage around it. */
+  context?: string;
 };
 
 export type Clash = {
@@ -66,6 +68,9 @@ const GENERIC_NAMES = new Set([
   "university", "national", "international", "royal", "american", "british", "english",
 ]);
 
+/** Sentences of passage sent to Ember around a same-event match. */
+const CONTEXT_SENTENCES = 5;
+
 /** Sentences worth comparing: prose, not tables; long enough to stand alone. */
 export function sentencesOf(text: string): string[] {
   const parts = text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=["“(\[]?[A-Z0-9])/);
@@ -84,9 +89,10 @@ export function sentencesOf(text: string): string[] {
 export function articleSentences(article: Pick<Article, "sections">, page: number): ClashSentence[] {
   const out: ClashSentence[] = [];
   for (const section of article.sections) {
-    for (const paragraph of section.paragraphs) {
-      for (const text of sentencesOf(paragraph)) out.push({ text, section: section.heading, page });
-    }
+    const inSection = section.paragraphs.flatMap((paragraph) => sentencesOf(paragraph));
+    inSection.forEach((text, i) =>
+      out.push({ text, section: section.heading, page, context: inSection.slice(i, i + CONTEXT_SENTENCES).join(" ") })
+    );
   }
   return out;
 }
@@ -334,4 +340,113 @@ export function findClashes(aSide: ClashSentence[], bSide: ClashSentence[], opts
 /** The card's answer kind for a clash value. */
 export function answerKindFor(kind: ValueKind): "year" | "date" | "number" {
   return kind === "year" ? "year" : kind === "number" || kind === "ordinal" ? "number" : "date";
+}
+
+export type SameEvent = {
+  a: ClashSentence;
+  b: ClashSentence;
+  /** The exact date both sentences give. */
+  date: ClashValue;
+  score: number;
+};
+
+/**
+ * Sentence pairs that give the SAME specific date (a day or a month) and
+ * share a name: both pages are describing the same event. Their accounts may
+ * still disagree on what happened, which only a reader can judge, so these
+ * go to Ember with the passage around each sentence.
+ */
+export function findSameEvents(
+  aSide: ClashSentence[],
+  bSide: ClashSentence[],
+  opts: { limit: number; stats?: { found: number } }
+): SameEvent[] {
+  const precise = (v: ClashValue) => v.kind === "day" || v.kind === "month";
+  const as = aSide.map(prepare).filter((p) => p.values.some(precise));
+  const byDate = new Map<string, Prepared[]>();
+  for (const p of bSide.map(prepare)) {
+    for (const v of p.values.filter(precise)) {
+      const list = byDate.get(v.norm);
+      if (list) list.push(p);
+      else byDate.set(v.norm, [p]);
+    }
+  }
+  const found: SameEvent[] = [];
+  for (const a of as) {
+    for (const date of a.values.filter(precise)) {
+      for (const b of byDate.get(date.norm) ?? []) {
+        if (b.s.text === a.s.text) continue;
+        const names = overlap(a.names, b.names);
+        if (names < 1) continue;
+        found.push({ a: a.s, b: b.s, date, score: names * 3 + overlap(a.content, b.content) });
+      }
+    }
+  }
+  found.sort((x, y) => y.score - x.score);
+  if (opts.stats) opts.stats.found = found.length;
+  // One match per page and per date: the same event needs reading once.
+  const seen = new Set<string>();
+  const out: SameEvent[] = [];
+  for (const e of found) {
+    if (out.length >= opts.limit) break;
+    const key = `${e.b.page}|${e.date.norm}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(e);
+  }
+  return out;
+}
+
+/** Words of a user's hunch worth matching, widened with their cue group (birth → born). */
+export function hintTerms(hint: string): string[] {
+  const words = (hint.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(
+    (w) => w.length >= 3 && !STOPWORDS.has(w) && !["his", "her", "its", "their", "the", "was", "did"].includes(w)
+  );
+  const out = new Set(words.map(singular));
+  for (const group of CUE_GROUPS) if (group.some((t) => out.has(t))) for (const t of group) out.add(t);
+  return [...out];
+}
+
+function hits(text: string, terms: string[]): number {
+  const words = new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map(singular));
+  return terms.filter((t) => words.has(t)).length;
+}
+
+/**
+ * Sentence pairs about what the user suspects: article sentences that match
+ * the hunch, paired with sentences on linked pages that share a name with
+ * them and also match it. Values need not differ: Ember reads both.
+ */
+export function findHintPairs(
+  hint: string,
+  aSide: ClashSentence[],
+  bSide: ClashSentence[],
+  opts: { limit: number }
+): { a: ClashSentence; b: ClashSentence; score: number }[] {
+  const terms = hintTerms(hint);
+  if (terms.length === 0) return [];
+  const as = aSide
+    .map((s) => ({ p: prepare(s), h: hits(s.text, terms) }))
+    .filter((x) => x.h > 0)
+    .sort((x, y) => y.h - x.h)
+    .slice(0, 3);
+  const bs = bSide.map((s) => ({ p: prepare(s), h: hits(s.text, terms) })).filter((x) => x.h > 0);
+  const found: { a: ClashSentence; b: ClashSentence; score: number }[] = [];
+  for (const a of as) {
+    for (const b of bs) {
+      const names = overlap(a.p.names, b.p.names);
+      if (names < 1) continue;
+      found.push({ a: a.p.s, b: b.p.s, score: names * 3 + b.h * 2 + a.h * 2 + overlap(a.p.content, b.p.content) });
+    }
+  }
+  found.sort((x, y) => y.score - x.score);
+  const seen = new Set<number>();
+  const out: typeof found = [];
+  for (const f of found) {
+    if (out.length >= opts.limit) break;
+    if (seen.has(f.b.page)) continue;
+    seen.add(f.b.page);
+    out.push(f);
+  }
+  return out;
 }

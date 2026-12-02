@@ -45,6 +45,7 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
   const fresh = record.fresh === true;
+  const hint = typeof record.hint === "string" ? record.hint.slice(0, 80) : undefined;
   const forwarded = req.headers.get("x-forwarded-for");
   const ip =
     forwarded?.split(",")[0]?.trim() ||
@@ -63,6 +64,7 @@ export async function POST(req: Request): Promise<Response> {
         const result = await runCheck({
           input: url,
           fresh,
+          hint,
           signal: req.signal,
           ip,
           store,

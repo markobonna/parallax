@@ -82,4 +82,37 @@ describe("clash finder", () => {
       ]
     );
   });
+
+  test("pairs two accounts that give the same date for the same event", async () => {
+    const { findSameEvents } = await import("./clash");
+    const events = findSameEvents(
+      side(["The Major Henderson incident occurred on 30 June 1975 at the Joint Security Area."], -1),
+      side(
+        [
+          "Major Henderson Incident – On June 30, 1975, a North Korean journalist verbally accosted Major W. D. Henderson.",
+          "On 18 August 1976 the axe murder incident took place at the Joint Security Area.",
+        ],
+        0
+      ),
+      { limit: 4 }
+    );
+    assert.equal(events.length, 1);
+    assert.equal(events[0].date.text, "30 June 1975");
+    assert.match(events[0].b.text, /June 30, 1975/);
+  });
+
+  test("a hunch finds the matching sentences on both pages, widened to related words", async () => {
+    const { findHintPairs, hintTerms } = await import("./clash");
+    assert.ok(hintTerms("his birth year").includes("born"));
+    const pairs = findHintPairs(
+      "his birth year",
+      side(["Charles Dickens was born in Portsmouth.", "Charles Dickens wrote fifteen novels."], -1),
+      side(["Charles Dickens was born on 7 February 1812.", "Charles Dickens lived in London."], 0),
+      { limit: 4 }
+    );
+    assert.equal(pairs.length, 1);
+    assert.match(pairs[0].a.text, /born in Portsmouth/);
+    assert.match(pairs[0].b.text, /born on 7 February 1812/);
+  });
 });
+
