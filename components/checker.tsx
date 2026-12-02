@@ -247,7 +247,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
             {suspects.length > 0 && (
               <>
                 <p className="mt-5 font-mono text-xs uppercase tracking-wider text-ink-faint">
-                  Suspects our code found · Muse Ember rules on each
+                  Facts being checked · Muse Ember rules on each
                 </p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {suspects.map((s) => (

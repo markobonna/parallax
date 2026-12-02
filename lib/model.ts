@@ -4,11 +4,14 @@ import {
   MAX_QUESTION_WORDS,
 } from "./card";
 import { callEmber, type EmberUsage } from "./ember";
+import { extractNumbers, extractYears } from "./text";
 import {
   extractPrompt,
   pairPrompt,
   refereePrompt,
   eventPrompt,
+  verifyPrompt,
+  type VerifyInput,
   type EventInput,
   type RefereeInput,
   type PairClaim,
@@ -16,7 +19,7 @@ import {
   type PromptArticle,
 } from "./prompts";
 
-export const EXTRACT_MAX_OUTPUT = 1600;
+export const EXTRACT_MAX_OUTPUT = 3200;
 export const PAIR_MAX_OUTPUT = 700;
 
 export const PAIR_SCHEMA: Record<string, unknown> = {
@@ -122,11 +125,13 @@ export const EXTRACT_SCHEMA: Record<string, unknown> = {
           text: { type: "string" },
           quote: { type: "string" },
           section: { type: "string" },
-          entities: { type: "array", items: { type: "string" } },
-          dates: { type: "array", items: { type: "string" } },
-          numbers: { type: "array", items: { type: "string" } },
+          searches: {
+            type: "array",
+            items: { type: "string" },
+            description: "Two Wikipedia searches that would find other articles stating this fact.",
+          },
         },
-        required: ["text", "quote", "section", "entities", "dates", "numbers"],
+        required: ["text", "quote", "section", "searches"],
         additionalProperties: false,
       },
     },
@@ -139,6 +144,9 @@ export type AtomicClaim = {
   text: string;
   quote: string;
   section: string;
+  /** Searches Ember wrote to find other articles about this fact (as CLAIRE's agent does). */
+  searches?: string[];
+  /** Filled by code. */
   entities: string[];
   dates: string[];
   numbers: string[];
@@ -161,7 +169,20 @@ export async function extractClaims(
     maxOutputTokens: EXTRACT_MAX_OUTPUT,
     cacheKey,
   });
-  return { claims: Array.isArray(data?.claims) ? data.claims : [], usage };
+  const raw = Array.isArray(data?.claims) ? (data.claims as Partial<AtomicClaim>[]) : [];
+  const claims: AtomicClaim[] = raw.map((c) => {
+    const text = String(c.text ?? "");
+    return {
+      text,
+      quote: String(c.quote ?? ""),
+      section: String(c.section ?? ""),
+      searches: Array.isArray(c.searches) ? c.searches.map(String).filter(Boolean).slice(0, 2) : [],
+      entities: [],
+      dates: [...extractYears(text)],
+      numbers: [...extractNumbers(text)],
+    };
+  });
+  return { claims, usage };
 }
 
 export type PairVerdict = {
@@ -335,6 +356,77 @@ export async function judgeEvent(
       quoteA: str(data.quote_a),
       quoteB: str(data.quote_b),
       confidence: typeof data.confidence === "number" ? data.confidence : 0,
+    },
+    usage,
+  };
+}
+
+export const VERIFY_MAX_OUTPUT = 700;
+/** Stanford's retrieve-and-verify baseline flags a fact at this score (chosen on validation F1). */
+export const VERIFY_THRESHOLD = 0.6;
+
+// Field names start s1..s8 because Ember writes JSON fields in alphabetical
+// order: the reasoning comes first, the verdict and the card after it.
+export const VERIFY_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    s1_fact_in_context: { type: "string" },
+    s2_analysis: { type: "string", description: "At most 60 words." },
+    s3_score: { type: "number", description: "0 to 1." },
+    s4_passage: { type: "number", description: "Number of the conflicting passage, or 0." },
+    s5_quote_b: { type: "string", description: "Conflicting sentence, word for word, or empty." },
+    s6_question: { type: "string", description: `At most ${MAX_QUESTION_WORDS} words, or empty.` },
+    s7_answer_a: { type: "string", description: `At most ${MAX_ANSWER_WORDS} words, or empty.` },
+    s8_answer_b: { type: "string", description: `At most ${MAX_ANSWER_WORDS} words, or empty.` },
+  },
+  required: [
+    "s1_fact_in_context",
+    "s2_analysis",
+    "s3_score",
+    "s4_passage",
+    "s5_quote_b",
+    "s6_question",
+    "s7_answer_a",
+    "s8_answer_b",
+  ],
+  additionalProperties: false,
+};
+
+export type FactVerdict = {
+  factInContext: string;
+  analysis: string;
+  score: number;
+  passage: number;
+  quoteB: string;
+  question: string;
+  answerA: string;
+  answerB: string;
+};
+
+/** One fact against its evidence. */
+export async function verifyFact(
+  input: VerifyInput & { cacheKey: string; effort?: string }
+): Promise<{ verdict: FactVerdict; usage: EmberUsage }> {
+  const { data, usage } = await callEmber<Record<string, unknown>>({
+    input: verifyPrompt(input),
+    schemaName: "fact_check",
+    schema: VERIFY_SCHEMA,
+    effort: input.effort ?? process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
+    maxOutputTokens: input.effort ? VERIFY_MAX_OUTPUT * 3 : VERIFY_MAX_OUTPUT,
+    cacheKey: input.cacheKey,
+  });
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return {
+    verdict: {
+      factInContext: str(data.s1_fact_in_context),
+      analysis: str(data.s2_analysis),
+      score: num(data.s3_score),
+      passage: Math.round(num(data.s4_passage)),
+      quoteB: str(data.s5_quote_b),
+      question: str(data.s6_question),
+      answerA: str(data.s7_answer_a),
+      answerB: str(data.s8_answer_b),
     },
     usage,
   };

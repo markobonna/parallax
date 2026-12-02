@@ -146,13 +146,13 @@ test("does not call two works from the same publisher a contradiction", async ()
       extract: "Marlowe House published the Strelsau Gazette in 1889.",
     })
   );
-  // Different works, different events: code raises no suspect, Ember is never called.
-  assert.equal(result.cost.calls, 0);
+  // Different works, different events: checked, and not called a contradiction.
+  assert.equal(result.pairsChecked, 1);
   assert.equal(result.contradictions.length, 0);
   assert.equal(result.pairsDropped, 0);
 });
 
-test("does not treat a different UK population fact as a London clash, and never calls Ember", async () => {
+test("does not treat a different UK population fact as a London clash", async () => {
   const result = await mockRun(
     makeArticle({
       title: "London",
@@ -165,9 +165,7 @@ test("does not treat a different UK population fact as a London clash, and never
       extract: "Manchester held 9 million residents in 1910.",
     })
   );
-  // No shared name, so code finds no suspect and Ember is never called.
-  assert.equal(result.pairsChecked, 0);
-  assert.equal(result.cost.calls, 0);
+  assert.ok(result.pairsChecked >= 1);
   assert.equal(result.contradictions.length, 0);
   assert.equal(result.pairsDropped, 0);
 });
@@ -214,11 +212,11 @@ test("records every stage, and a free debug run makes no Ember calls and saves n
   });
   assert.deepEqual(
     trace.map((t) => t.stage),
-    ["fetch", "compare", "ember", "result"]
+    ["fetch", "ember-facts", "evidence", "ember-verify", "result"]
   );
   assert.equal(free.cost.calls, 0);
-  const compare = trace.find((t) => t.stage === "compare")!;
-  assert.match(compare.summary, /1 different-value suspects found/);
+  const evidence = trace.find((t) => t.stage === "evidence")!;
+  assert.match(evidence.summary, /1 of 1 facts have evidence/);
   assert.equal(await store.get(`result_${free.id}`), null);
 });
 

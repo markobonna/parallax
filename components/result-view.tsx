@@ -152,7 +152,7 @@ export function ResultView({ result, onCheckAgain }: { result: CheckResult; onCh
             Yay! No contradictions found in this Wikipedia article.
           </p>
           <p className="mt-3 text-ink-soft">
-            We compared its dates and numbers with {result.linkedFetched} Wikipedia pages it links to.
+            We checked {result.claims.length} of its facts against {result.linkedFetched} other Wikipedia pages.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={result.article.url} target="_blank" rel="noreferrer" className={`${button} bg-ink text-paper hover:bg-cyan`}>

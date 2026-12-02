@@ -96,10 +96,15 @@ export function extractPrompt(article: PromptArticle): string {
   return [
     `Extract atomic factual claims from this ${article.lang} Wikipedia article.`,
     "An atomic claim states one checkable fact: a date, number, name, place, cause, or event.",
+    "Each claim must be self-contained: name its subject instead of writing he, she, it, or they, so it can be checked without the article.",
+    "Only facts the text states explicitly; no outside knowledge.",
     "Prefer claims other articles are likely to repeat: dates, figures, names, and places.",
     "The claims and the verbatim quotes stay in the article's language. Do not translate the quote.",
-    "Copy each quote verbatim from the text below, name its section, and list its entities, dates, and numbers.",
-    "Return at most 15 atomic claims, most checkable first.",
+    "Copy each quote verbatim from the text below (the full sentence the claim comes from) and name its section.",
+    "For each claim, write two Wikipedia searches that would find OTHER articles stating the same fact, the way a researcher would look it up:",
+    "the first specific (the subject plus what identifies the event: a year, place, team, or title), the second broader (the subject and the topic).",
+    "Search words must appear in such an article; use names and key terms, not full questions.",
+    "Return at most 25 atomic claims, most checkable first.",
     `TITLE: ${article.title}`,
     `URL: ${article.url}`,
     "ARTICLE TEXT:",
@@ -168,5 +173,43 @@ export function eventPrompt(input: EventInput): string {
     "- quote_a and quote_b: the full sentence from each passage that contains its answer, copied word for word.",
     "Otherwise leave all of them empty.",
     "confidence: 0 to 1.",
+  ].join("\n");
+}
+
+export type VerifyInput = {
+  title: string;
+  fact: string;
+  /** The article sentence the fact comes from, word for word. */
+  sentence: string;
+  passages: { n: number; title: string; text: string }[];
+};
+
+/**
+ * Stanford's retrieve-and-verify step: one fact, the sentence it comes from,
+ * and the passages retrieved for it from other Wikipedia articles.
+ */
+export function verifyPrompt(input: VerifyInput): string {
+  return [
+    `You check one fact from the Wikipedia article "${input.title}" against passages from other Wikipedia articles.`,
+    "",
+    `Fact: ${input.fact}`,
+    `The sentence it comes from: "${input.sentence}"`,
+    "",
+    "Passages:",
+    ...input.passages.map((p) => `[${p.n}] ${p.title}: ${p.text}`),
+    "",
+    "The fact is inconsistent only if a passage directly conflicts with it: both cannot be true about the same thing.",
+    "Not a conflict: missing information, extra detail, different wording, a rounded versus an exact figure, or a passage about a different person, event, place, or thing with a similar name.",
+    "",
+    "s1_fact_in_context: the fact rewritten to stand alone, naming its subject.",
+    "s2_analysis: at most 60 words comparing the fact with the most relevant passages.",
+    "s3_score: 0 to 1, how likely it is that the fact conflicts with a passage.",
+    "If s3_score is 0.5 or more, also fill in:",
+    "s4_passage: the number of the conflicting passage.",
+    "s5_quote_b: the sentence in that passage that conflicts, copied word for word.",
+    's6_question: the one question the sentence and the passage answer differently, at most 8 words, ending with "?", naming the subject, without either answer.',
+    "s7_answer_a: the answer in the article's sentence, copied word for word from it, at most 4 words.",
+    "s8_answer_b: the answer in the passage's sentence, copied word for word from it, at most 4 words.",
+    "Otherwise set s4_passage to 0 and leave s5 to s8 empty.",
   ].join("\n");
 }

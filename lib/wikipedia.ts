@@ -244,7 +244,7 @@ type ApiPage = {
 };
 
 type ApiResponse = {
-  query?: { pages?: ApiPage[] };
+  query?: { pages?: ApiPage[]; search?: { title?: string }[] };
   continue?: { llcontinue?: string };
   error?: { code?: string; info?: string };
 };
@@ -560,4 +560,58 @@ export async function recentTopDay(): Promise<TopDay> {
     }
   }
   throw lastError;
+}
+
+/** Titles of the articles Wikipedia's own search ranks best for a query. */
+export async function searchTitles(lang: string, query: string, limit: number): Promise<string[]> {
+  const json = await apiGet(lang, {
+    list: "search",
+    srsearch: query,
+    srlimit: String(limit),
+    srnamespace: "0",
+    srprop: "",
+  });
+  return (json?.query?.search ?? []).map((r) => r.title ?? "").filter(Boolean);
+}
+
+/** Pages fetched at once when reading evidence. Authenticated requests allow this. */
+const EVIDENCE_CONCURRENCY = 6;
+
+/**
+ * Full text of several pages, one request each, in parallel. Keyed by the
+ * title asked for. A page that fails is listed, never fatal.
+ */
+export async function fetchPages(
+  lang: string,
+  titles: string[],
+  signal?: AbortSignal
+): Promise<{ pages: Map<string, Article>; failed: string[] }> {
+  const pages = new Map<string, Article>();
+  const failed: string[] = [];
+  await mapPool(titles, EVIDENCE_CONCURRENCY, async (title) => {
+    if (signal?.aborted) return;
+    try {
+      const json = await apiGet(lang, {
+        redirects: "1",
+        prop: "extracts|info|revisions",
+        titles: title,
+        explaintext: "1",
+        exsectionformat: "wiki",
+        inprop: "url",
+        rvprop: "ids|timestamp",
+      });
+      const page = json?.query?.pages?.[0];
+      if (!page || page.missing) {
+        failed.push(`${title}: missing`);
+        return;
+      }
+      const article = articleFromPage(page, lang, false);
+      article.extract = article.extract.slice(0, 40_000);
+      article.sections = splitSections(article.extract);
+      pages.set(title, article);
+    } catch (e) {
+      failed.push(`${title}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  });
+  return { pages, failed };
 }

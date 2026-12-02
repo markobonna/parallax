@@ -1,10 +1,12 @@
 import type { EmberUsage } from "./ember";
-import { PAIR_MAX_OUTPUT, type AtomicClaim, type EventVerdict, type PairVerdict, type RefereeVerdict } from "./model";
+import { PAIR_MAX_OUTPUT, type AtomicClaim, type EventVerdict, type FactVerdict, type PairVerdict, type RefereeVerdict } from "./model";
 import {
   extractPrompt,
   pairPrompt,
   refereePrompt,
   eventPrompt,
+  verifyPrompt,
+  type VerifyInput,
   stableArticlePrefix,
   type EventInput,
   type RefereeInput,
@@ -342,4 +344,40 @@ export async function mockJudgeEvent(input: EventInput): Promise<{ verdict: Even
   await sleep(mockDelayMs());
   const verdict: EventVerdict = { disagree: false, question: "", answerA: "", answerB: "", quoteA: "", quoteB: "", confidence: 0 };
   return { verdict, usage: usageForPrompt(eventPrompt(input), JSON.stringify(verdict)) };
+}
+
+/**
+ * Mock verifier for tests and keyless runs: the lexical heuristic, applied to
+ * each passage sentence. Never a Muse Ember judgment.
+ */
+export async function mockVerifyFact(input: VerifyInput): Promise<{ verdict: FactVerdict; usage: EmberUsage }> {
+  await sleep(mockDelayMs());
+  let verdict: FactVerdict = {
+    factInContext: input.fact,
+    analysis: "Lexical mock check, not a Muse Ember judgment.",
+    score: 0,
+    passage: 0,
+    quoteB: "",
+    question: "",
+    answerA: "",
+    answerB: "",
+  };
+  outer: for (const p of input.passages) {
+    for (const sentence of splitSentences(p.text)) {
+      const j = heuristicJudgment(input.sentence, sentence);
+      if (j.contradicts) {
+        verdict = {
+          ...verdict,
+          score: 0.7,
+          passage: p.n,
+          quoteB: sentence,
+          question: "Which value is right?",
+          answerA: j.answerA,
+          answerB: j.answerB,
+        };
+        break outer;
+      }
+    }
+  }
+  return { verdict, usage: usageForPrompt(verifyPrompt(input), JSON.stringify(verdict)) };
 }

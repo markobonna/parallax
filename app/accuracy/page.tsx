@@ -21,20 +21,20 @@ const LIT = new Set([17, 44, 73, 98, 131, 166, 190, 223, 251, 286]);
 const STEPS = [
   {
     n: "01",
-    title: "Read the neighborhood",
-    body: "Parallax pulls your article and up to 60 Wikipedia pages it links to.",
+    title: "Split it into facts",
+    body: "Muse Ember breaks your article into about 25 self-contained facts and, like Stanford's agent, writes its own Wikipedia searches for each one.",
     rule: "border-ink",
   },
   {
     n: "02",
-    title: "Code finds the clash",
-    body: "Our code lines up sentences about the same thing across pages and pulls out the values that disagree: years, dates, numbers. No model needed.",
+    title: "Search all of Wikipedia",
+    body: "Wikipedia's own search runs those searches across every article. Our code reads the results and keeps the 15 passages most relevant to each fact.",
     rule: "border-amber",
   },
   {
     n: "03",
-    title: "Muse Ember referees",
-    body: "Meta's Muse Ember confirms each clash is real and writes the question in a few words. Hundreds of pairs, checked in parallel.",
+    title: "Check every fact, in parallel",
+    body: "Muse Ember checks each fact against its passages and scores it 0 to 1, Stanford's retrieve-and-verify method. Anything at 0.6 or more gets a second, more careful look.",
     rule: "border-ember",
   },
   {
@@ -167,8 +167,8 @@ export default function FrontierResearchPage() {
           <div className="rounded-3xl border border-line bg-panel p-6">
             <p className="font-mono text-4xl font-semibold text-ember-soft">1 job</p>
             <p className="mt-2 leading-relaxed text-ink-soft">
-              Our code does the finding. Ember gets one small, checkable question per pair, which is what a small model is
-              good at.
+              One fact and its evidence per call, all in parallel. Small, checkable questions are what a small model is good
+              at.
             </p>
           </div>
         </div>
