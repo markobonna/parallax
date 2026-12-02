@@ -84,11 +84,6 @@ export function runCapUsd(): number {
   return Number.isFinite(n) && n > 0 ? n : 0.05;
 }
 
-export function budgetCapUsd(): number {
-  const n = Number(process.env.PARALLAX_BUDGET_USD);
-  return Number.isFinite(n) && n > 0 ? n : 7;
-}
-
 /** Facts checked per article. Each gets its own search and one Ember check. */
 export const MAX_FACTS = 25;
 /** Ember calls in flight at once during a check. */
@@ -134,6 +129,27 @@ export async function readExploreIndex(store?: Store): Promise<ExploreEntry[]> {
 }
 
 /** Store key for the latest saved check of an article, by title. */
+/**
+ * Save a finished check where the site's pages look for it: its own result,
+ * the article's latest check, and (when it found cards) the Explore list.
+ * Used by checks run here and by checks sent from someone's own computer.
+ */
+export async function saveResult(store: Store, result: CheckResult, alsoTitle?: string): Promise<void> {
+  const { lang, title } = result.article;
+  const cards = result.contradictions.filter((c) => c.shareable).length;
+  await store.set(`result_${result.id}`, JSON.stringify(result));
+  await store.set(articleKey(lang, title), result.id);
+  if (alsoTitle && alsoTitle !== title) await store.set(articleKey(lang, alsoTitle), result.id);
+  if (cards > 0) {
+    await store.update<ExploreEntry[]>(EXPLORE_INDEX_KEY, (current) =>
+      [
+        { id: result.id, title, createdAt: result.createdAt, cards },
+        ...(current ?? []).filter((e) => e.title !== title),
+      ].slice(0, EXPLORE_MAX)
+    );
+  }
+}
+
 export function articleKey(lang: string, title: string): string {
   const norm = title.replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
   return `latest_${lang}_${norm.replace(/[^\p{L}\p{N}]+/gu, "_")}`;
@@ -184,7 +200,7 @@ export async function runCheck(opts: RunCheckOptions): Promise<CheckResult> {
     );
   }
   const store = opts.store ?? new FileStore();
-  const ledger = opts.ledger ?? new Ledger({ store, capUsd: budgetCapUsd() });
+  const ledger = opts.ledger ?? new Ledger({ store });
   const ipHash = opts.ip ? hashIp(opts.ip) : null;
   if (ipHash) await ledger.beginRun(ipHash);
   try {
@@ -403,19 +419,8 @@ async function runInner(
     };
     if (stoppedReason === null && !opts.signal?.aborted && !opts.stopBeforeEmber) {
       await store.set(key, JSON.stringify(result));
-      await store.set(`result_${id}`, JSON.stringify(result));
-      // Index by both the title typed and the canonical title.
-      await store.set(articleKey(article.lang, article.title), id);
-      await store.set(articleKey(ref.lang, ref.title), id);
-      // Explore lists every check that found a card, newest first.
-      if (cards > 0) {
-        await store.update<ExploreEntry[]>(EXPLORE_INDEX_KEY, (current) =>
-          [
-            { id, title: article.title, createdAt: result.createdAt, cards },
-            ...(current ?? []).filter((e) => e.title !== article.title),
-          ].slice(0, EXPLORE_MAX)
-        );
-      }
+      // Indexed by both the title typed and the canonical title.
+      await saveResult(store, result, ref.title);
     }
     return result;
   };

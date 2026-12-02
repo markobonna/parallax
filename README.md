@@ -56,9 +56,30 @@ Open `.env.local` and set the one required value:
 MODEL_API_KEY=paste-your-key-here
 ```
 
-Nothing else is required locally. `WIKIPEDIA_ACCESS_TOKEN` (higher
-Wikipedia rate limits) and `PARALLAX_SUBMIT_KEY` (skips the 10-checks-per-hour
-visitor limit) are optional — skip both unless you know you need them.
+Then add the Wikipedia token (strongly recommended — without it you share
+a few hundred requests/hour with all anonymous traffic and a busy demo can
+throttle; with it you get 10,000/hour of your own):
+
+1. Log into (or create) a free account at
+   [meta.wikimedia.org](https://meta.wikimedia.org).
+2. Open the OAuth consumer form:
+   [Special:OAuthConsumerRegistration/propose/oauth2](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2?wpownerOnly=1).
+3. Check **"This consumer is for use only by …"** (owner-only — needs no
+   review), give it any name, submit.
+4. Copy the **access token** shown on the confirmation screen into
+   `.env.local`:
+
+```sh
+WIKIPEDIA_ACCESS_TOKEN=paste-your-token-here
+```
+
+You can skip the token and the app still runs through: a full check uses
+roughly a hundred Wikipedia requests, which fits inside the anonymous quota
+for a demo or two per hour. If throttled, the app retries each request, and
+whatever still fails only trims that check's results — fewer passages, maybe
+fewer cards — instead of failing the check.
+
+
 
 ### 4. Start
 
@@ -99,8 +120,8 @@ Stanford benchmark cards, and shareable results.
 
 Ember is $0.10/M input and $0.50/M output tokens up to 200K tokens per
 prompt, 3x above that. Prompts are refused past a 150K-token safety ceiling
-so checks stay in the base tier. The default budget cap is $7 total with a
-$0.05 per-run cap; every call's tokens and cost are committed to the local
+so checks stay in the base tier. Each check is capped at $0.05; there is no
+site-wide budget (billing is handled by Meta's API). Every call's tokens and cost are committed to the local
 spend ledger (`pnpm run ledger`), which plus the Meta usage page forms the
 prompt/token trace for the submission.
 
@@ -129,25 +150,6 @@ pages read live data only, and mock mode never reports cross-language findings.
 
 The accuracy benchmark is built from Stanford's real WikiCollide dev split:
 `node scripts/build-benchmark.mjs`, then `pnpm run eval -- --live` to spend.
-
-## Deploy (Vercel)
-
-```sh
-npx vercel
-```
-
-A plan that stops functions at 10 seconds will not finish a live article
-check — `/api/check` allows up to 60 seconds (`maxDuration = 60`).
-
-On Vercel, `dataDir()` is `/tmp/parallax`, which is not shared across
-instances and disappears. `persistenceKind()` is `ephemeral` unless
-`BLOB_READ_WRITE_TOKEN` is set, and live checks are refused there:
-
-`Live Ember checks are refused here because the spend ledger would not persist. Set BLOB_READ_WRITE_TOKEN to a private Vercel Blob store, or run locally.`
-
-Set the Blob token before `MODEL_API_KEY` if the deployment should spend.
-Published JSON under `data/published/` is part of the deployment and is what
-the home page and card pages read; it is not the live ledger.
 
 ## Troubleshooting
 

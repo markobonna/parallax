@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Confetti } from "./confetti";
 
-import { cardHref, formatCheckedDate, topCards } from "@/lib/format";
+import { PUBLIC_SITE, cardHref, formatCheckedDate, topCards } from "@/lib/format";
 import { languageBadge, languageLabel } from "@/lib/langs";
 import { topicOf, type Topic } from "@/lib/topics";
 import type { CheckResult, Contradiction } from "@/lib/types";
@@ -93,17 +93,41 @@ function ShareButton({ card, path }: { card: Contradiction; path: string }) {
       typeof window !== "undefined" &&
       window.matchMedia("(pointer: coarse)").matches
   );
-  const url = () => `${window.location.origin}${path}`;
+  const url = () => `${PUBLIC_SITE}${path}`;
   const text = `${card.question} ${card.answerA} or ${card.answerB}? Wikipedia says both.`;
   const enc = encodeURIComponent;
   const go = (href: string) => {
     window.open(href, "_blank", "noopener,noreferrer,width=600,height=640");
     setOpen(false);
   };
+  // Instagram takes pictures, not links: on phones its button opens the share
+  // sheet with the card's picture attached. Fetched when the menu opens,
+  // because share sheets only open straight after a tap.
+  const [image, setImage] = useState<File | null>(null);
+  useEffect(() => {
+    if (!open || !isPhone || image) return;
+    let cancelled = false;
+    fetch(`${path}/opengraph-image`)
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!cancelled && blob) setImage(new File([blob], `parallax-${card.id}.png`, { type: "image/png" }));
+      })
+      .catch(() => {
+        /* no picture: share text and link instead */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, isPhone, path, image, card.id]);
   const native = async () => {
     setOpen(false);
+    const withPicture = image && typeof navigator.canShare === "function" && navigator.canShare({ files: [image] });
     try {
-      await navigator.share({ title: card.question, text, url: url() });
+      await navigator.share(
+        withPicture && image
+          ? { files: [image], title: card.question, text: `${text} ${url()}` }
+          : { title: card.question, text, url: url() }
+      );
     } catch {
       /* dismissed */
     }

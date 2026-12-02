@@ -33,3 +33,10 @@ export const RESEARCH_GROUP = "stanford";
 export function wikiPath(title: string): string {
   return `/wiki/${encodeURIComponent(title.replace(/ /g, "_")).replace(/%2F/g, "/")}`;
 }
+
+/**
+ * The live site. Share links always point here, even when the page was opened
+ * on localhost: Threads, Facebook, WhatsApp and X can't reach a computer's
+ * localhost, so a localhost link shares with no preview (or nothing at all).
+ */
+export const PUBLIC_SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://parallax-six-sable.vercel.app").replace(/\/+$/, "");

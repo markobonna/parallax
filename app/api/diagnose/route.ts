@@ -15,7 +15,7 @@ import { NextResponse, connection } from "next/server";
 import { emberModelId, onEmberAttempt, requestBody, type EmberAttempt } from "@/lib/ember";
 import { Ledger } from "@/lib/ledger";
 import { resolveMode } from "@/lib/mock-ember";
-import { budgetCapUsd, runCheck } from "@/lib/pipeline";
+import { runCheck } from "@/lib/pipeline";
 import { resolveStore } from "@/lib/services";
 import type { StageTrace } from "@/lib/trace";
 
@@ -85,7 +85,7 @@ export async function GET(req: Request): Promise<Response> {
   const started = Date.now();
   const key = process.env.MODEL_API_KEY ?? "";
   const { store, persistence } = resolveStore();
-  const ledger = new Ledger({ store, capUsd: budgetCapUsd() });
+  const ledger = new Ledger({ store });
   const state = await ledger.read();
 
   // 1. Setup
@@ -99,7 +99,7 @@ export async function GET(req: Request): Promise<Response> {
     region: process.env.VERCEL_REGION ?? "local",
     node: process.version,
     persistence,
-    budgetLeftUsd: Number((budgetCapUsd() - state.spentUsd).toFixed(4)),
+    spentUsd: Number(state.spentUsd.toFixed(4)),
     wikipediaToken: !!process.env.WIKIPEDIA_ACCESS_TOKEN,
   };
 

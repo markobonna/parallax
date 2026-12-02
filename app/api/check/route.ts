@@ -1,13 +1,27 @@
 import { NextResponse } from "next/server";
 
 import { statusFor } from "@/lib/errors";
+import { PUBLIC_SITE } from "@/lib/format";
 import { resolveMode } from "@/lib/mock-ember";
 import { runCheck } from "@/lib/pipeline";
 import { resolveStore } from "@/lib/services";
-import type { ProgressEvent } from "@/lib/types";
+import type { CheckResult, ProgressEvent } from "@/lib/types";
 import { parseWikiUrl } from "@/lib/wikipedia";
 
 export const maxDuration = 60;
+
+async function publishToLiveSite(result: CheckResult): Promise<void> {
+  try {
+    await fetch(`${PUBLIC_SITE}/api/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(result),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (e) {
+    console.warn(`Could not put this check on ${PUBLIC_SITE}: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 export async function POST(req: Request): Promise<Response> {
   let body: unknown;
@@ -56,7 +70,7 @@ export async function POST(req: Request): Promise<Response> {
   const submitKey = process.env.PARALLAX_SUBMIT_KEY;
   const trusted =
     !!submitKey && req.headers.get("x-parallax-submit-key") === submitKey;
-  const { store } = resolveStore();
+  const { store, persistence } = resolveStore();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -71,10 +85,15 @@ export async function POST(req: Request): Promise<Response> {
           fresh,
           hint,
           signal: req.signal,
-          ip: trusted ? null : ip,
+          // Local file store means a single operator on their own key, so no
+          // per-visitor limit. The shared production ledger (blob) keeps it.
+          ip: trusted || persistence !== "blob" ? null : ip,
           store,
           onEvent: send,
         });
+        // Running on someone's own computer: put the check on the live site
+        // too, so its card links and share previews work for everyone.
+        if (!process.env.VERCEL) await publishToLiveSite(result);
         send({ type: "done", result });
       } catch (e) {
         send({

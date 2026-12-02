@@ -21,7 +21,7 @@ import { RESEARCH_CARDS_FILE, type ResearchCardEntry } from "../lib/gallery";
 import { BudgetError, Ledger } from "../lib/ledger";
 import { CONFIRM_EFFORT, VERIFY_MAX_OUTPUT, VERIFY_THRESHOLD, verifyFact, type FactVerdict } from "../lib/model";
 import { estimateTokens } from "../lib/mock-ember";
-import { SpendGuard, budgetCapUsd, runCapUsd } from "../lib/pipeline";
+import { SpendGuard } from "../lib/pipeline";
 import { verifyPrompt, type VerifyInput } from "../lib/prompts";
 import { resolveStore } from "../lib/services";
 import { quoteAppears } from "../lib/text";
@@ -88,27 +88,18 @@ async function main(): Promise<void> {
   const ceiling = todo.length * (estimateCost(2500, VERIFY_MAX_OUTPUT).usd + estimateCost(2500, VERIFY_MAX_OUTPUT * 3).usd);
 
   const { store } = resolveStore();
-  const totalCapUsd = budgetCapUsd();
-  const ledger = new Ledger({ store, capUsd: totalCapUsd });
-  const state = await ledger.read();
-  const reserved = state.reservations.reduce((sum, r) => sum + r.usd, 0);
-  const remainingUsd = Math.max(0, totalCapUsd - state.spentUsd - reserved);
+  const ledger = new Ledger({ store });
 
   console.log(
     `cards: ${todo.length} items to build (split ${split}), ${Object.keys(done).length} already done`
   );
   console.log(`ceilingUsd: ${ceiling.toFixed(4)} (most runs spend well under this: only flagged items get a second check)`);
-  console.log(`remainingUsd: ${remainingUsd.toFixed(4)}`);
   if (!live) {
     console.log("cards: plan only. Re-run with --live to spend.");
     return;
   }
-  if (ceiling > remainingUsd) {
-    console.error("Refusing: ceiling exceeds the remaining cap. Use --limit.");
-    process.exit(2);
-  }
-
-  const guard = new SpendGuard(Math.max(totalCapUsd, runCapUsd()));
+  // Never spend past the worst case printed above.
+  const guard = new SpendGuard(ceiling);
   let spent = 0;
   const call = async <T>(
     holdId: string,

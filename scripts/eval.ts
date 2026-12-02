@@ -12,7 +12,7 @@ import { BudgetError, Ledger } from "../lib/ledger";
 import { overlapScore } from "../lib/lexical";
 import { PAIR_MAX_OUTPUT, judgePair } from "../lib/model";
 import { estimateTokens, mockJudgePair } from "../lib/mock-ember";
-import { SpendGuard, budgetCapUsd, runCapUsd } from "../lib/pipeline";
+import { SpendGuard } from "../lib/pipeline";
 import { pairPrompt } from "../lib/prompts";
 import { resolveStore } from "../lib/services";
 import { quoteAppears } from "../lib/text";
@@ -109,11 +109,7 @@ async function main(): Promise<void> {
   const rows = bench.items.slice(offset, offset + limit);
 
   const { store } = resolveStore();
-  const totalCapUsd = budgetCapUsd();
-  const ledger = new Ledger({ store, capUsd: totalCapUsd });
-  const state = await ledger.read();
-  const reserved = state.reservations.reduce((sum, r) => sum + r.usd, 0);
-  const remainingUsd = Math.max(0, totalCapUsd - state.spentUsd - reserved);
+  const ledger = new Ledger({ store });
 
   const work = rows.map((item) => {
     const { claimArticle, promptArticle } = benchmarkArticle(item);
@@ -139,19 +135,11 @@ async function main(): Promise<void> {
   if (dryRun) {
     console.log(`eval dry run (mode=${mode}): ${rows.length} rows, ${pairCount} pairs`);
     console.log(`ceilingUsd: ${ceiling}`);
-    console.log(`remainingUsd: ${remainingUsd}`);
-    if (mode === "live" && ceiling > remainingUsd) {
-      console.error("Refusing: ceiling exceeds the remaining cap.");
-      process.exit(2);
-    }
     process.exit(0);
   }
-  if (mode === "live" && ceiling > remainingUsd) {
-    console.error("Refusing: ceiling exceeds the remaining cap.");
-    process.exit(2);
-  }
 
-  const guard = new SpendGuard(Math.max(totalCapUsd, runCapUsd()));
+  // Never spend past the worst case computed above.
+  const guard = new SpendGuard(ceiling);
   const scored: { score: number; actual: boolean; item: BenchmarkItem }[] = [];
   let stopped = false;
   for (const w of work) {

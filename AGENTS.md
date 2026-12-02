@@ -4,13 +4,13 @@ Working rules for this repo (Next.js + pnpm + Tailwind v4).
 
 - AI calls: Muse Ember (`muse-ember-1.0`) only, through `lib/ember.ts`. No
   other models, anywhere.
-- Gates: `pnpm typecheck`, `pnpm lint`, and `pnpm test` (50 tests) must pass;
+- Gates: `pnpm typecheck`, `pnpm lint`, and `pnpm test` (64 tests) must pass;
   `pnpm build` must complete.
 - `cacheComponents` is on. `GET /api/status` and the
   dynamic pages call `connection()` before reading the ledger or disk. Never
   export `runtime` from a route segment: Cache Components requires the
   default Node.js runtime and rejects the `runtime` segment config.
-- Budget: never spend past caps. Default budget cap $7, per-run cap $0.05,
+- Budget: never spend past caps. Per-run cap $0.05 (no site-wide budget: Meta's API handles billing),
   150K-token safety ceiling per prompt. Live checks are refused on ephemeral
   persistence. Scripts spend only with an explicit `--live` flag, and `--live`
   without a key refuses.

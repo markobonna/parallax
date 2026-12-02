@@ -31,7 +31,7 @@ Run from the repo root. All four must pass.
   left edge, paper `#f3eadc` behind the type.
 - Status endpoint:
   `curl -s http://127.0.0.1:4317/api/status` shows `"mode":"mock"` with no
-  key set, `"spentUsd":0`, `"totalCapUsd":7`.
+  key set, `"spentUsd":0`.
 - Editions endpoint:
   `curl -s "http://127.0.0.1:4317/api/editions?url=https://fr.wikipedia.org/wiki/Londres"`
   returns `sourceLang: "fr"`, `title`, English among `selected: true`,

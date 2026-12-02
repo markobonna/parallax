@@ -7,6 +7,7 @@ import { formatCheckedDate, topCards, wikiPath } from "@/lib/format";
 import { SAMPLES } from "@/lib/samples";
 import { topicOf } from "@/lib/topics";
 import type { CheckResult, Contradiction, ProgressEvent } from "@/lib/types";
+import { DOWNLOAD_URL, REPO_URL, explainError } from "@/lib/user-errors";
 
 import { ContradictionCard, ResultView } from "./result-view";
 import { Button } from "./ui/button";
@@ -122,6 +123,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
         const json = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(json?.error ?? `Check failed (${res.status}).`);
       }
+      let finished = false;
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buf = "";
@@ -134,10 +136,13 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
         for (const part of parts) {
           for (const line of part.split("\n")) {
             if (!line.startsWith("data: ")) continue;
-            handleEvent(JSON.parse(line.slice(6)) as ProgressEvent);
+            const event = JSON.parse(line.slice(6)) as ProgressEvent;
+            if (event.type === "done" || event.type === "error") finished = true;
+            handleEvent(event);
           }
         }
       }
+      if (!finished) throw new Error("The check was cut off before it finished.");
     } catch (e) {
       if (ac.signal.aborted) {
         setStatus("idle");
@@ -149,6 +154,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
   };
 
   const running = status === "running";
+  const explained = explainError(runError);
   const askFor = (thing: string) => {
     handleUrl("");
     setHint(`Paste the Wikipedia link for ${thing}`);
@@ -273,19 +279,36 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
 
         {runError && (
           <div role="alert" className="mt-4 rounded-2xl border border-ember bg-ember/10 p-4">
-            <p>
-              {/Ember/i.test(runError)
-                ? "Muse Ember, the AI that checks the facts, had a hiccup. Please try again."
-                : runError}
-            </p>
+            {explained.download ? (
+              <p>
+                {explained.message} Please download and run the app locally:{" "}
+                <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-semibold underline">
+                  {REPO_URL}
+                </a>
+                .
+              </p>
+            ) : (
+              <>
+                <p>{explained.message}</p>
+                <p className="mt-2">
+                  Parallax also runs on your own computer, with no limits from our web host:{" "}
+                  <a href={DOWNLOAD_URL} target="_blank" rel="noreferrer" className="font-semibold underline">
+                    download it from GitHub
+                  </a>
+                  .
+                </p>
+              </>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => void run()}
-                className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper"
-              >
-                Try again
-              </button>
+              {explained.retry && (
+                <button
+                  type="button"
+                  onClick={() => void run()}
+                  className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper"
+                >
+                  Try again
+                </button>
+              )}
               <a href="/explore" className="text-sm underline">
                 See contradictions already found →
               </a>

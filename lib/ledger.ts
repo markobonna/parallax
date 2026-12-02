@@ -44,7 +44,8 @@ const HOUR_MS = 3_600_000;
 
 export type LedgerOptions = {
   store: Store;
-  capUsd: number;
+  /** Optional total spend cap. The site has none: Meta's API handles billing. */
+  capUsd?: number;
   runsPerHour?: number;
   key?: string;
 };
@@ -69,7 +70,7 @@ export class Ledger {
 
   constructor(opts: LedgerOptions) {
     this.store = opts.store;
-    this.capUsd = opts.capUsd;
+    this.capUsd = opts.capUsd ?? Number.POSITIVE_INFINITY;
     this.runsPerHour = opts.runsPerHour ?? 10;
     this.key = opts.key ?? "ledger";
   }

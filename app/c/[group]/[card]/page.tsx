@@ -30,7 +30,8 @@ export async function generateMetadata(props: Params): Promise<Metadata> {
   return {
     title,
     description,
-    openGraph: { title, description, type: "article" },
+    alternates: { canonical: shared.href },
+    openGraph: { title, description, type: "article", url: shared.href, siteName: "Parallax" },
     twitter: { card: "summary_large_image", title, description },
   };
 }
