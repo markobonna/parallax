@@ -53,10 +53,27 @@ function apiBase(): string {
   return "https://api.meta.ai/v1";
 }
 
-function requestBody(
+/** One HTTP attempt to Ember, for /api/diagnose. */
+export type EmberAttempt = {
+  schema: string;
+  status: number;
+  ms: number;
+  cacheKey: boolean;
+  inputChars: number;
+  requestId: string;
+  error?: string;
+};
+let attemptListener: ((a: EmberAttempt) => void) | null = null;
+/** Diagnostics only: hear about every HTTP attempt callEmber makes. */
+export function onEmberAttempt(fn: ((a: EmberAttempt) => void) | null): void {
+  attemptListener = fn;
+}
+
+export function requestBody(
   opts: EmberCallOptions,
   nested: boolean,
-  maxOutputTokens: number
+  maxOutputTokens: number,
+  cacheRouting = true
 ): Record<string, unknown> {
   const format = nested
     ? {
@@ -75,8 +92,11 @@ function requestBody(
     reasoning: { effort: opts.effort },
     max_output_tokens: maxOutputTokens,
     store: false,
-    prompt_cache_retention: "in_memory",
-    prompt_cache_key: opts.cacheKey.slice(0, 64),
+    // The cache key steers the call to one Meta server. After a model-404
+    // we drop it so the retry can land on a different server.
+    ...(cacheRouting
+      ? { prompt_cache_retention: "in_memory", prompt_cache_key: opts.cacheKey.slice(0, 64) }
+      : {}),
     text: { format },
   };
 }
@@ -96,16 +116,18 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
   let nested = false;
   // A reply cut off at the output limit is invalid JSON; retry once with twice the room.
   let maxOutputTokens = opts.maxOutputTokens;
+  let cacheRouting = true;
   return retry(
     async () => {
       const post = async (useNested: boolean) => {
+        const t0 = Date.now();
         const res = await fetch(`${apiBase()}/responses`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
           },
-          body: JSON.stringify(requestBody(opts, useNested, maxOutputTokens)),
+          body: JSON.stringify(requestBody(opts, useNested, maxOutputTokens, cacheRouting)),
         });
         const text = await res.text();
         let json: ResponsesPayload | null = null;
@@ -114,6 +136,15 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
         } catch {
           json = null;
         }
+        attemptListener?.({
+          schema: opts.schemaName,
+          status: res.status,
+          ms: Date.now() - t0,
+          cacheKey: cacheRouting,
+          inputChars: opts.input.length,
+          requestId: res.headers.get("x-request-id") ?? "",
+          ...(res.ok ? {} : { error: (json?.error?.message ?? text).slice(0, 160) }),
+        });
         return { status: res.status, json, text };
       };
       let first = await post(nested);
@@ -133,6 +164,10 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
       // can use (seen on production, Dec 2); treat it like a hiccup and retry.
       const modelBlip =
         status === 404 && /model/i.test(json?.error?.message ?? text);
+      if (modelBlip) {
+        console.warn(`Ember model-404 (cache key ${cacheRouting ? "on" : "off"}): ${opts.schemaName}`);
+        cacheRouting = false;
+      }
       if (status === 429 || status >= 500 || modelBlip) {
         throw new RetryableError(
           `Ember retryable status ${status}: ${(json?.error?.message ?? text).slice(0, 300)}`

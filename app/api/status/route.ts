@@ -83,6 +83,60 @@ async function emberCalls(): Promise<Record<string, unknown>[]> {
   return out;
 }
 
+/**
+ * /api/status?ember=3 sends 12 tiny calls shaped like the app's real ones
+ * (JSON schema + prompt_cache_key): 6 cache keys, each twice. If some keys
+ * fail both times and others pass, the cache key is what routes to the 404.
+ */
+async function emberCacheKeys(): Promise<Record<string, unknown>[]> {
+  const base = process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
+  const out: Record<string, unknown>[] = [];
+  for (let k = 0; k < 6; k++) {
+    const key = `diag_${Date.now().toString(36)}_${k}`;
+    const statuses: (number | string)[] = [];
+    for (let i = 0; i < 2; i++) {
+      try {
+        const res = await fetch(`${base}/responses`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.MODEL_API_KEY ?? ""}`,
+          },
+          body: JSON.stringify({
+            model: emberModelId(),
+            input: "Return the word ok.",
+            reasoning: { effort: "low" },
+            max_output_tokens: 64,
+            store: false,
+            prompt_cache_retention: "in_memory",
+            prompt_cache_key: key,
+            text: {
+              format: {
+                type: "json_schema",
+                name: "diag",
+                strict: true,
+                schema: {
+                  type: "object",
+                  properties: { word: { type: "string" } },
+                  required: ["word"],
+                  additionalProperties: false,
+                },
+              },
+            },
+          }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        await res.text();
+        statuses.push(res.status);
+      } catch (e) {
+        statuses.push(e instanceof Error ? e.message : String(e));
+      }
+    }
+    out.push({ key, statuses });
+  }
+  return out;
+}
+
 export async function GET(req: Request): Promise<Response> {
   await connection();
   const mode = resolveMode();
@@ -109,6 +163,9 @@ export async function GET(req: Request): Promise<Response> {
       : {}),
     ...(new URL(req.url).searchParams.get("ember") === "2"
       ? { calls: await emberCalls() }
+      : {}),
+    ...(new URL(req.url).searchParams.get("ember") === "3"
+      ? { cacheKeyCalls: await emberCacheKeys() }
       : {}),
   });
 }
