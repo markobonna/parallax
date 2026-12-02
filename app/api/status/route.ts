@@ -89,7 +89,7 @@ async function emberCalls(): Promise<Record<string, unknown>[]> {
  * fail both times and others pass, the cache key is what routes to the 404.
  */
 async function emberCacheKeys(): Promise<Record<string, unknown>[]> {
-  const base = process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
+  const base = process.env.MODEL_API_KEY ?? "https://api.meta.ai/v1";
   const out: Record<string, unknown>[] = [];
   for (let k = 0; k < 6; k++) {
     const key = `diag_${Date.now().toString(36)}_${k}`;

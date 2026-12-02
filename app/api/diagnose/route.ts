@@ -21,7 +21,7 @@ import type { StageTrace } from "@/lib/trace";
 
 export const maxDuration = 60;
 
-const base = () => process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
+const base = () => process.env.MODEL_API_KEY ?? "https://api.meta.ai/v1";
 
 type Call = { label: string; status: number | string; ms: number; requestId?: string; error?: string };
 
