@@ -49,7 +49,8 @@ export function emberModelId(): string {
 }
 
 function apiBase(): string {
-  return process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
+  // Hardcoded like the model id: no override exists, anywhere.
+  return "https://api.meta.ai/v1";
 }
 
 function requestBody(
@@ -173,6 +174,12 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
       }
       return { data, usage };
     },
-    { attempts: 3, shouldRetry: (e) => e instanceof RetryableError }
+    {
+      // Meta's API sometimes answers 404 "model not found" for an available
+      // model, for a second or for longer. 5 tries over ~10s rides most out.
+      attempts: 5,
+      delayMs: (attempt) => [1000, 2000, 3000, 4000][attempt - 1] ?? 4000,
+      shouldRetry: (e) => e instanceof RetryableError,
+    }
   );
 }

@@ -272,9 +272,25 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
         )}
 
         {runError && (
-          <p role="alert" className="mt-4 rounded-2xl border border-ember bg-ember/10 p-4">
-            {runError}
-          </p>
+          <div role="alert" className="mt-4 rounded-2xl border border-ember bg-ember/10 p-4">
+            <p>
+              {/Ember/i.test(runError)
+                ? "Muse Ember, the AI that checks the facts, had a hiccup. Please try again."
+                : runError}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => void run()}
+                className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper"
+              >
+                Try again
+              </button>
+              <a href="/explore" className="text-sm underline">
+                See contradictions already found →
+              </a>
+            </div>
+          </div>
         )}
 
         {!result && found.length > 0 && (

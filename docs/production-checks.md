@@ -40,8 +40,8 @@ Run from the repo root. All four must pass.
   `curl -s -X POST http://127.0.0.1:4317/api/check -H 'Content-Type: application/json' -d '{"url":"https://example.com/wiki/Nope"}'`
   returns 400 with an `error` field. A valid URL returns
   `text/event-stream` frames ending in `{ type: "done", result }`.
-- Every AI call in the app goes to Muse Ember (`muse-ember-1.0`) via
-  `MODEL_API_BASE` (default `https://api.meta.ai/v1`). No other models.
+- Every AI call in the app goes to Muse Ember (`muse-ember-1.0`) at
+  `https://api.meta.ai/v1`, both hardcoded. No other models, no overrides.
   Key comes from `MODEL_API_KEY` in `.env.local` (see `.env.example` for
   the optional `PARALLAX_*` overrides).
 

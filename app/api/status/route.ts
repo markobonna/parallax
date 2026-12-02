@@ -16,7 +16,7 @@ function keyId(): string {
 
 /** /api/status?ember=1 asks Ember which models this deployment's key can use (free). */
 async function emberCheck(): Promise<Record<string, unknown>> {
-  const base = process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1";
+  const base = "https://api.meta.ai/v1";
   try {
     const res = await fetch(`${base}/models`, {
       headers: { Authorization: `Bearer ${process.env.MODEL_API_KEY ?? ""}` },
@@ -40,6 +40,49 @@ async function emberCheck(): Promise<Record<string, unknown>> {
   }
 }
 
+/**
+ * /api/status?ember=2 makes 5 tiny real Ember calls in a row (≈$0.0001 total)
+ * and reports each one, to see whether model-404s hit every call or some.
+ */
+async function emberCalls(): Promise<Record<string, unknown>[]> {
+  const base = "https://api.meta.ai/v1";
+  const out: Record<string, unknown>[] = [];
+  for (let i = 0; i < 5; i++) {
+    const t0 = Date.now();
+    try {
+      const res = await fetch(`${base}/responses`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.MODEL_API_KEY ?? ""}`,
+        },
+        body: JSON.stringify({
+          model: emberModelId(),
+          input: "Reply with the word ok.",
+          reasoning: { effort: "low" },
+          max_output_tokens: 64,
+          store: false,
+        }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const text = await res.text();
+      const ids: Record<string, string> = {};
+      res.headers.forEach((v, k) => {
+        if (/request-id|trace|region|x-fb|x-meta/i.test(k)) ids[k] = v;
+      });
+      out.push({
+        status: res.status,
+        ms: Date.now() - t0,
+        ...(res.ok ? {} : { body: text.slice(0, 200) }),
+        headers: ids,
+      });
+    } catch (e) {
+      out.push({ error: e instanceof Error ? e.message : String(e), ms: Date.now() - t0 });
+    }
+  }
+  return out;
+}
+
 export async function GET(req: Request): Promise<Response> {
   await connection();
   const mode = resolveMode();
@@ -59,10 +102,13 @@ export async function GET(req: Request): Promise<Response> {
     remainingUsd: Math.max(0, totalCapUsd - state.spentUsd - reservedUsd),
     runCapUsd: runCapUsd(),
     keyId: keyId(),
-    apiBase: process.env.MODEL_API_BASE ?? "https://api.meta.ai/v1 (default)",
+    apiBase: "https://api.meta.ai/v1",
     region: process.env.VERCEL_REGION ?? "local",
-    ...(new URL(req.url).searchParams.get("ember") === "1"
+    ...(["1", "2"].includes(new URL(req.url).searchParams.get("ember") ?? "")
       ? { ember: await emberCheck() }
+      : {}),
+    ...(new URL(req.url).searchParams.get("ember") === "2"
+      ? { calls: await emberCalls() }
       : {}),
   });
 }
