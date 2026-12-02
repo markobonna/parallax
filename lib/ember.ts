@@ -128,7 +128,11 @@ export async function callEmber<T>(opts: EmberCallOptions): Promise<{
       if (status === 401 || status === 403) {
         throw new Error("Ember rejected MODEL_API_KEY. Check the key on dev.meta.ai.");
       }
-      if (status === 429 || status >= 500) {
+      // Ember has briefly answered 404 "model not found" for a model the key
+      // can use (seen on production, Dec 2); treat it like a hiccup and retry.
+      const modelBlip =
+        status === 404 && /model/i.test(json?.error?.message ?? text);
+      if (status === 429 || status >= 500 || modelBlip) {
         throw new RetryableError(
           `Ember retryable status ${status}: ${(json?.error?.message ?? text).slice(0, 300)}`
         );
