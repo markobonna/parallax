@@ -145,6 +145,14 @@ Three runs, escalating from free to paid:
    live check: Ember reads the article and its neighborhood and streams
    cards as contradictions survive verbatim verification. Expect to spend a
    few cents, hard-capped at $0.05 per check.
+4. **Don't hunt blind.** Most articles contradict nothing, so random pasting
+   burns money finding that out. Start with a suspected one: Arthur Bunster
+   (`https://en.wikipedia.org/wiki/Arthur_Bunster`) with hunch `birth year`
+   — a known hit (born 1831 vs 1827). The repo holds [40 suspected articles
+   with hunches](docs/potential_contradictions.csv); in the app they're one
+   click under the search box, or run them in bulk with
+   `pnpm run submit -- docs/potential_contradictions.csv --go` (drop `--go`
+   for a spend plan first).
 
 ### 6. Verify
 

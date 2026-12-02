@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { formatCheckedDate, topCards, wikiPath } from "@/lib/format";
-import { SAMPLES } from "@/lib/samples";
+import { pickHunchSamples, SAMPLES, type HunchSample } from "@/lib/samples";
 import { topicOf } from "@/lib/topics";
 import type { CheckResult, Contradiction, ProgressEvent } from "@/lib/types";
 import { DOWNLOAD_URL, REPO_URL, explainError } from "@/lib/user-errors";
@@ -26,6 +26,15 @@ export function Checker() {
 function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFirst: boolean }) {
   const [url, setUrl] = useState(initialUrl);
   const [hunch, setHunch] = useState("");
+  // Rotating suspects, picked on the client after mount so the server and
+  // first paint agree (no hydration mismatch).
+  const [hunchPicks, setHunchPicks] = useState<HunchSample[] | null>(null);
+  useEffect(() => {
+    // Intentional post-hydration update: the shuffle must differ per page
+    // load, which is only knowable on the client.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHunchPicks(pickHunchSamples());
+  }, []);
   const [status, setStatus] = useState<"idle" | "running" | "done" | "error">("idle");
   const [runError, setRunError] = useState("");
   const [detail, setDetail] = useState("");
@@ -235,6 +244,24 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
                 handleUrl(s.url);
               }}
               className="rounded-full border border-edge px-3.5 py-2 text-sm hover:border-ink"
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm text-ink-faint">Suspected contradictions:</span>
+          {(hunchPicks ?? []).map((s) => (
+            <button
+              key={s.label}
+              type="button"
+              title={`Hunch: ${s.hunch}`}
+              onClick={() => {
+                setHint("");
+                handleUrl(s.url);
+                setHunch(s.hunch);
+              }}
+              className="rounded-full border border-edge px-3.5 py-2 text-sm hover:border-ember hover:text-ember"
             >
               {s.label}
             </button>
