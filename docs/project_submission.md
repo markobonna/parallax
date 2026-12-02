@@ -4,44 +4,68 @@ Meta Muse Ember Hackathon. Prizes: Best Frontier Build + Scale the Real World.
 
 ## Demo video (3:00) — script and shot list
 
-Record at 1080p, browser zoomed to 125%, mic close. Paste URLs before
-filming so links autocomplete. Built for one continuous take (~380 words).
+**0:00–0:25 — Hook (a contradiction card on screen from second one)**
 
-**0:00–0:20 — Hook (face or title card, then homepage)**
-Say: *"Wikipedia contradicts itself — about 80 million times. That's
-Stanford's number, from the CLAIRE paper at EMNLP 2025. But that research
-sat in a PDF nobody reads. I built Parallax to turn it into something you
-can use: paste any Wikipedia article, and see exactly where the rest of
-Wikipedia disagrees — both sides quoted, both sides linked."*
+Shown on Screen: http://localhost:4317/c/ir8kpcD9/card-1
 
-**0:20–1:05 — Live check (the core demo)**
-Paste your hometown's article (forces a real live check, not the cache).
-Say: *"Watch a real check. Ember pulls out the article's top facts,
-searches all of Wikipedia for each one — the way Stanford's own pipeline
-does — then judges every pair. Cards stream in as contradictions survive
-verification."* When cards land: *"Every card is a question both articles
-answer differently, with the two answers and the exact quotes. A
-contradiction only shows if both sentences appear word for word on the live
-pages — anything else is thrown out and counted."* Click both Wikipedia
-links on one card: *"Ten seconds to verify either side yourself."*
+Say: *"Wikipedia contradicts itself — about 80 million times.
 
-**1:05–1:45 — The feed (breadth + distribution)**
+Shown on Screen: http://localhost:4317/accuracy 
+
+Stanford's OVAL Lab published a research paper titled 'Detecting Corpus-Level Knowledge Inconsistencies in Wikipedia. They found that at least 1 in 30 wikipedia articles contradict another article.  
+
+I work with creators — YouTubers, founders, politicians — and every one of them has been burned by a Wikipedia fact that wasn't true. So I built Parallax: paste any article, and see exactly if and where Wikipedia disagrees with itself
+
+**0:25–1:10 — Live check (the core demo; a guaranteed hit, not a gamble)**
+
+Shown on Screen: http://localhost:4317/
+
+Paste Wiki article and Hunch
+
+Say: Past a wikipedia article, and add a keyword if you want to focus on one subject area. 
+
+Show: click "find the contradictions" and let it work 
+
+Say: Watch as it works: Ember examines the article's claims, searches Wikipedia for contradictory statements,  then judges every pair.  
+
+Show & Say: When  card lands, read its numbers off the finished result page (calls, cost, pairs). Click both Wikipedia links:  and read of wehre we find the contradiciton. 
+
+
+
+Then go
+check your hometown — that's the fun part."*
+
+**1:10–1:45 — The feed (breadth + distribution)**
+
+Shown on Screen: the homepage feed at http://localhost:4317/#feed — topic tabs, search box, card grid. Click two tabs, type one search, then open the Share menu on one card. 
+
 Scroll the homepage feed, click two topic tabs, type one search. Say:
-*"The feed ships with 129 of Stanford's own hand-labeled contradictions,
-searchable by topic. And every card renders as a shareable photo —
-question, both answers, link back — built for spreading."* Hit Share on
-one card.
+*"The feed ships with 65 of Stanford's hand-labeled contradictions that
+survived our own verification — searchable by topic. And every card
+renders as a shareable photo — question, both answers, link back — built
+for spreading."* Hit Share on one card.
 
-**1:45–2:25 — Under the hood (judges' section)**
-Show three things, 15 seconds each. (1) `lib/ember.ts` on screen: *"Ember
-only, hardcoded — muse-ember-1.0, no other model exists in the code."*
-(2) Terminal, run the test suite: *"64 tests, all green."* (3) `pnpm run
-ledger` or `/api/status`: *"Every token is tracked — a 5-cent fuse per
-check, $7 total budget. That real check you just watched made 27 Ember
-calls in 16 seconds for a few cents."*
+**1:45–2:05 — Under the hood (20 seconds, zero code on screen)**
 
-**2:25–2:55 — Why it matters (back to face or homepage)**
-Say: *"This only works because of Ember: a million-token window holds the
+Shown on Screen: no navigation — the finished Arthur Bunster result page stays up, cost/calls/thrown-out tiles visible. Then cut to a fullscreen text card, one line appearing per clause: "129 Stanford items in" / "87 confirmed with both quotes verified" / "65 clean enough to show." The same card holds for the honest beat. 
+
+Say: *"Ember reads the facts, plain code searches all of Wikipedia, Ember
+judges, and code admits only word-for-word quotes."* Visual: keep the
+finished result page up — its cost, calls, and thrown-out count are the
+proof. No code files, no terminal; tests and code are linked below for
+judges who want them.
+Then cut to a fullscreen text card, one line appearing per clause as you
+say it: *"129 Stanford items in — 87 confirmed with both quotes verified
+— 65 clean enough to show. We throw out more than we keep."* Honest beat
+over the same card: *"And most articles contradict nothing. When that's
+the answer, the checker says so instead of inventing."*
+
+**2:25–2:55 — Why it matters (face to camera)**
+
+Shown on Screen: webcam full-screen, talking head. No browser. 
+
+Say: *"This only works because of Ember, through the Meta Model API: a
+million-token window holds the
 whole article neighborhood in one cached prompt, it reads every language
 edition natively, and at ten cents per million input tokens, one check
 costs less than a gumball. The same pipeline could sweep all of Wikipedia
@@ -50,8 +74,12 @@ becomes where people check facts, the least we can do is fact-check
 Wikipedia itself."*
 
 **2:55–3:00 — Close**
-Say: *"Parallax — built entirely during this hackathon, repo and prompt
-trace linked below."* Hold the repo URL on screen 5 seconds.
+
+Shown on Screen: `github.com/markobonna/parallax` fullscreen, held 5 seconds. Nothing else. 
+
+Say: *"Parallax — built entirely during this hackathon. The feed needs
+no key and no account — open it and try it. Repo and prompt trace linked
+below."* Hold the repo URL on screen 5 seconds.
 
 ## X post
 
@@ -64,13 +92,18 @@ trace linked below."* Hold the repo URL on screen 5 seconds.
 ### Project Description
 
 Parallax answers an unsettling question: what if Wikipedia contradicts
-itself? Stanford's CLAIRE paper (EMNLP 2025, arXiv 2509.23233) estimated at
-least 3.3% of English Wikipedia facts — roughly 80 million — are
-contradicted somewhere else on Wikipedia. But that finding lived in a
-research prototype nobody could use. Parallax turns it into a product:
-paste any Wikipedia article URL and get back concrete contradictions with
-verbatim quotes from both sides, each clickable to the live page and
-pinned revision.
+itself? In 2025, Monica Lam's Stanford lab built CLAIRE, an AI combining
+language-model reasoning with retrieval to hunt contradictions across
+English Wikipedia (arXiv 2509.23233, peer-reviewed at EMNLP). Tested with
+professional Wikipedia editors, it helped them find 65% more errors; the
+team then measured the encyclopedia and found at least 3.3% of facts —
+38 to 122 million — contradict another fact, with contradictions leaking
+into 7.3% of the FEVEROUS AI benchmark. But that finding lived in a
+research prototype nobody could use. Parallax turns it into a product,
+built on their public WIKICOLLIDE benchmark and their retrieve-then-judge
+method: paste any Wikipedia article URL and get back concrete
+contradictions with verbatim quotes from both sides, each clickable to
+the live page and pinned revision.
 
 A check works like Stanford's own pipeline. Ember extracts the article's
 top facts and writes search queries for each; plain code searches all of

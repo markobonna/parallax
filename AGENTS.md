@@ -4,7 +4,7 @@ Working rules for this repo (Next.js + pnpm + Tailwind v4).
 
 - AI calls: Muse Ember (`muse-ember-1.0`) only, through `lib/ember.ts`. No
   other models, anywhere.
-- Gates: `pnpm typecheck`, `pnpm lint`, and `pnpm test` (64 tests) must pass;
+- Gates: `pnpm typecheck`, `pnpm lint`, and `pnpm test` (66 tests) must pass;
   `pnpm build` must complete.
 - `cacheComponents` is on. `GET /api/status` and the
   dynamic pages call `connection()` before reading the ledger or disk. Never

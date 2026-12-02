@@ -128,7 +128,6 @@ export async function readExploreIndex(store?: Store): Promise<ExploreEntry[]> {
   }
 }
 
-/** Store key for the latest saved check of an article, by title. */
 /**
  * Save a finished check where the site's pages look for it: its own result,
  * the article's latest check, and (when it found cards) the Explore list.
@@ -141,15 +140,17 @@ export async function saveResult(store: Store, result: CheckResult, alsoTitle?: 
   await store.set(articleKey(lang, title), result.id);
   if (alsoTitle && alsoTitle !== title) await store.set(articleKey(lang, alsoTitle), result.id);
   if (cards > 0) {
+    // Sorted by each check's own date, so an older check sent in late
+    // takes its place in time instead of jumping to the top.
     await store.update<ExploreEntry[]>(EXPLORE_INDEX_KEY, (current) =>
-      [
-        { id: result.id, title, createdAt: result.createdAt, cards },
-        ...(current ?? []).filter((e) => e.title !== title),
-      ].slice(0, EXPLORE_MAX)
+      [{ id: result.id, title, createdAt: result.createdAt, cards }, ...(current ?? []).filter((e) => e.title !== title)]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, EXPLORE_MAX)
     );
   }
 }
 
+/** Store key for the latest saved check of an article, by title. */
 export function articleKey(lang: string, title: string): string {
   const norm = title.replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
   return `latest_${lang}_${norm.replace(/[^\p{L}\p{N}]+/gu, "_")}`;

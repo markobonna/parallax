@@ -3,11 +3,15 @@
 Paste a Wikipedia article. Get the top facts other Wikipedia pages
 contradict, as short cards you can share.
 
-Stanford's CLAIRE paper (EMNLP 2025) estimated at least 3.3% of English
-Wikipedia facts are contradicted somewhere else on Wikipedia. Parallax
-Live turns that research result into a product: paste any article URL, get
-back concrete contradictions with verbatim quotes from both sides, each
-clickable back to the live page.
+In 2025, Monica Lam's Stanford lab built CLAIRE, an AI combining
+language-model reasoning with retrieval to hunt contradictions across
+English Wikipedia. Tested with professional editors, it helped them find
+65% more errors; the team then measured at least 3.3% of facts — 38 to
+122 million — contradicting another fact (peer-reviewed at EMNLP 2025,
+arXiv 2509.23233). Parallax Live turns that result into a product, built
+on their public WIKICOLLIDE benchmark and retrieve-then-judge method:
+paste any article URL, get back concrete contradictions with verbatim
+quotes from both sides, each clickable back to the live page.
 
 **How to read this page.** Judging the hackathon? Install once (10 minutes,
 "Run it locally" below), then open the four links under "Start here" —
