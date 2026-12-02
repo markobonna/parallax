@@ -3,59 +3,39 @@ import { join } from "node:path";
 
 import { readShares } from "./published";
 import { publishedDir } from "./store";
+import { cardHref, formatCheckedDate, isCard, RESEARCH_CHECKED_LABEL, RESEARCH_GROUP, topCards } from "./format";
 import type { Contradiction } from "./types";
 
-export type GalleryCard = {
+/** A card ready to show anywhere: the contradiction, its own page, its date. */
+export type SharedCard = {
   contradiction: Contradiction;
-  resultId: string;
-  checkedAt: string;
+  href: string;
+  checkedLabel: string;
 };
 
-export type GalleryTabs = {
-  featured: GalleryCard[];
-  links: GalleryCard[];
-  editions: GalleryCard[];
-};
-
-const MAX_RESULTS = 10;
-const MAX_TAB_CARDS = 12;
-
-/** Live findings from published shares, grouped for the homepage gallery. */
-export async function getGallery(): Promise<GalleryTabs> {
+/**
+ * Up to `limit` cards for the home page: cards from published live checks
+ * first (newest first), then Stanford benchmark cards Ember confirmed.
+ */
+export async function getExampleCards(limit = 3): Promise<SharedCard[]> {
   "use cache";
   const shares = await readShares();
-  const results = Object.values(shares)
+  const live = Object.values(shares)
     .filter((r) => !!r && r.mode === "live")
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
-    .slice(0, MAX_RESULTS);
-  const scoped: { card: GalleryCard; scope: string | undefined }[] = [];
-  for (const r of results) {
-    for (const contradiction of r.contradictions) {
-      scoped.push({
-        card: { contradiction, resultId: r.id, checkedAt: r.createdAt },
-        scope: r.scope,
-      });
-    }
-  }
-  return {
-    featured: [...scoped]
-      .sort(
-        (a, b) =>
-          Number(b.card.contradiction.shareable === true) -
-            Number(a.card.contradiction.shareable === true) ||
-          (b.card.contradiction.confidence ?? 0) - (a.card.contradiction.confidence ?? 0)
-      )
-      .slice(0, 3)
-      .map((s) => s.card),
-    links: scoped
-      .filter((s) => s.scope !== "editions")
-      .slice(0, MAX_TAB_CARDS)
-      .map((s) => s.card),
-    editions: scoped
-      .filter((s) => s.scope === "editions")
-      .slice(0, MAX_TAB_CARDS)
-      .map((s) => s.card),
-  };
+    .flatMap((r) =>
+      topCards(r.contradictions, 1).map((c) => ({
+        contradiction: c,
+        href: cardHref(r.id, c),
+        checkedLabel: formatCheckedDate(r.createdAt),
+      }))
+    );
+  const research = (await getResearch()).filter(isCard).map((c) => ({
+    contradiction: c,
+    href: cardHref(RESEARCH_GROUP, c),
+    checkedLabel: RESEARCH_CHECKED_LABEL,
+  }));
+  return [...live, ...research].slice(0, limit);
 }
 
 export type RawResearchItem = {
@@ -84,6 +64,8 @@ export type ResearchCardEntry = {
   /** Ember confirmed a contradiction and both quotes were verified word for word. */
   found: boolean;
   split: "tune" | "holdout";
+  /** Who found it: our clash finder (Ember refereed) or Ember judging alone. */
+  path?: "code" | "ember";
   passageIndex?: number;
   quoteA?: string;
   quoteB?: string;
@@ -94,7 +76,6 @@ export type ResearchCardEntry = {
   /** Passed the card gate in lib/card.ts. */
   shareable: boolean;
   problems: string[];
-  repaired?: boolean;
   confidence?: number;
   explanation?: string;
   inconsistencyType?: string;
@@ -182,8 +163,7 @@ export async function getResearch(): Promise<Contradiction[]> {
     const card = buildResearchCard(item, i, cards);
     if (card) out.push(card);
   }
-  // Shareable "question? A vs B" cards first; quoted-only cards after.
-  return [...out.filter((c) => c.shareable), ...out.filter((c) => !c.shareable)];
+  return out.filter(isCard);
 }
 
 /** Benchmark cards for one article title: the ready-made check cache. */
@@ -198,28 +178,4 @@ export async function findSeedCards(title: string): Promise<Contradiction[]> {
     if (card) out.push(card);
   }
   return out;
-}
-
-export type ResearchStats = {
-  /** Stanford-labeled contradictions in the benchmark. */
-  labeled: number;
-  /** Items the card builder has run on so far. */
-  built: number;
-  /** Ember confirmed a contradiction with both quotes found word for word. */
-  confirmed: number;
-  /** Passed the share gate. */
-  shareable: number;
-};
-
-/** How the live pair judge did on Stanford's labeled contradictions. */
-export async function getResearchStats(): Promise<ResearchStats> {
-  const [items, cards] = await Promise.all([readBenchmarkItems(), readResearchCards()]);
-  const labeled = items.filter((it) => it?.label === "inconsistent");
-  const entries = labeled.map((it) => cards[String(it.claim_id ?? "")]).filter(Boolean);
-  return {
-    labeled: labeled.length,
-    built: entries.length,
-    confirmed: entries.filter((e) => e.found).length,
-    shareable: entries.filter((e) => e.found && e.shareable).length,
-  };
 }

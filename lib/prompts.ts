@@ -107,3 +107,33 @@ export function extractPrompt(article: PromptArticle): string {
     "END OF ARTICLE.",
   ].join("\n");
 }
+
+export type RefereeInput = {
+  titleA: string;
+  sentenceA: string;
+  valueA: string;
+  titleB: string;
+  sentenceB: string;
+  valueB: string;
+};
+
+/**
+ * The referee prompt. Our code already found the two sentences and the two
+ * values; Ember answers one small question about them.
+ */
+export function refereePrompt(input: RefereeInput): string {
+  return [
+    "Two Wikipedia sentences, from two different articles. Our code found two values that may disagree.",
+    "",
+    `Article "${input.titleA}" says: "${input.sentenceA}"`,
+    `Value A: ${input.valueA}`,
+    "",
+    `Article "${input.titleB}" says: "${input.sentenceB}"`,
+    `Value B: ${input.valueB}`,
+    "",
+    "same_question: true only if value A and value B answer the same question about the same thing (same person, event, object, and measure), so both cannot be true.",
+    "Different people, different events, different items in a series, a part versus the whole, or an estimate at a different time are not the same question.",
+    "question: if true, that question in plain words, at most 8 words, ending with \"?\", naming the subject so it makes sense on its own. Never include value A or value B. Otherwise empty.",
+    "confidence: 0 to 1.",
+  ].join("\n");
+}

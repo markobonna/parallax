@@ -44,16 +44,7 @@ export async function POST(req: Request): Promise<Response> {
       { status: 503 }
     );
   }
-  const editionsMode = record.scope === "editions";
   const fresh = record.fresh === true;
-  const langs = Array.isArray(record.langs)
-    ? record.langs.filter((l): l is string => typeof l === "string")
-    : [];
-  const rawMaxClaims = record.maxClaims;
-  const maxClaims =
-    typeof rawMaxClaims === "number" && Number.isFinite(rawMaxClaims)
-      ? Math.min(40, Math.max(1, Math.floor(rawMaxClaims)))
-      : undefined;
   const forwarded = req.headers.get("x-forwarded-for");
   const ip =
     forwarded?.split(",")[0]?.trim() ||
@@ -71,8 +62,6 @@ export async function POST(req: Request): Promise<Response> {
       try {
         const result = await runCheck({
           input: url,
-          editionLangs: editionsMode ? langs : undefined,
-          maxClaims,
           fresh,
           signal: req.signal,
           ip,

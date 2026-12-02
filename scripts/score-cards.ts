@@ -32,10 +32,10 @@ async function main(): Promise<void> {
     const built = inSplit.map((it) => cards[it.claim_id]).filter((e): e is ResearchCardEntry => !!e);
     const found = built.filter((e) => e.found);
     const share = found.filter((e) => e.shareable);
-    const repaired = share.filter((e) => e.repaired);
+    const byCode = share.filter((e) => e.path === "code");
     console.log(`\n${split.toUpperCase()}: ${inSplit.length} Stanford contradictions, ${built.length} built`);
     console.log(`  Ember confirmed with exact quotes: ${found.length} (${pct(found.length, built.length)})`);
-    console.log(`  Shareable "question? A vs B":     ${share.length} (${pct(share.length, built.length)}), ${repaired.length} after one repair`);
+    console.log(`  Shareable "question? A vs B":     ${share.length} (${pct(share.length, built.length)}): ${byCode.length} found by our code, ${share.length - byCode.length} by Ember alone`);
     const problems: Record<string, number> = {};
     for (const e of built.filter((x) => !x.shareable)) for (const p of e.problems) problems[p] = (problems[p] ?? 0) + 1;
     for (const [p, n] of Object.entries(problems).sort((a, b) => b[1] - a[1])) console.log(`    ${String(n).padStart(3)}  ${p}`);
@@ -43,7 +43,7 @@ async function main(): Promise<void> {
     const why: Record<string, number> = {};
     for (const e of built.filter((x) => !x.found)) {
       for (const m of e.misses ?? []) {
-        const reason = m.replace(/^passage \d+: /, "");
+        const reason = m.replace(/^passage \d+: /, "").replace(/^code clash .*?: /, "code clash: ");
         why[reason] = (why[reason] ?? 0) + 1;
       }
     }

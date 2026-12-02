@@ -1,4 +1,5 @@
 import type { AtomicClaim } from "./model";
+import type { StageTrace } from "./trace";
 
 export type CheckMode = "mock" | "live";
 
@@ -74,6 +75,8 @@ export type CheckResult = {
   scope?: "links" | "editions";
   languages?: string[];
   seeded?: boolean;
+  /** What each stage did. Shown at /wiki/<title>?debug=1 and by `pnpm run check`. */
+  trace?: StageTrace[];
 };
 
 export type ProgressEvent =
@@ -85,6 +88,10 @@ export type ProgressEvent =
   | { type: "cost"; cost: CostTotals }
   | { type: "contradiction"; contradiction: Contradiction }
   | { type: "dropped"; count: number }
+  /** A code-found suspect, shown on the waiting screen before Ember rules on it. */
+  | { type: "suspect"; n: number; valueA: string; valueB: string; page: string }
+  /** Ember's ruling on suspect n. */
+  | { type: "verdict"; n: number; yes: boolean }
   | { type: "cached" }
   | { type: "done"; result: CheckResult }
   | { type: "error"; message: string };

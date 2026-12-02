@@ -6,8 +6,7 @@
  *
  * The rules live here once: CARD_RULES goes into the pair-judge prompt,
  * checkCard() is the plain-code gate every card must pass before it can be
- * featured or shared, and repairPrompt() is the single retry a failing card
- * gets. Nothing here calls a model.
+ * featured or shared. Nothing here calls a model.
  */
 import { answerAppears, normalizeQuote } from "./text";
 
@@ -28,7 +27,7 @@ export const MAX_ANSWER_CHARS = 28;
 export const MAX_QUESTION_WORDS = 12;
 export const MAX_QUESTION_CHARS = 80;
 
-/** Instructions shared by the pair judge and the repair prompt. */
+/** Card instructions for the pair judge (the path used when code finds no clash). */
 export const CARD_RULES = [
   "When the quotes contradict, also write a share card: one question and the two conflicting answers.",
   `question: the one question the two quotes answer differently. At most ${MAX_QUESTION_WORDS} words, ending with "?". Name the subject. Never include either answer.`,
@@ -184,45 +183,6 @@ export function checkCard(draft: CardDraft, quoteA: string, quoteB: string): Car
     answerB: shareable ? answerB : "",
     ...(shareable && answerKind ? { answerKind } : {}),
   };
-}
-
-export const REPAIR_MAX_OUTPUT = 600;
-
-export const REPAIR_SCHEMA: Record<string, unknown> = {
-  type: "object",
-  properties: {
-    question: { type: "string" },
-    answer_a: { type: "string" },
-    answer_b: { type: "string" },
-    answer_kind: { type: "string", enum: [...ANSWER_KINDS] },
-  },
-  required: ["question", "answer_a", "answer_b", "answer_kind"],
-  additionalProperties: false,
-};
-
-/** One retry for a card that failed the gate, told exactly what failed. */
-export function repairPrompt(input: {
-  titleA: string;
-  quoteA: string;
-  titleB: string;
-  quoteB: string;
-  draft: CardDraft;
-  problems: string[];
-}): string {
-  return [
-    "Two Wikipedia quotes contradict each other. A share card was written for them but failed these checks:",
-    ...input.problems.map((p) => `- ${p}`),
-    "",
-    `Previous question: ${input.draft.question || "(none)"}`,
-    `Previous answer_a: ${input.draft.answerA || "(none)"}`,
-    `Previous answer_b: ${input.draft.answerB || "(none)"}`,
-    "",
-    "Write the card again, following these rules.",
-    CARD_RULES,
-    "",
-    `Quote A (from "${input.titleA}"): ${input.quoteA}`,
-    `Quote B (from "${input.titleB}"): ${input.quoteB}`,
-  ].join("\n");
 }
 
 /** Stable tune/holdout split so prompt changes are judged on cards they were not tuned on. */

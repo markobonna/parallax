@@ -3,175 +3,66 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { formatUsd } from "@/lib/cost";
-import { languageLabel } from "@/lib/langs";
+import { formatCheckedDate, topCards, wikiPath } from "@/lib/format";
 import { SAMPLES } from "@/lib/samples";
 import { topicOf } from "@/lib/topics";
-import type { CheckResult, Contradiction, CostTotals, ProgressEvent } from "@/lib/types";
+import type { CheckResult, Contradiction, ProgressEvent } from "@/lib/types";
 
-import { Neighborhood } from "./neighborhood";
-import { ContradictionCard, formatCheckedDate, ResultView } from "./result-view";
+import { ContradictionCard, ResultView } from "./result-view";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
-type Edition = {
-  lang: string;
-  title: string;
-  url: string;
-  name: string;
-  autonym: string;
-  selected: boolean;
-};
-
-type StatusInfo = {
-  mode: string;
-  model: string;
-  persistence: string;
-  spentUsd: number;
-  simulatedUsd: number;
-  reservedUsd: number;
-  totalCapUsd: number;
-  remainingUsd: number;
-  runCapUsd: number;
-};
-
-const BLANK_COST: CostTotals = {
-  usd: 0,
-  simulated: false,
-  inputTokens: 0,
-  outputTokens: 0,
-  cachedTokens: 0,
-  reasoningTokens: 0,
-  calls: 0,
-};
-
-function Meter({
-  label,
-  display,
-  done,
-  total,
-}: {
-  label: string;
-  display: string;
-  done: number;
-  total: number;
-}) {
-  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
-  return (
-    <div className="rounded-2xl border border-line bg-panel-2 p-4">
-      <p className="text-sm text-ink-faint">{label}</p>
-      <p className="mt-1 font-mono text-3xl">{display}</p>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-edge" aria-hidden="true">
-        <div className="h-full bg-cyan" style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}
+type Suspect = { n: number; valueA: string; valueB: string; page: string; state: "checking" | "yes" | "no" };
 
 export function Checker() {
   const params = useSearchParams();
-  const initialUrl = params.get("url") ?? "https://en.wikipedia.org/wiki/London";
-  return <CheckerInner key={initialUrl} initialUrl={initialUrl} />;
+  const initialUrl = params.get("url") ?? "";
+  const fresh = params.get("fresh") === "1";
+  return <CheckerInner key={`${initialUrl}|${fresh}`} initialUrl={initialUrl} freshFirst={fresh} />;
 }
 
-function CheckerInner({ initialUrl }: { initialUrl: string }) {
+/** Paste an article, get the top contradictions back. Nothing else. */
+function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFirst: boolean }) {
   const [url, setUrl] = useState(initialUrl);
-  const [scope, setScope] = useState<"links" | "editions">("links");
-  const [maxClaims, setMaxClaims] = useState<number>(10);
-  const [editions, setEditions] = useState<Edition[]>([]);
-  const [picked, setPicked] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "running" | "done" | "error">("idle");
   const [runError, setRunError] = useState("");
   const [detail, setDetail] = useState("");
-  const [fetched, setFetched] = useState({ done: 0, total: 0 });
-  const [claims, setClaims] = useState(0);
-  const [checks, setChecks] = useState({ done: 0, total: 0 });
-  const [cost, setCost] = useState<CostTotals>(BLANK_COST);
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [liveCards, setLiveCards] = useState<Contradiction[]>([]);
-  const [dropped, setDropped] = useState(0);
+  const [suspects, setSuspects] = useState<Suspect[]>([]);
+  const [startedAt, setStartedAt] = useState(0);
+  const [now, setNow] = useState(0);
   const [result, setResult] = useState<CheckResult | null>(null);
-  const [statusInfo, setStatusInfo] = useState<StatusInfo | null>(null);
   const controller = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [hint, setHint] = useState("");
-  const [article, setArticle] = useState("");
 
-  const refreshStatus = async () => {
-    try {
-      const res = await fetch("/api/status");
-      if (res.ok) setStatusInfo((await res.json()) as StatusInfo);
-    } catch {
-      /* status stays stale */
+  // The waiting-screen clock.
+  useEffect(() => {
+    if (status !== "running") return;
+    const t = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(t);
+  }, [status]);
+
+  useEffect(() => {
+    if (result) {
+      history.replaceState(null, "", result.article.lang === "en" ? wikiPath(result.article.title) : `/r/${result.id}`);
     }
-  };
-
-  useEffect(() => {
-    fetch("/api/status")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json) setStatusInfo(json as StatusInfo);
-      })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (result) history.replaceState(null, "", `/r/${result.id}`);
   }, [result]);
 
-  useEffect(() => {
-    if (scope !== "editions") return;
-    const t = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/editions?url=${encodeURIComponent(url)}`);
-        const json = await res.json();
-        if (!res.ok) return;
-        const list = (json.editions ?? []) as Edition[];
-        setEditions(list);
-        setPicked(list.filter((e) => e.selected).map((e) => e.lang));
-      } catch {
-        /* chips stay empty; the check will surface the error */
-      }
-    }, 400);
-    return () => clearTimeout(t);
-  }, [scope, url]);
-
-  const resetRun = () => {
+  const reset = () => {
     setStatus("idle");
     setRunError("");
     setDetail("");
-    setFetched({ done: 0, total: 0 });
-    setClaims(0);
-    setChecks({ done: 0, total: 0 });
-    setCost(BLANK_COST);
+    setProgress({ done: 0, total: 0 });
     setLiveCards([]);
-    setDropped(0);
+    setSuspects([]);
     setResult(null);
-    setArticle("");
   };
 
   const handleUrl = (value: string) => {
     setUrl(value);
-    setEditions([]);
-    setPicked([]);
-    if (status === "idle" || status === "done" || status === "error") resetRun();
-  };
-
-  const handleScope = (next: "links" | "editions") => {
-    setScope(next);
-    setEditions([]);
-    setPicked([]);
-    if (status === "idle" || status === "done" || status === "error") resetRun();
-  };
-
-  const handleDepth = (next: number) => {
-    setMaxClaims(next);
-    if (status === "idle" || status === "done" || status === "error") resetRun();
-  };
-
-  const toggle = (lang: string) => {
-    setPicked((p) =>
-      p.includes(lang) ? p.filter((l) => l !== lang) : [...p, lang]
-    );
+    if (status !== "running") reset();
   };
 
   const handleEvent = (event: ProgressEvent) => {
@@ -179,26 +70,17 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
       case "stage":
         setDetail(event.detail);
         break;
-      case "article":
-        setArticle(event.title);
-        break;
-      case "fetched":
-        setFetched({ done: event.done, total: event.total });
-        break;
-      case "claims":
-        setClaims(event.count);
-        break;
       case "checks":
-        setChecks({ done: event.done, total: event.total });
-        break;
-      case "cost":
-        setCost(event.cost);
+        setProgress({ done: event.done, total: event.total });
         break;
       case "contradiction":
         setLiveCards((cards) => [...cards, event.contradiction]);
         break;
-      case "dropped":
-        setDropped(event.count);
+      case "suspect":
+        setSuspects((list) => [...list, { n: event.n, valueA: event.valueA, valueB: event.valueB, page: event.page, state: "checking" }]);
+        break;
+      case "verdict":
+        setSuspects((list) => list.map((s) => (s.n === event.n ? { ...s, state: event.yes ? "yes" : "no" } : s)));
         break;
       case "done":
         setResult(event.result);
@@ -214,28 +96,26 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
   };
 
   const run = async (fresh = false) => {
+    if (!url.trim()) {
+      inputRef.current?.focus();
+      return;
+    }
     controller.current?.abort();
     const ac = new AbortController();
     controller.current = ac;
-    resetRun();
+    reset();
+    setStartedAt(Date.now());
+    setNow(Date.now());
     setStatus("running");
     try {
       const res = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          url,
-          scope,
-          maxClaims,
-          fresh,
-          ...(scope === "editions" ? { langs: picked } : {}),
-        }),
+        body: JSON.stringify({ url, fresh }),
         signal: ac.signal,
       });
       if (!res.ok || !res.body) {
-        const json = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
+        const json = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(json?.error ?? `Check failed (${res.status}).`);
       }
       const reader = res.body.getReader();
@@ -261,228 +141,143 @@ function CheckerInner({ initialUrl }: { initialUrl: string }) {
       }
       setRunError(e instanceof Error ? e.message : String(e));
       setStatus("error");
-    } finally {
-      refreshStatus();
     }
   };
 
-  const stop = () => controller.current?.abort();
   const running = status === "running";
-  const scopeSelected = "border-ink bg-ink font-bold text-paper";
-  const scopeIdle = "border-edge hover:border-ink";
   const askFor = (thing: string) => {
     handleUrl("");
     setHint(`Paste the Wikipedia link for ${thing}`);
     inputRef.current?.focus();
   };
+  const found = topCards(liveCards);
+  const pct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
     <section id="check" className="scroll-mt-6 px-5 sm:px-10">
       <div className="rounded-[28px] border border-line bg-panel/80 p-5 sm:p-8">
-      <div role="group" aria-label="What to compare" className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          aria-pressed={scope === "links"}
-          onClick={() => handleScope("links")}
-          className={`rounded-full border px-4 py-2.5 text-sm ${scope === "links" ? scopeSelected : scopeIdle}`}
-        >
-          Linked articles
-        </button>
-        <button
-          type="button"
-          aria-pressed={scope === "editions"}
-          onClick={() => handleScope("editions")}
-          className={`rounded-full border px-4 py-2.5 text-sm ${scope === "editions" ? scopeSelected : scopeIdle}`}
-        >
-          Cross-language editions
-        </button>
-      </div>
-
-      <div role="group" aria-label="Claims to check" className="mt-3 flex items-center gap-2">
-        <span className="text-sm text-ink-soft">Claims to check:</span>
-        {[5, 10, 20].map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-pressed={maxClaims === n}
-            onClick={() => handleDepth(n)}
-            className={`border px-3 py-1.5 text-sm font-medium ${maxClaims === n ? scopeSelected : scopeIdle}`}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4">
-        <label htmlFor="wiki-url" className="text-sm text-ink-soft">
-          Paste a Wikipedia article link
+        <label htmlFor="wiki-url" className="sr-only">
+          Wikipedia article link or topic
         </label>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <Input
             id="wiki-url"
             value={url}
             onChange={(e) => handleUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !running) run();
+            }}
             ref={inputRef}
-            placeholder={hint || "https://en.wikipedia.org/wiki/London or https://fr.wikipedia.org/wiki/Londres"}
+            placeholder={hint || "Paste a Wikipedia link, or type a topic"}
             spellCheck={false}
             autoComplete="off"
             className="h-16 flex-1 text-lg"
           />
           {running ? (
-            <Button type="button" variant="outline" size="lg" onClick={stop} className="h-16 text-base">
+            <Button type="button" variant="outline" size="lg" onClick={() => controller.current?.abort()} className="h-16 text-base">
               Stop
             </Button>
           ) : (
-            <Button type="button" size="lg" onClick={() => run()} className="h-16 text-base">
-              Find the contradictions →
+            <Button type="button" size="lg" onClick={() => run(freshFirst)} className="h-16 text-base">
+              {freshFirst ? "Check again →" : "Find the contradictions →"}
             </Button>
           )}
         </div>
-      </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm text-ink-faint">Try yours:</span>
-        {["your hometown", "your college", "your favorite band"].map((thing) => (
-          <button
-            key={thing}
-            type="button"
-            onClick={() => askFor(thing)}
-            className="rounded-full border border-edge px-3.5 py-2 text-sm capitalize hover:border-cyan hover:text-cyan"
-          >
-            {thing}
-          </button>
-        ))}
-        <span className="mx-1 text-sm text-ink-faint">or</span>
-        {SAMPLES.map((s) => (
-          <button
-            key={s.label}
-            type="button"
-            onClick={() => {
-              setHint("");
-              handleUrl(s.url);
-            }}
-            className="rounded-full border border-edge px-3.5 py-2 text-sm hover:border-ink"
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-
-      {scope === "editions" && editions.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {editions.slice(0, 24).map((e) => {
-            const on = picked.includes(e.lang);
-            return (
-              <button
-                key={e.lang}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(e.lang)}
-                className={`rounded-full border px-3 py-1.5 text-sm ${on ? scopeSelected : scopeIdle}`}
-              >
-                {e.lang} · {languageLabel(e.lang, e.autonym)}
-              </button>
-            );
-          })}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm text-ink-faint">Try yours:</span>
+          {["your hometown", "your college", "your favorite band"].map((thing) => (
+            <button
+              key={thing}
+              type="button"
+              onClick={() => askFor(thing)}
+              className="rounded-full border border-edge px-3.5 py-2 text-sm capitalize hover:border-cyan hover:text-cyan"
+            >
+              {thing}
+            </button>
+          ))}
+          <span className="mx-1 text-sm text-ink-faint">or</span>
+          {SAMPLES.map((s) => (
+            <button
+              key={s.label}
+              type="button"
+              onClick={() => {
+                setHint("");
+                handleUrl(s.url);
+              }}
+              className="rounded-full border border-edge px-3.5 py-2 text-sm hover:border-ink"
+            >
+              {s.label}
+            </button>
+          ))}
         </div>
-      )}
 
-      <p className="mt-5 font-mono text-xs uppercase tracking-wider text-ink-faint">
-        Live Muse Ember
-        {statusInfo &&
-          ` · run ${formatUsd(cost.usd)} of ${formatUsd(statusInfo.runCapUsd)} cap`}
-        {statusInfo?.persistence === "ephemeral" &&
-          " · live calls stay off until a persistent ledger is attached"}
-      </p>
+        {running && (
+          <div aria-live="polite" className="mt-6">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="text-ink-soft">{detail || "Reading Wikipedia…"}</p>
+              <p className="font-mono text-4xl tabular-nums text-cyan">{((now - startedAt) / 1000).toFixed(1)}s</p>
+            </div>
+            <div className="mt-3 h-1 overflow-hidden rounded-full bg-edge" aria-hidden="true">
+              <div className="h-full bg-cyan transition-all" style={{ width: `${Math.max(pct, 4)}%` }} />
+            </div>
+            {suspects.length > 0 && (
+              <>
+                <p className="mt-5 font-mono text-xs uppercase tracking-wider text-ink-faint">
+                  Suspects our code found · Muse Ember rules on each
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {suspects.map((s) => (
+                    <li
+                      key={s.n}
+                      title={s.page}
+                      className={`rounded-full border px-3 py-1.5 font-mono text-sm transition ${
+                        s.state === "yes"
+                          ? "border-ember bg-ember/15 text-ember-soft"
+                          : s.state === "no"
+                            ? "border-edge text-ink-faint line-through"
+                            : "animate-pulse border-cyan text-cyan"
+                      }`}
+                    >
+                      {s.valueA} vs {s.valueB} {s.state === "yes" ? "✓" : s.state === "no" ? "✗" : "?"}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
 
-      <div aria-live="polite" className="mt-3 grid gap-3 sm:grid-cols-3">
-        <Meter
-          label={scope === "editions" ? "Editions" : "Linked articles"}
-          display={`${fetched.done}/${fetched.total}`}
-          done={fetched.done}
-          total={fetched.total}
-        />
-        <Meter
-          label="Ember checks"
-          display={`${checks.done}/${checks.total}`}
-          done={checks.done}
-          total={checks.total}
-        />
-        <Meter
-          label="Live cost"
-          display={formatUsd(cost.usd)}
-          done={cost.calls}
-          total={Math.max(cost.calls, checks.total + 1)}
-        />
-      </div>
-
-      {running && fetched.total > 0 && (
-        <div className="mt-6 rounded-3xl border border-line bg-paper-deep p-5">
-          <p className="font-mono text-xs uppercase tracking-wider text-ink-faint">
-            The neighborhood · lighting up as Ember finds contradictions
+        {runError && (
+          <p role="alert" className="mt-4 rounded-2xl border border-ember bg-ember/10 p-4">
+            {runError}
           </p>
-          <Neighborhood
-            center={article || "Your article"}
-            total={fetched.total}
-            read={fetched.done}
-            hits={liveCards.map((c) => c.titleB)}
-          />
-        </div>
-      )}
+        )}
 
-      {detail && running && <p className="mt-3 text-sm text-ink-soft">{detail}</p>}
-      {runError && (
-        <p role="alert" className="mt-4 rounded-2xl border border-ember bg-ember/10 p-4">
-          {runError}
-        </p>
-      )}
-
-      {!result && liveCards.length > 0 && (
-        <div className="mt-8">
-          <p className="font-serif text-3xl">Found so far</p>
-          <div className="mt-4 grid gap-5">
-            {liveCards.map((c) => (
+        {!result && found.length > 0 && (
+          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {found.map((c) => (
               <ContradictionCard
                 key={c.id}
                 contradiction={c}
                 topic={topicOf(c.titleA, c.claim)}
                 checkedLabel={formatCheckedDate(new Date().toISOString())}
+                stack
               />
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      {result && (
-        <div className="mt-8">
-          <ResultView result={result} />
-        </div>
-      )}
-
-      {result?.seeded && !running && (
-        <div className="mt-6">
-          <button
-            type="button"
-            onClick={() => run(true)}
-            className="rounded-full bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-ember"
-          >
-            Run a fresh live check →
-          </button>
-          <p className="mt-2 text-sm text-ink-soft">
-            This result came from the free benchmark cache. A fresh check spends up to{" "}
-            {statusInfo ? formatUsd(statusInfo.runCapUsd) : "$0.25"} in Ember calls.
-          </p>
-        </div>
-      )}
-
-      {dropped > 0 && !result && (
-        <p className="mt-4 text-sm text-ink-soft">
-          {dropped} finding{dropped === 1 ? "" : "s"} dropped on verbatim check.
-        </p>
-      )}
-      {claims > 0 && !result && (
-        <p className="mt-2 text-sm text-ink-soft">{claims} claims extracted.</p>
-      )}
+        {result && (
+          <div className="mt-8">
+            <ResultView result={result} onCheckAgain={() => run(true)} />
+            {result.cached && topCards(result.contradictions).length > 0 && (
+              <button type="button" onClick={() => run(true)} className="mt-6 text-sm text-ink-faint underline hover:text-ink">
+                Saved check from {formatCheckedDate(result.createdAt)}. Check again on today&apos;s Wikipedia
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

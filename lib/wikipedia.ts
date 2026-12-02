@@ -8,7 +8,7 @@
 import { UserInputError } from "./errors";
 
 export const WIKI_USER_AGENT =
-  "ParallaxLive/0.1 (educational research demo; corpus inconsistency check; contact: local)";
+  "Parallax/0.2 (https://parallax-six-sable.vercel.app; Wikipedia contradiction finder for the Meta Muse Ember hackathon)";
 
 export type WikiRef = { lang: string; title: string };
 
@@ -26,7 +26,19 @@ export type Article = {
   sections: ArticleSection[];
 };
 
-export type WikiBundle = { article: Article; linked: Article[] };
+export type BundleStats = {
+  /** Distinct article links in the source article. */
+  linksFound: number;
+  /** Linked pages requested (the first `maxLinks`). */
+  requested: number;
+  loaded: number;
+  /** Linked pages read in full; the rest were read up to their opening section. */
+  fullText?: number;
+  /** "Title: reason" for every linked page that failed or was missing. */
+  failed: string[];
+};
+
+export type WikiBundle = { article: Article; linked: Article[]; stats?: BundleStats };
 
 export type LangLink = {
   lang: string;
@@ -261,7 +273,12 @@ async function apiGet(lang: string, params: QueryParams): Promise<ApiResponse> {
     if (res.status === 429 || res.status >= 500) {
       lastError = new Error(`Wikipedia API HTTP ${res.status}`);
       if (attempt < FETCH_ATTEMPTS) {
-        await sleep(RETRY_BASE_MS * 2 ** (attempt - 1));
+        const retryAfter = Number(res.headers.get("retry-after"));
+        await sleep(
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.min(retryAfter * 1000, 4000)
+            : RETRY_BASE_MS * 2 ** (attempt - 1)
+        );
         continue;
       }
       throw lastError;
@@ -326,29 +343,83 @@ export async function fetchSourceArticle(ref: WikiRef): Promise<Article> {
   return article;
 }
 
+/** Full-text requests in flight at once. More than this and Wikipedia answers 429. */
+const LINKED_CONCURRENCY = 3;
+/** Per linked page: enough for a long article, bounded so a check stays fast. */
+const LINKED_CHAR_CAP = 40_000;
+/** Time allowed for upgrading linked pages from their intro to their full text. */
+const FULL_TEXT_BUDGET_MS = 6_000;
+
+/**
+ * The article plus up to `maxLinks` pages it links to.
+ * Step 1: every page's opening section, 20 pages per request (fast).
+ * Step 2: full text, one page per request, until FULL_TEXT_BUDGET_MS runs
+ * out; a page not upgraded in time keeps its opening section.
+ */
 export async function fetchBundle(ref: WikiRef, maxLinks = 60): Promise<WikiBundle> {
   const article = await fetchSourceArticle(ref);
   const titles = extractLinks(article.wikitext, article.title, maxLinks);
-  const linked: Article[] = [];
+  const failed: string[] = [];
+
+  const intros: Article[] = [];
   for (let i = 0; i < titles.length; i += 20) {
     const chunk = titles.slice(i, i + 20);
-    const json = await apiGet(ref.lang, {
-      redirects: "1",
-      prop: "extracts|info|revisions",
-      titles: chunk.join("|"),
-      explaintext: "1",
-      exsectionformat: "wiki",
-      exintro: "1",
-      exlimit: "20",
-      inprop: "url",
-      rvprop: "ids|timestamp",
-    });
-    for (const page of json?.query?.pages ?? []) {
-      if (!page || page.missing) continue;
-      linked.push(articleFromPage(page, ref.lang, false));
+    try {
+      const json = await apiGet(ref.lang, {
+        redirects: "1",
+        prop: "extracts|info|revisions",
+        titles: chunk.join("|"),
+        explaintext: "1",
+        exsectionformat: "wiki",
+        exintro: "1",
+        exlimit: "20",
+        inprop: "url",
+        rvprop: "ids|timestamp",
+      });
+      for (const page of json?.query?.pages ?? []) {
+        if (!page || page.missing) {
+          failed.push(`${page?.title ?? "?"}: missing`);
+          continue;
+        }
+        intros.push(articleFromPage(page, ref.lang, false));
+      }
+    } catch (e) {
+      failed.push(`${chunk.length} pages (${chunk[0]}…): ${e instanceof Error ? e.message : String(e)}`);
     }
   }
-  return { article, linked };
+
+  const deadline = Date.now() + FULL_TEXT_BUDGET_MS;
+  let upgraded = 0;
+  const linked = await mapPool(intros, LINKED_CONCURRENCY, async (intro) => {
+    if (Date.now() > deadline) return intro;
+    try {
+      const json = await apiGet(ref.lang, {
+        redirects: "1",
+        prop: "extracts",
+        titles: intro.title,
+        explaintext: "1",
+        exsectionformat: "wiki",
+      });
+      const text = String(json?.query?.pages?.[0]?.extract ?? "").slice(0, LINKED_CHAR_CAP);
+      if (text.length <= intro.extract.length) return intro;
+      upgraded += 1;
+      return { ...intro, extract: text, sections: splitSections(text) };
+    } catch {
+      return intro;
+    }
+  });
+
+  return {
+    article,
+    linked,
+    stats: {
+      linksFound: extractLinks(article.wikitext, article.title, Number.MAX_SAFE_INTEGER).length,
+      requested: titles.length,
+      loaded: linked.length,
+      fullText: upgraded,
+      failed,
+    },
+  };
 }
 
 export async function fetchLanglinks(ref: WikiRef): Promise<LangLink[]> {

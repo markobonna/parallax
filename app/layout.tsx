@@ -14,10 +14,17 @@ const instrument = Instrument_Serif({
 });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
+// Share previews need absolute URLs. Vercel sets the production host.
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:4317");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Parallax · Wikipedia disagrees with itself",
-  description:
-    "Paste any Wikipedia article and see the facts other Wikipedia pages contradict. Both sides quoted word for word, both linked. Runs on Muse Ember.",
+  description: "Paste any Wikipedia article. Get the facts other Wikipedia pages contradict, in seconds. Runs on Muse Ember.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

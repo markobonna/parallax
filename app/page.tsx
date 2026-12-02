@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Checker } from "@/components/checker";
-import { Gallery } from "@/components/gallery";
-import { getGallery, getResearch } from "@/lib/gallery";
+import { ExampleCards } from "@/components/gallery";
+import { getExampleCards } from "@/lib/gallery";
 
 function PageSketch({ tone, highlightRow }: { tone: "red" | "cyan"; highlightRow: number }) {
   const red = tone === "red";
@@ -43,29 +43,8 @@ const STATS = [
   },
 ];
 
-const STEPS = [
-  {
-    n: "01",
-    title: "Read the neighborhood",
-    body: "Parallax pulls your article and up to 60 pages it links to, or the same article in other languages.",
-    rule: "border-ink",
-  },
-  {
-    n: "02",
-    title: "Compare every fact, in parallel",
-    body: "Meta's Muse Ember checks the article's facts against every page at once. It's the smallest Muse model, which is why a whole check costs cents.",
-    rule: "border-ember",
-  },
-  {
-    n: "03",
-    title: "Quote it, or it didn't happen",
-    body: "A contradiction only shows if both sentences appear word for word on the live pages. Everything else is thrown out and counted.",
-    rule: "border-cyan",
-  },
-];
-
 export default async function Home() {
-  const [gallery, research] = await Promise.all([getGallery(), getResearch()]);
+  const examples = await getExampleCards(3);
   return (
     <>
       <section className="px-5 pb-12 pt-8 sm:px-10 sm:pt-14">
@@ -76,8 +55,7 @@ export default async function Home() {
               Wikipedia disagrees with <em className="anaglyph">itself.</em>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-              About 80 million times, by Stanford&apos;s count. Paste any article and watch Parallax find the
-              facts that other Wikipedia pages contradict. Both sides quoted. Both linked.
+              Paste any article. Get the facts other Wikipedia pages get wrong, in seconds.
             </p>
           </div>
           <div aria-hidden="true" className="relative hidden h-[440px] min-w-[300px] flex-[0_1_420px] md:block">
@@ -97,7 +75,9 @@ export default async function Home() {
         <Checker />
       </Suspense>
 
-      <section className="mt-16 border-y border-line bg-paper/85 px-5 py-10 sm:px-10">
+      <ExampleCards cards={examples} />
+
+      <section className="border-y border-line bg-paper/85 px-5 py-10 sm:px-10">
         <dl className="grid gap-8 sm:grid-cols-3">
           {STATS.map((s) => (
             <div key={s.value}>
@@ -113,26 +93,6 @@ export default async function Home() {
             Stanford OVAL, CLAIRE, EMNLP 2025
           </a>
         </p>
-      </section>
-
-      <Gallery
-        live={[...gallery.links, ...gallery.editions]}
-        research={research}
-        limit={15}
-        moreHref="/explore"
-      />
-
-      <section className="px-5 py-16 sm:px-10">
-        <h2 className="font-serif text-5xl leading-none">How a contradiction gets found</h2>
-        <div className="mt-10 grid gap-8 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div key={s.n} className={`border-t-2 pt-5 ${s.rule}`}>
-              <p className="font-mono text-sm text-ink-faint">{s.n}</p>
-              <h3 className="mt-2 text-2xl font-medium">{s.title}</h3>
-              <p className="mt-2 leading-relaxed text-ink-soft">{s.body}</p>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section className="px-5 pb-20 sm:px-10">

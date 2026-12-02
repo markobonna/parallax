@@ -1,9 +1,11 @@
 import type { EmberUsage } from "./ember";
-import { PAIR_MAX_OUTPUT, type AtomicClaim, type PairVerdict } from "./model";
+import { PAIR_MAX_OUTPUT, type AtomicClaim, type PairVerdict, type RefereeVerdict } from "./model";
 import {
   extractPrompt,
   pairPrompt,
+  refereePrompt,
   stableArticlePrefix,
+  type RefereeInput,
   type PairClaim,
   type PairPassage,
   type PromptArticle,
@@ -316,4 +318,19 @@ export async function mockJudgePair(
     maxOutput: PAIR_MAX_OUTPUT,
   });
   return { verdict, usage };
+}
+
+/**
+ * Mock referee for tests and keyless runs: the same lexical heuristic as the
+ * mock pair judge, never a Muse Ember judgment.
+ */
+export async function mockRefereeClash(
+  input: RefereeInput
+): Promise<{ verdict: RefereeVerdict; usage: EmberUsage }> {
+  await sleep(mockDelayMs());
+  const judged = heuristicJudgment(input.sentenceA, input.sentenceB);
+  const verdict: RefereeVerdict = judged.contradicts
+    ? { sameQuestion: true, question: "Which value is right?", confidence: judged.confidence }
+    : { sameQuestion: false, question: "", confidence: 0 };
+  return { verdict, usage: usageForPrompt(refereePrompt(input), JSON.stringify(verdict)) };
 }

@@ -2,15 +2,13 @@ import {
   ANSWER_KINDS,
   MAX_ANSWER_WORDS,
   MAX_QUESTION_WORDS,
-  REPAIR_MAX_OUTPUT,
-  REPAIR_SCHEMA,
-  repairPrompt,
-  type CardDraft,
 } from "./card";
 import { callEmber, type EmberUsage } from "./ember";
 import {
   extractPrompt,
   pairPrompt,
+  refereePrompt,
+  type RefereeInput,
   type PairClaim,
   type PairPassage,
   type PromptArticle,
@@ -223,33 +221,44 @@ export async function judgePair(
   return { verdict, usage };
 }
 
-export { REPAIR_MAX_OUTPUT };
+export const REFEREE_MAX_OUTPUT = 300;
 
-/** The single retry a card gets after failing the gate in lib/card.ts. */
-export async function repairCard(opts: {
-  titleA: string;
-  quoteA: string;
-  titleB: string;
-  quoteB: string;
-  draft: CardDraft;
-  problems: string[];
-  cacheKey: string;
-}): Promise<{ draft: CardDraft; usage: EmberUsage }> {
+export const REFEREE_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    same_question: {
+      type: "boolean",
+      description: "True only when both values answer the same question about the same thing.",
+    },
+    question: {
+      type: "string",
+      description: `That question, at most ${MAX_QUESTION_WORDS} words, without either value, or empty.`,
+    },
+    confidence: { type: "number", description: "Confidence from 0 to 1." },
+  },
+  required: ["same_question", "question", "confidence"],
+  additionalProperties: false,
+};
+
+export type RefereeVerdict = { sameQuestion: boolean; question: string; confidence: number };
+
+/** Ember's one job on a code-found clash: same question? If so, write it. */
+export async function refereeClash(
+  input: RefereeInput & { cacheKey: string }
+): Promise<{ verdict: RefereeVerdict; usage: EmberUsage }> {
   const { data, usage } = await callEmber<Record<string, unknown>>({
-    input: repairPrompt(opts),
-    schemaName: "share_card",
-    schema: REPAIR_SCHEMA,
+    input: refereePrompt(input),
+    schemaName: "clash_referee",
+    schema: REFEREE_SCHEMA,
     effort: process.env.PARALLAX_REASONING_EFFORT ?? "minimal",
-    maxOutputTokens: REPAIR_MAX_OUTPUT,
-    cacheKey: opts.cacheKey,
+    maxOutputTokens: REFEREE_MAX_OUTPUT,
+    cacheKey: input.cacheKey,
   });
-  const str = (v: unknown) => (typeof v === "string" ? v : "");
   return {
-    draft: {
-      question: str(data?.question),
-      answerA: str(data?.answer_a),
-      answerB: str(data?.answer_b),
-      answerKind: str(data?.answer_kind),
+    verdict: {
+      sameQuestion: data.same_question === true,
+      question: typeof data.question === "string" ? data.question : "",
+      confidence: typeof data.confidence === "number" ? data.confidence : 0,
     },
     usage,
   };

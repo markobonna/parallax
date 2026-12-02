@@ -1,7 +1,7 @@
 # Parallax Live
 
-Paste a Wikipedia article. See where Wikipedia contradicts itself — across
-linked articles and across language editions.
+Paste a Wikipedia article. Get the top facts other Wikipedia pages
+contradict, as short cards you can share.
 
 Stanford's CLAIRE paper (EMNLP 2025) estimated at least 3.3% of English
 Wikipedia facts are contradicted somewhere else on Wikipedia. Parallax
@@ -38,8 +38,8 @@ The accuracy benchmark is built from Stanford's real WikiCollide dev split:
 `node scripts/build-benchmark.mjs`, then `pnpm run eval`.
 
 `data/runtime/` appears on the first check (spend ledger, caches, results)
-and is gitignored. `data/published/` holds committed eval and leaderboard
-snapshots plus shareable results.
+and is gitignored. `data/published/` holds committed eval results, the
+Stanford benchmark cards, and shareable results.
 
 ## Vercel
 
@@ -58,7 +58,7 @@ instances and disappears. `persistenceKind()` is `ephemeral` unless
 
 Set the Blob token before `MODEL_API_KEY` if the deployment should spend.
 Published JSON under `data/published/` is part of the deployment and is what
-`/accuracy` and `/leaderboard` read; it is not the live ledger.
+the home page and card pages read; it is not the live ledger.
 
 ## Scripts
 
@@ -71,15 +71,16 @@ Published JSON under `data/published/` is part of the deployment and is what
 | `pnpm typecheck` | `tsc --noEmit`               |
 | `pnpm test`     | `tsx --test lib/*.test.ts`    |
 | `pnpm run eval` | `tsx scripts/eval.ts`         |
-| `pnpm run scan` | `tsx scripts/scan-top.ts`     |
+| `pnpm run debug -- "Henry Ford"` | `tsx scripts/debug.ts`: runs a check like the site, prints every stage, what the screen shows, and checks each card against Wikipedia (`--free`: no Ember; `--saved`: debug the saved check) |
 | `pnpm run cards` | `tsx scripts/research-cards.ts` (plan only; `--live` to spend) |
 | `pnpm run score` | `tsx scripts/score-cards.ts` (no spend) |
+| `pnpm run clashes` | `tsx scripts/clash-stats.ts` (what our code finds alone, no spend) |
 | `pnpm run ledger` | `tsx scripts/ledger.ts`     |
 
 ## Budget
 
 Ember is $0.10/M input and $0.50/M output tokens up to 200K tokens per
 prompt, 3x above that. Prompts are refused past a 150K-token safety ceiling
-so checks stay in the base tier. The default budget cap is $7 with a $0.25
+so checks stay in the base tier. The default budget cap is $7 with a $0.05
 per-run cap; staying under the $10 credit is part of the challenge, so every
 call's tokens and cost are logged for the submission trace.

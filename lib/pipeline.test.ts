@@ -85,7 +85,11 @@ test("keeps a verbatim year clash and serves the same revision again for free", 
   assert.equal(first.pairsChecked, 1);
   assert.equal(first.pairsDropped, 0);
   assert.equal(first.claims.length, 1);
-  assert.equal(first.cost.calls, 2);
+  // Code found the clash, so Ember made one referee call and no extraction call.
+  assert.equal(first.cost.calls, 1);
+  assert.equal(first.contradictions[0].answerA, "1812");
+  assert.equal(first.contradictions[0].answerB, "1815");
+  assert.equal(first.contradictions[0].shareable, true);
   assert.equal(first.truncated, false);
   assert.equal(first.stoppedReason, null);
   assert.equal((await ledger.read()).spentUsd, 0);
@@ -142,12 +146,13 @@ test("does not call two works from the same publisher a contradiction", async ()
       extract: "Marlowe House published the Strelsau Gazette in 1889.",
     })
   );
-  assert.ok(result.pairsChecked >= 1);
+  // Different works, different events: code raises no suspect, Ember is never called.
+  assert.equal(result.cost.calls, 0);
   assert.equal(result.contradictions.length, 0);
   assert.equal(result.pairsDropped, 0);
 });
 
-test("does not treat a different UK population fact as a London clash", async () => {
+test("does not treat a different UK population fact as a London clash, and never calls Ember", async () => {
   const result = await mockRun(
     makeArticle({
       title: "London",
@@ -160,7 +165,9 @@ test("does not treat a different UK population fact as a London clash", async ()
       extract: "Manchester held 9 million residents in 1910.",
     })
   );
-  assert.ok(result.pairsChecked >= 1);
+  // No shared name, so code finds no suspect and Ember is never called.
+  assert.equal(result.pairsChecked, 0);
+  assert.equal(result.cost.calls, 0);
   assert.equal(result.contradictions.length, 0);
   assert.equal(result.pairsDropped, 0);
 });
@@ -181,5 +188,71 @@ test("does not treat two teammates with different birthdays as one person", asyn
   assert.ok(result.pairsChecked >= 1);
   assert.equal(result.contradictions.length, 0);
   assert.equal(result.pairsDropped, 0);
+});
+
+test("records every stage, and a free debug run makes no Ember calls and saves nothing", async () => {
+  const article = makeArticle({
+    title: "Charles Dickens",
+    extract: "Charles Dickens was born in Portsmouth in 1812. He wrote many novels.",
+  });
+  const linked = makeArticle({
+    title: "John Dickens",
+    pageid: 2,
+    revid: 200,
+    extract: "His son Charles Dickens was born in Portsmouth in 1811.",
+  });
+  const store = new MemoryStore();
+  const trace: import("./trace").StageTrace[] = [];
+  const free = await runCheck({
+    input: "https://en.wikipedia.org/wiki/Charles_Dickens",
+    mode: "mock",
+    store,
+    ledger: new Ledger({ store, capUsd: 10 }),
+    fetchBundle: async () => ({ article, linked: [linked] }),
+    stopBeforeEmber: true,
+    trace,
+  });
+  assert.deepEqual(
+    trace.map((t) => t.stage),
+    ["fetch", "compare", "ember", "result"]
+  );
+  assert.equal(free.cost.calls, 0);
+  const compare = trace.find((t) => t.stage === "compare")!;
+  assert.match(compare.summary, /1 suspects found/);
+  assert.equal(await store.get(`result_${free.id}`), null);
+});
+
+test("a repeat check of the same article is served from the saved check with no fetch", async () => {
+  const article = makeArticle({
+    title: "Charles Dickens",
+    extract: "Charles Dickens was born in Portsmouth in 1812. He wrote many novels.",
+  });
+  const linked = makeArticle({
+    title: "John Dickens",
+    pageid: 2,
+    revid: 200,
+    extract: "His son Charles Dickens was born in Portsmouth in 1811.",
+  });
+  const store = new MemoryStore();
+  let fetches = 0;
+  const opts = {
+    input: "https://en.wikipedia.org/wiki/Charles_Dickens",
+    mode: "mock" as const,
+    store,
+    ledger: new Ledger({ store, capUsd: 10 }),
+    fetchBundle: async () => {
+      fetches += 1;
+      return { article, linked: [linked] };
+    },
+  };
+  const first = await runCheck(opts);
+  const again = await runCheck({ ...opts, input: "Charles Dickens" });
+  assert.equal(fetches, 1);
+  assert.equal(again.cached, true);
+  assert.equal(again.id, first.id);
+  assert.equal(again.cost.calls, 0);
+  const fresh = await runCheck({ ...opts, fresh: true });
+  assert.equal(fetches, 2);
+  assert.equal(fresh.cached, false);
 });
 });

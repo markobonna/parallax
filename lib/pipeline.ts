@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { checkCard, repairPrompt } from "./card";
+import { checkCard } from "./card";
+import { answerKindFor, articleSentences, findClashes } from "./clash";
 import { formatUsd, usageCostUsd } from "./cost";
 import { emberModelId, type EmberUsage } from "./ember";
 import { findSeedCards, normalizeTitle } from "./gallery";
@@ -12,22 +13,26 @@ import { rankClaimsByCheckability, selectEditionPairs, selectLinkedPairs } from 
 import {
   EXTRACT_MAX_OUTPUT,
   PAIR_MAX_OUTPUT,
-  REPAIR_MAX_OUTPUT,
   extractClaims,
   judgePair,
-  repairCard,
   type AtomicClaim,
+  REFEREE_MAX_OUTPUT,
+  refereeClash,
+  type RefereeVerdict,
+  type PairVerdict,
 } from "./model";
 import {
   estimateTokens,
   mockExtractClaims,
   mockJudgePair,
   resolveMode,
+  mockRefereeClash,
 } from "./mock-ember";
-import { extractPrompt, pairPrompt } from "./prompts";
+import { extractPrompt, pairPrompt, refereePrompt } from "./prompts";
 import { persistenceKind } from "./services";
 import { FileStore, publishedDir, type Store } from "./store";
 import { normalizeQuote, quoteAppears } from "./text";
+import { clip, startStage, type StageTrace } from "./trace";
 import type {
   CheckMode,
   CheckResult,
@@ -95,7 +100,7 @@ export class SpendGuard {
 
 export function runCapUsd(): number {
   const n = Number(process.env.PARALLAX_RUN_CAP_USD);
-  return Number.isFinite(n) && n > 0 ? n : 0.25;
+  return Number.isFinite(n) && n > 0 ? n : 0.05;
 }
 
 export function budgetCapUsd(): number {
@@ -104,6 +109,8 @@ export function budgetCapUsd(): number {
 }
 
 export const MAX_CLAIMS = 10;
+/** Ember calls in flight at once during a check. */
+const EMBER_CONCURRENCY = 8;
 
 export type RunCheckOptions = {
   input: string;
@@ -122,7 +129,24 @@ export type RunCheckOptions = {
   fetchLanglinks?: typeof liveFetchLanglinks;
   fetchEditions?: typeof liveFetchEditions;
   onEvent?: (event: ProgressEvent) => void;
+  /** Filled stage by stage, even when a stage throws. */
+  trace?: StageTrace[];
+  /** Free debug run: fetch and compare only, no Ember calls, nothing saved. */
+  stopBeforeEmber?: boolean;
 };
+
+/** Store key for the latest saved check of an article, by title. */
+export function articleKey(lang: string, title: string): string {
+  const norm = title.replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  return `latest_${lang}_${norm.replace(/[^\p{L}\p{N}]+/gu, "_")}`;
+}
+
+/** The latest saved check of an article, so a repeat search needs no work. */
+export async function getLatestResult(lang: string, title: string, store?: Store): Promise<CheckResult | null> {
+  const s = store ?? new FileStore();
+  const id = await s.get(articleKey(lang, title));
+  return id ? getResult(id, s) : null;
+}
 
 const RESULT_ID_RE = /^[\w-]{4,40}$/;
 
@@ -184,6 +208,30 @@ async function runInner(
   const editionsMode = opts.editionLangs !== undefined;
   const explicitCodes = editionsMode ? [...new Set(opts.editionLangs!)].sort() : [];
   const maxLinks = editionsMode ? 0 : (opts.maxLinks ?? 60);
+  const trace = opts.trace ?? [];
+  const startedAt = Date.now();
+
+  // 0. Already checked? Serve the saved result: no fetch, no Ember, no cost.
+  if (!editionsMode && opts.fresh !== true && !opts.stopBeforeEmber) {
+    const lookup = startStage(trace, "saved");
+    const saved = await getLatestResult(ref.lang, ref.title, store);
+    if (saved && saved.mode === mode) {
+      lookup.done(`Served the saved check from ${saved.createdAt}. Nothing fetched, no Ember calls.`);
+      emit({ type: "cached" });
+      emit({ type: "article", title: saved.article.title, url: saved.article.url, revid: saved.article.revid, linked: saved.linkedFetched });
+      for (const c of saved.contradictions) emit({ type: "contradiction", contradiction: c });
+      return {
+        ...saved,
+        cached: true,
+        cost: blankCost(mode === "mock"),
+        notes: [
+          `No new spend. ${saved.article.title} was already checked on ${saved.createdAt.slice(0, 10)}.`,
+          ...saved.notes.filter((n) => !n.startsWith("No new spend.")),
+        ],
+      };
+    }
+    lookup.done("No saved check for this article.");
+  }
 
   emit({
     type: "stage",
@@ -193,8 +241,31 @@ async function runInner(
       : `Fetching ${ref.title} and up to ${maxLinks} linked pages…`,
   });
   const doFetchBundle = opts.fetchBundle ?? liveFetchBundle;
-  const bundle = await doFetchBundle(ref, maxLinks);
+  const fetchStage = startStage(trace, "fetch");
+  let bundle: Awaited<ReturnType<typeof doFetchBundle>>;
+  try {
+    bundle = await doFetchBundle(ref, maxLinks);
+  } catch (e) {
+    fetchStage.fail(e, { input: opts.input, title: ref.title, lang: ref.lang });
+    throw e;
+  }
   const article = bundle.article;
+  {
+    const linkedChars = bundle.linked.reduce((n, p) => n + p.extract.length, 0);
+    const stats = bundle.stats;
+    fetchStage.done(
+      `${article.title} (rev ${article.revid}): ${article.extract.length.toLocaleString("en-US")} chars. ` +
+        (stats
+          ? `${stats.linksFound} article links found, first ${stats.requested} requested, ${stats.loaded} loaded ` +
+            `(${stats.fullText ?? 0} in full, the rest opening section only), ${stats.failed.length} failed. `
+          : `${bundle.linked.length} linked pages loaded. `) +
+        `${linkedChars.toLocaleString("en-US")} chars of linked text.`,
+      {
+        linked: bundle.linked.map((p) => `${p.title} (${p.extract.length} chars)`),
+        failed: stats?.failed ?? [],
+      }
+    );
+  }
   const modelText = articleForModel(article);
   const promptArticle = {
     lang: article.lang,
@@ -218,10 +289,13 @@ async function runInner(
 
   const langsPart = editionsMode ? codes.join("-") : "links";
   const key = cacheKey(mode, article.lang, langsPart, article.pageid, article.revid);
-  const hit = await store.get(key);
+  // "Check again" (fresh) always reruns, even on an unchanged revision.
+  const hit = opts.fresh === true ? null : await store.get(key);
   if (hit !== null) {
     const stored = JSON.parse(hit) as CheckResult;
     emit({ type: "cached" });
+    startStage(trace, "saved").done(`Revision ${article.revid} was already checked. Served the saved check.`);
+    if (!editionsMode && !opts.stopBeforeEmber) await store.set(articleKey(article.lang, article.title), stored.id);
     return {
       ...stored,
       cached: true,
@@ -290,7 +364,12 @@ async function runInner(
       };
       // Stored under the deterministic id only, never under the revision
       // cache key, so a fresh live check of this revision still runs.
-      if (!opts.signal?.aborted) await store.set(`result_${seedId}`, JSON.stringify(seeded));
+      startStage(trace, "seed").done(`${seeds.length} Stanford benchmark card(s) for this article. Served with no Ember calls.`);
+      seeded.trace = trace;
+      if (!opts.signal?.aborted) {
+        await store.set(`result_${seedId}`, JSON.stringify(seeded));
+        await store.set(articleKey(article.lang, article.title), seedId);
+      }
       return seeded;
     }
   }
@@ -330,9 +409,6 @@ async function runInner(
   let rankedClaims: AtomicClaim[] = [];
   const contradictions: Contradiction[] = [];
   const seenCards = new Set<string>();
-  // One repair try per failing card, capped so a check stays inside its time and budget.
-  const MAX_REPAIRS = 3;
-  let repairs = 0;
 
   type CallOutcome<T> =
     | { ok: true; value: T }
@@ -418,16 +494,266 @@ async function runInner(
       scope: editionsMode ? "editions" : "links",
       ...(editionsMode ? { languages: codes } : {}),
     };
-    if (stoppedReason === null && !opts.signal?.aborted) {
+    const cards = contradictions.filter((c) => c.shareable).length;
+    startStage(trace, "result").done(
+      `${cards} card(s) from ${contradictions.length} confirmed contradiction(s). ` +
+        `${cost.calls} Ember call(s), $${cost.usd.toFixed(4)}. ${((Date.now() - startedAt) / 1000).toFixed(1)}s total.`
+    );
+    result.trace = trace;
+    if (stoppedReason === null && !opts.signal?.aborted && !opts.stopBeforeEmber) {
       await store.set(key, JSON.stringify(result));
       await store.set(`result_${id}`, JSON.stringify(result));
+      // Index by both the title typed and the canonical title.
+      await store.set(articleKey(article.lang, article.title), id);
+      if (!editionsMode) await store.set(articleKey(ref.lang, ref.title), id);
     }
     return result;
   };
 
+  type BatchJob<T> = {
+    prompt: string;
+    maxOutput: number;
+    run: () => Promise<{ value: T; usage: EmberUsage }>;
+  };
+
+  /**
+   * Many Ember calls at once under one budget hold: they run in parallel and
+   * the ledger is written once. Jobs past the run cap are not sent.
+   */
+  const batchCalls = async <T>(
+    label: string,
+    jobs: BatchJob<T>[],
+    onProgress: (done: number, total: number) => void
+  ): Promise<{ results: (T | null)[]; stopped: string | null; errors: string[] }> => {
+    const results: (T | null)[] = jobs.map(() => null);
+    const errors: string[] = [];
+    const holds = jobs.map((j) =>
+      usageCostUsd({ inputTokens: estimateTokens(j.prompt), outputTokens: j.maxOutput, cachedTokens: 0 })
+    );
+    let n = jobs.length;
+    let total = holds.reduce((a, b) => a + b, 0);
+    while (n > 0 && guard.check(total) !== null) {
+      n -= 1;
+      total -= holds[n];
+    }
+    const stopped = n < jobs.length ? guard.check(total + holds[n]) : null;
+    if (n === 0) return { results, stopped, errors };
+    const holdId = `${label}-${id}`;
+    if (mode === "live") {
+      try {
+        await ledger.reserve(holdId, total, id);
+      } catch (e) {
+        if (e instanceof BudgetError) return { results, stopped: e.message, errors };
+        throw e;
+      }
+    }
+    let spent = 0;
+    let next = 0;
+    let done = 0;
+    let failed = 0;
+    const worker = async () => {
+      while (next < n && !opts.signal?.aborted) {
+        const i = next++;
+        try {
+          const r = await jobs[i].run();
+          results[i] = r.value;
+          const actual = usageCostUsd(r.usage);
+          spent += actual;
+          cost.usd += actual;
+          cost.inputTokens += r.usage.inputTokens;
+          cost.outputTokens += r.usage.outputTokens;
+          cost.cachedTokens += r.usage.cachedTokens;
+          cost.reasoningTokens += r.usage.reasoningTokens;
+          cost.calls += 1;
+        } catch (e) {
+          failed += 1;
+          if (errors.length < 5) errors.push(e instanceof Error ? e.message.slice(0, 300) : String(e));
+        }
+        done += 1;
+        onProgress(done, n);
+      }
+    };
+    try {
+      await Promise.all(Array.from({ length: Math.min(EMBER_CONCURRENCY, n) }, worker));
+    } finally {
+      if (mode === "live") await ledger.commit(holdId, spent, id);
+      else await ledger.recordSimulated(spent, id);
+      guard.add(spent);
+      emit({ type: "cost", cost: { ...cost } });
+    }
+    if (failed > 0) notes.push(`${failed} Muse Ember call(s) failed and were skipped.`);
+    return { results, stopped, errors };
+  };
+
+  const addContradiction = (contradiction: Contradiction) => {
+    contradictions.push(contradiction);
+    emit({ type: "contradiction", contradiction: { ...contradiction } });
+  };
+
+  // 1. Our code finds the clashes: same subject, different value. Ember only
+  //    referees each one and writes the question. Answers are copied by code.
+  if (!editionsMode) {
+    emit({
+      type: "stage",
+      stage: "compare",
+      detail: `Comparing ${article.title} with ${bundle.linked.length} linked pages…`,
+    });
+    const compareStage = startStage(trace, "compare");
+    const clashStats = { aWithValues: 0, bWithValues: 0, found: 0 };
+    const aSentences = articleSentences(article, -1);
+    const bSentences = bundle.linked.flatMap((page, i) => articleSentences(page, i));
+    const clashes = findClashes(aSentences, bSentences, { limit: opts.maxPairs ?? 24, stats: clashStats });
+    const suspectRow = (c: (typeof clashes)[number], i: number) => ({
+      n: i + 1,
+      score: Math.round(c.score * 10) / 10,
+      values: `${c.valueA.text} ≠ ${c.valueB.text} (${c.valueA.kind})`,
+      page: bundle.linked[c.b.page]?.title ?? "?",
+      a: clip(c.a.text),
+      b: clip(c.b.text),
+    });
+    compareStage.done(
+      `${aSentences.length} article sentences (${clashStats.aWithValues} with a year, date or number) vs ` +
+        `${bSentences.length} linked sentences (${clashStats.bWithValues} with values). ` +
+        `${clashStats.found} suspects found, top ${clashes.length} kept, ${Math.max(0, clashStats.found - clashes.length)} dropped.`,
+      { suspects: clashes.map(suspectRow) }
+    );
+    clashes.forEach((c, i) =>
+      emit({ type: "suspect", n: i, valueA: c.valueA.text, valueB: c.valueB.text, page: bundle.linked[c.b.page]?.title ?? "" })
+    );
+    if (opts.stopBeforeEmber) {
+      startStage(trace, "ember").done("Skipped: free debug run, no Ember calls.");
+      return finish();
+    }
+    rankedClaims = [...new Map(clashes.map((c) => [c.a.text, c.a])).values()].map((a) => ({
+      text: a.text,
+      quote: a.text,
+      section: a.section,
+      entities: [],
+      dates: [],
+      numbers: [],
+    }));
+    emit({ type: "claims", count: rankedClaims.length });
+    if (clashes.length > 0) {
+      emit({
+        type: "stage",
+        stage: "judge",
+        detail: `Muse Ember is checking ${clashes.length} possible contradiction${clashes.length === 1 ? "" : "s"}…`,
+      });
+      emit({ type: "checks", done: 0, total: clashes.length, inflight: 0 });
+      const inputs = clashes.map((c) => ({
+        titleA: article.title,
+        sentenceA: c.a.text,
+        valueA: c.valueA.text,
+        titleB: bundle.linked[c.b.page].title,
+        sentenceB: c.b.text,
+        valueB: c.valueB.text,
+      }));
+      const refereeStage = startStage(trace, "ember-referee");
+      const { results, stopped, errors } = await batchCalls<RefereeVerdict>(
+        "referee",
+        inputs.map((input, i) => ({
+          prompt: refereePrompt(input),
+          maxOutput: REFEREE_MAX_OUTPUT,
+          run: () =>
+            (mode === "live" ? refereeClash({ ...input, cacheKey: key }) : mockRefereeClash(input)).then((r) => {
+              emit({ type: "verdict", n: i, yes: r.verdict.sameQuestion && r.verdict.confidence >= 0.5 });
+              return { value: r.verdict, usage: r.usage };
+            }),
+        })),
+        (done, total) => emit({ type: "checks", done, total, inflight: 0 })
+      );
+      if (stopped) {
+        notes.push(stopped);
+        stoppedReason = "budget";
+      }
+      const answered = results.filter((v) => v !== null);
+      const yes = answered.filter((v) => v!.sameQuestion && v!.confidence >= 0.5).length;
+      refereeStage.done(
+        `${clashes.length} suspects sent, ${answered.length} answered, ${clashes.length - answered.length} failed or not sent. ` +
+          `${yes} same question, ${answered.length - yes} not.` +
+          (stopped ? ` Stopped: ${stopped}` : ""),
+        {
+          verdicts: results.map((v, i) => ({
+            n: i + 1,
+            values: `${clashes[i].valueA.text} ≠ ${clashes[i].valueB.text}`,
+            verdict: v === null ? "no answer" : v.sameQuestion ? `yes (${v.confidence})` : `no (${v.confidence})`,
+            question: v?.question ?? "",
+          })),
+          errors,
+        }
+      );
+      const gateStage = startStage(trace, "card-gate");
+      const gateRejects: { n: number; why: string }[] = [];
+      results.forEach((verdict, i) => {
+        if (!verdict) return;
+        pairsChecked += 1;
+        if (!verdict.sameQuestion || verdict.confidence < 0.5) return;
+        const c = clashes[i];
+        const page = bundle.linked[c.b.page];
+        if (!quoteAppears(c.a.text, article.extract) || !quoteAppears(c.b.text, page.extract)) {
+          pairsDropped += 1;
+          gateRejects.push({ n: i + 1, why: "sentence not found word for word on the page" });
+          return;
+        }
+        const card = checkCard(
+          { question: verdict.question, answerA: c.valueA.text, answerB: c.valueB.text, answerKind: answerKindFor(c.valueA.kind) },
+          c.a.text,
+          c.b.text
+        );
+        const dedupKey = `${normalizeQuote(c.a.text)}||${normalizeQuote(c.b.text)}`;
+        if (!card.shareable) {
+          gateRejects.push({ n: i + 1, why: `${card.problems.join("; ")} (question: "${verdict.question}")` });
+          return;
+        }
+        if (seenCards.has(dedupKey)) {
+          gateRejects.push({ n: i + 1, why: "duplicate" });
+          return;
+        }
+        seenCards.add(dedupKey);
+        addContradiction({
+          id: `card-${contradictions.length + 1}`,
+          claim: c.a.text,
+          claimQuote: c.a.text,
+          claimSection: c.a.section,
+          quoteA: c.a.text,
+          quoteB: c.b.text,
+          titleA: article.title,
+          titleB: page.title,
+          sectionUrlA: sectionUrl(article.url, c.a.section),
+          sectionUrlB: sectionUrl(page.url, c.b.section),
+          revisionUrlA: revisionUrl(article.url, article.revid),
+          revisionUrlB: revisionUrl(page.url, page.revid),
+          revidA: article.revid,
+          revidB: page.revid,
+          langA: article.lang,
+          langB: page.lang,
+          explanation: "",
+          question: card.question,
+          answerA: card.answerA,
+          answerB: card.answerB,
+          ...(card.answerKind ? { answerKind: card.answerKind } : {}),
+          shareable: true,
+          confidence: verdict.confidence,
+          inconsistencyType: c.valueA.kind === "number" || c.valueA.kind === "ordinal" ? "Numerical" : "Temporal",
+          source: mode === "mock" ? "mock" : "ember",
+        });
+      });
+      gateStage.done(`${yes} confirmed → ${contradictions.length} card(s), ${gateRejects.length} rejected.`, { rejected: gateRejects });
+    }
+    if (clashes.length === 0) {
+      startStage(trace, "ember").done("Skipped: our code found no suspects, so Ember was never called.");
+    }
+    return finish();
+  }
+
+  // 2. Code found nothing clear (the clash may be a name or a place), so
+  //    Ember reads the article's claims and judges pairs itself.
   emit({ type: "stage", stage: "extract", detail: "Extracting atomic claims…" });
   const extractPromptText = extractPrompt(promptArticle);
-  const extracted = await guardedCall<AtomicClaim[]>(
+  const extractStage = startStage(trace, "ember-extract");
+  let extracted: CallOutcome<AtomicClaim[]>;
+  try {
+    extracted = await guardedCall<AtomicClaim[]>(
     `extract-${id}`,
     extractPromptText,
     EXTRACT_MAX_OUTPUT,
@@ -441,8 +767,13 @@ async function runInner(
             value: r.claims,
             usage: r.usage,
           }))
-  );
+    );
+  } catch (e) {
+    extractStage.fail(e);
+    throw e;
+  }
   if (!extracted.ok) {
+    extractStage.done(`Stopped: ${extracted.stopped}`);
     notes.push(extracted.stopped);
     stoppedReason = "budget";
     return finish();
@@ -465,6 +796,10 @@ async function runInner(
       `${keptClaims.length - rankedClaims.length} lower-ranked claim(s) skipped; checking the top ${rankedClaims.length}.`
     );
   }
+  extractStage.done(
+    `${extracted.value.length} claims extracted, ${keptClaims.length} quoted word for word, top ${rankedClaims.length} checked.`,
+    { claims: rankedClaims.map((c) => clip(c.text)), droppedNotVerbatim: droppedClaims }
+  );
   emit({ type: "claims", count: rankedClaims.length });
 
   type PairJob = {
@@ -511,147 +846,138 @@ async function runInner(
     }));
   }
 
-  emit({ type: "stage", stage: "judge", detail: `Judging ${jobs.length} pair(s)…` });
+  startStage(trace, "pair-select").done(`${jobs.length} claim/passage pair(s) picked by word overlap.`, {
+    pairs: jobs.map((j, i) => ({ n: i + 1, claim: clip(j.claim.text, 120), page: j.otherTitle, passage: clip(j.passageText, 120) })),
+  });
+  const judgeStage = startStage(trace, "ember-judge");
+  emit({ type: "stage", stage: "judge", detail: `Muse Ember is checking ${jobs.length} pair(s)…` });
   emit({ type: "checks", done: 0, total: jobs.length, inflight: 0 });
-  for (const [i, job] of jobs.entries()) {
-    if (opts.signal?.aborted) {
-      stoppedReason = "cancelled";
-      notes.push("The check was cancelled.");
-      break;
-    }
-    const claimInput = {
-      text: job.claim.text,
-      quote: job.claim.quote,
-      section: job.claim.section,
-    };
-    const passageInput = {
-      text: job.passageText,
-      title: job.otherTitle,
-      url: job.otherUrl,
-    };
-    const prompt = pairPrompt(
-      promptArticle,
-      { crossLingual: job.crossLingual },
-      claimInput,
-      passageInput
-    );
-    const judged = await guardedCall(
-      `pair-${id}-${i}`,
-      prompt,
-      PAIR_MAX_OUTPUT,
-      () =>
-        mode === "live"
+  const pairInputs = jobs.map((job) => ({
+    claim: { text: job.claim.text, quote: job.claim.quote, section: job.claim.section },
+    passage: { text: job.passageText, title: job.otherTitle, url: job.otherUrl },
+  }));
+  const judgedAll = await batchCalls<PairVerdict>(
+    "pairs",
+    jobs.map((job, i) => ({
+      prompt: pairPrompt(promptArticle, { crossLingual: job.crossLingual }, pairInputs[i].claim, pairInputs[i].passage),
+      maxOutput: PAIR_MAX_OUTPUT,
+      run: () =>
+        (mode === "live"
           ? judgePair({
               article: promptArticle,
-              claim: claimInput,
-              passage: passageInput,
+              claim: pairInputs[i].claim,
+              passage: pairInputs[i].passage,
               crossLingual: job.crossLingual,
               otherLang: job.otherLang,
               cacheKey: key,
-            }).then((r) => ({ value: r.verdict, usage: r.usage }))
+            })
           : mockJudgePair({
               article: promptArticle,
-              claim: claimInput,
-              passage: passageInput,
+              claim: pairInputs[i].claim,
+              passage: pairInputs[i].passage,
               crossLingual: job.crossLingual,
               otherLang: job.otherLang,
               sourceExtract: article.extract,
               targetExtract: job.otherExtract,
-            }).then((r) => ({ value: r.verdict, usage: r.usage }))
+            })
+        ).then((r) => ({ value: r.verdict, usage: r.usage })),
+    })),
+    (done, total) => emit({ type: "checks", done, total, inflight: 0 })
+  );
+  if (judgedAll.stopped) {
+    notes.push(judgedAll.stopped);
+    stoppedReason = "budget";
+  }
+  {
+    const answered = judgedAll.results.filter((v) => v !== null);
+    const said = answered.filter((v) => v!.contradicts && v!.confidence >= 0.5).length;
+    judgeStage.done(
+      `${jobs.length} pairs sent, ${answered.length} answered. Ember said contradiction on ${said}.` +
+        (judgedAll.stopped ? ` Stopped: ${judgedAll.stopped}` : ""),
+      {
+        verdicts: judgedAll.results.map((v, i) => ({
+          n: i + 1,
+          verdict: v === null ? "no answer" : v.contradicts ? `contradiction (${v.confidence})` : `no (${v.confidence})`,
+          question: v?.question ?? "",
+          answers: v ? `${v.answerA} ≠ ${v.answerB}` : "",
+        })),
+        errors: judgedAll.errors,
+      }
     );
-    if (!judged.ok) {
-      notes.push(judged.stopped);
-      stoppedReason = "budget";
-      break;
-    }
+  }
+  const judgeGate = startStage(trace, "card-gate");
+  const judgeRejects: { n: number; why: string }[] = [];
+  if (opts.signal?.aborted) {
+    stoppedReason = "cancelled";
+    notes.push("The check was cancelled.");
+  }
+  for (const [i, verdict] of judgedAll.results.entries()) {
+    if (!verdict) continue;
+    const job = jobs[i];
     pairsChecked += 1;
-    const verdict = judged.value;
     const quotesOk =
       quoteAppears(verdict.quoteA, article.extract) &&
       quoteAppears(verdict.quoteB, job.otherExtract);
-    if (verdict.contradicts && verdict.confidence >= 0.5 && quotesOk) {
-      const dedupKey = `${normalizeQuote(verdict.quoteA)}||${normalizeQuote(verdict.quoteB)}`;
-      if (!seenCards.has(dedupKey)) {
-        seenCards.add(dedupKey);
-        const translation =
-          job.otherLang === "en" ? "" : verdict.quoteBTranslation;
-        // The share card goes through the same gate as benchmark cards
-        // (lib/card.ts). A failing card stays a quoted contradiction but is
-        // never featured or shared as "question? A vs B".
-        const draft = {
-          question: verdict.question,
-          answerA: verdict.answerA,
-          answerB: verdict.answerB,
-          answerKind: verdict.answerKind,
-        };
-        let card = checkCard(draft, verdict.quoteA, verdict.quoteB);
-        if (!card.shareable && mode === "live" && verdict.question.trim() && repairs < MAX_REPAIRS) {
-          repairs += 1;
-          const repairInput = {
-            titleA: article.title,
-            quoteA: verdict.quoteA,
-            titleB: job.otherTitle,
-            quoteB: verdict.quoteB,
-            draft,
-            problems: card.problems,
-          };
-          const repaired = await guardedCall(
-            `repair-${id}-${i}`,
-            repairPrompt(repairInput),
-            REPAIR_MAX_OUTPUT,
-            () =>
-              repairCard({ ...repairInput, cacheKey: `${key}-repair` }).then((r) => ({
-                value: r.draft,
-                usage: r.usage,
-              }))
-          );
-          if (repaired.ok) {
-            const second = checkCard(repaired.value, verdict.quoteA, verdict.quoteB);
-            if (second.shareable) card = second;
-          }
-        }
-        const contradiction: Contradiction = {
-          id: `card-${contradictions.length + 1}`,
-          claim: job.claim.text,
-          claimQuote: job.claim.quote,
-          claimSection: job.claim.section,
-          quoteA: verdict.quoteA,
-          quoteB: verdict.quoteB,
-          ...(translation ? { quoteBTranslation: translation } : {}),
-          titleA: article.title,
-          titleB: job.otherTitle,
-          sectionUrlA: sectionUrl(article.url, job.claim.section),
-          sectionUrlB: sectionUrl(job.otherUrl, job.passageSection),
-          revisionUrlA: revisionUrl(article.url, article.revid),
-          revisionUrlB: revisionUrl(job.otherUrl, job.otherRevid),
-          revidA: article.revid,
-          revidB: job.otherRevid,
-          langA: article.lang,
-          langB: job.otherLang,
-          explanation: verdict.explanation,
-          ...(card.shareable
-            ? {
-                question: card.question,
-                answerA: card.answerA,
-                answerB: card.answerB,
-                ...(card.answerKind ? { answerKind: card.answerKind } : {}),
-              }
-            : {}),
-          shareable: card.shareable,
-          ...(card.problems.length > 0 ? { cardProblems: card.problems } : {}),
-          confidence: verdict.confidence,
-          inconsistencyType: verdict.inconsistencyType,
-          source: mode === "mock" ? "mock" : "ember",
-        };
-        contradictions.push(contradiction);
-        emit({ type: "contradiction", contradiction: { ...contradiction } });
-      }
-    } else if (verdict.contradicts) {
+    if (!(verdict.contradicts && verdict.confidence >= 0.5)) continue;
+    if (!quotesOk) {
       pairsDropped += 1;
+      judgeRejects.push({ n: i + 1, why: "a quote was not found word for word on the page" });
       emit({ type: "dropped", count: pairsDropped });
+      continue;
     }
-    emit({ type: "checks", done: i + 1, total: jobs.length, inflight: 0 });
+    const dedupKey = `${normalizeQuote(verdict.quoteA)}||${normalizeQuote(verdict.quoteB)}`;
+    if (seenCards.has(dedupKey)) {
+      judgeRejects.push({ n: i + 1, why: "duplicate" });
+      continue;
+    }
+    seenCards.add(dedupKey);
+    const translation = job.otherLang === "en" ? "" : verdict.quoteBTranslation;
+    // Same gate as every card (lib/card.ts). A failing one is kept in the
+    // result but never shown as a card.
+    const card = checkCard(
+      { question: verdict.question, answerA: verdict.answerA, answerB: verdict.answerB, answerKind: verdict.answerKind },
+      verdict.quoteA,
+      verdict.quoteB
+    );
+    if (!card.shareable) judgeRejects.push({ n: i + 1, why: `no card: ${card.problems.join("; ")}` });
+    addContradiction({
+      id: `card-${contradictions.length + 1}`,
+      claim: job.claim.text,
+      claimQuote: job.claim.quote,
+      claimSection: job.claim.section,
+      quoteA: verdict.quoteA,
+      quoteB: verdict.quoteB,
+      ...(translation ? { quoteBTranslation: translation } : {}),
+      titleA: article.title,
+      titleB: job.otherTitle,
+      sectionUrlA: sectionUrl(article.url, job.claim.section),
+      sectionUrlB: sectionUrl(job.otherUrl, job.passageSection),
+      revisionUrlA: revisionUrl(article.url, article.revid),
+      revisionUrlB: revisionUrl(job.otherUrl, job.otherRevid),
+      revidA: article.revid,
+      revidB: job.otherRevid,
+      langA: article.lang,
+      langB: job.otherLang,
+      explanation: verdict.explanation,
+      ...(card.shareable
+        ? {
+            question: card.question,
+            answerA: card.answerA,
+            answerB: card.answerB,
+            ...(card.answerKind ? { answerKind: card.answerKind } : {}),
+          }
+        : {}),
+      shareable: card.shareable,
+      ...(card.problems.length > 0 ? { cardProblems: card.problems } : {}),
+      confidence: verdict.confidence,
+      inconsistencyType: verdict.inconsistencyType,
+      source: mode === "mock" ? "mock" : "ember",
+    });
   }
 
+  judgeGate.done(
+    `${contradictions.filter((c) => c.shareable).length} card(s), ${judgeRejects.length} rejected.`,
+    { rejected: judgeRejects }
+  );
   return finish();
 }

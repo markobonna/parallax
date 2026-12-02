@@ -1,13 +1,13 @@
 /**
- * Build the Stanford benchmark cards with the SAME pair judge and card gate a
- * live check uses. For each of WikiCollide's inconsistent claims, Ember judges
- * the claim against every evidence passage, code verifies both quotes word
- * for word, and the card goes through lib/card.ts (one repair try).
+ * Build the Stanford benchmark cards with the SAME path a live check uses:
+ * our code looks for a clash (lib/clash.ts) and Muse Ember referees it. If
+ * code finds nothing, Ember is never called. Every card goes through the
+ * same gate (lib/card.ts).
  *
  *   pnpm run cards                      # plan and cost ceiling, no spend
- *   pnpm run cards -- --live --limit 20 # small first run (about 3 cents)
+ *   pnpm run cards -- --live --limit 20 # small first run (about 2 cents)
  *   pnpm run cards -- --live            # everything not yet done
- *   pnpm run cards -- --live --fresh    # redo all after a prompt change
+ *   pnpm run cards -- --live --fresh    # redo all after a change
  *   --split tune|holdout                # only one half (see lib/card.ts splitFor)
  *
  * Nothing from Stanford's annotations (label_reasoning) reaches the model:
@@ -15,18 +15,18 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
-import { benchmarkArticle, type BenchmarkFile, type BenchmarkItem } from "../lib/benchmark";
-import { checkCard, repairPrompt, splitFor, type CardCheck, type CardDraft } from "../lib/card";
+import type { BenchmarkFile, BenchmarkItem } from "../lib/benchmark";
+import { checkCard, splitFor, type CardCheck } from "../lib/card";
+import { answerKindFor, findClashes, sentencesOf } from "../lib/clash";
 import { estimateCost, usageCostUsd } from "../lib/cost";
 import { emberModelId, type EmberUsage } from "../lib/ember";
 import { RESEARCH_CARDS_FILE, type ResearchCardEntry } from "../lib/gallery";
 import { BudgetError, Ledger } from "../lib/ledger";
-import { PAIR_MAX_OUTPUT, REPAIR_MAX_OUTPUT, judgePair, repairCard, type PairVerdict } from "../lib/model";
+import { REFEREE_MAX_OUTPUT, refereeClash } from "../lib/model";
 import { estimateTokens } from "../lib/mock-ember";
 import { SpendGuard, budgetCapUsd, runCapUsd } from "../lib/pipeline";
-import { pairPrompt } from "../lib/prompts";
+import { refereePrompt } from "../lib/prompts";
 import { resolveStore } from "../lib/services";
-import { quoteAppears } from "../lib/text";
 import { loadEnvFiles } from "./load-env";
 
 const BENCHMARK_PATH = "data/benchmark/wikicollide-all.json";
@@ -42,7 +42,17 @@ function flagValue(name: string, def: string): string {
   return def;
 }
 
-type Candidate = { passageIndex: number; verdict: PairVerdict; draft: CardDraft; card: CardCheck };
+type Candidate = {
+  path: "code" | "ember";
+  passageIndex: number;
+  quoteA: string;
+  quoteB: string;
+  confidence: number;
+  explanation: string;
+  inconsistencyType: string;
+  draft: { question: string; answerA: string; answerB: string };
+  card: CardCheck;
+};
 
 async function main(): Promise<void> {
   loadEnvFiles();
@@ -87,25 +97,8 @@ async function main(): Promise<void> {
     .filter((it) => !done[it.claim_id])
     .slice(0, limit);
 
-  const promptsFor = (item: BenchmarkItem) => {
-    const { promptArticle } = benchmarkArticle(item);
-    return item.passages.map((p) =>
-      pairPrompt(
-        promptArticle,
-        { crossLingual: false },
-        { text: item.claim_text, quote: item.claim_text, section: item.source.section },
-        { text: p.content, title: p.title, url: p.url }
-      )
-    );
-  };
-  // Worst case: every passage judged at full output, plus one repair per item.
-  const ceiling = todo.reduce(
-    (sum, item) =>
-      sum +
-      promptsFor(item).reduce((s, p) => s + estimateCost(estimateTokens(p), PAIR_MAX_OUTPUT).usd, 0) +
-      estimateCost(600, REPAIR_MAX_OUTPUT).usd,
-    0
-  );
+  // Worst case: three code clashes refereed per item.
+  const ceiling = todo.length * 3 * estimateCost(900, REFEREE_MAX_OUTPUT).usd;
 
   const { store } = resolveStore();
   const totalCapUsd = budgetCapUsd();
@@ -163,109 +156,77 @@ async function main(): Promise<void> {
   let stopped = false;
   const failed: string[] = [];
   for (const [n, item] of todo.entries()) {
-    const { promptArticle } = benchmarkArticle(item);
-    const claim = { text: item.claim_text, quote: item.claim_text, section: item.source.section };
-    const prompts = promptsFor(item);
     let best: Candidate | null = null;
-    // Why each passage was passed over, so a "not confirmed" can be diagnosed.
+    // Why each try was passed over, so a "not confirmed" can be diagnosed.
     const misses: string[] = [];
     try {
-      for (const [i, passage] of item.passages.entries()) {
-        if (!passage.content) continue;
-        const verdict = await call(`cards-${item.claim_id}-${i}`, prompts[i], PAIR_MAX_OUTPUT, () =>
-          judgePair({
-            article: promptArticle,
-            claim,
-            passage: { text: passage.content, title: passage.title, url: passage.url },
-            crossLingual: false,
-            otherLang: "en",
-            cacheKey: `cards_${item.claim_id}`,
-          }).then((r) => ({ value: r.verdict, usage: r.usage }))
+      // 1. Our code looks for the clash; Ember only referees it.
+      const clashes = findClashes(
+        [{ text: item.claim_text, section: item.source.section, page: -1 }],
+        item.passages.flatMap((p, i) => sentencesOf(p.content ?? "").map((text) => ({ text, section: "", page: i }))),
+        { limit: 3, perPage: 3, perSentence: 3 }
+      );
+      for (const [k, c] of clashes.entries()) {
+        const passage = item.passages[c.b.page];
+        const input = {
+          titleA: item.source.title,
+          sentenceA: c.a.text,
+          valueA: c.valueA.text,
+          titleB: passage.title,
+          sentenceB: c.b.text,
+          valueB: c.valueB.text,
+        };
+        const verdict = await call(`cards-${item.claim_id}-ref-${k}`, refereePrompt(input), REFEREE_MAX_OUTPUT, () =>
+          refereeClash({ ...input, cacheKey: `cards_${item.claim_id}` }).then((r) => ({ value: r.verdict, usage: r.usage }))
         );
         if (verdict === null) {
           stopped = true;
           break;
         }
-        const miss = !verdict.contradicts
-          ? "Ember said no contradiction"
-          : verdict.confidence < MIN_CONFIDENCE
-            ? "Ember unsure (confidence under 0.5)"
-            : !quoteAppears(verdict.quoteA, item.claim_text)
-              ? "quote A not found in the claim"
-              : !quoteAppears(verdict.quoteB, passage.content)
-                ? "quote B not found in the passage"
-                : "";
-        if (miss) {
-          misses.push(`passage ${i}: ${miss}`);
+        const label = `code clash ${c.valueA.text} vs ${c.valueB.text}`;
+        if (!verdict.sameQuestion || verdict.confidence < MIN_CONFIDENCE) {
+          misses.push(`${label}: Ember said not the same question`);
           continue;
         }
-        const draft: CardDraft = {
-          question: verdict.question,
-          answerA: verdict.answerA,
-          answerB: verdict.answerB,
-          answerKind: verdict.answerKind,
-        };
-        const candidate = { passageIndex: i, verdict, draft, card: checkCard(draft, verdict.quoteA, verdict.quoteB) };
-        if (candidate.card.shareable) {
-          best = candidate;
-          break;
+        const draft = { question: verdict.question, answerA: c.valueA.text, answerB: c.valueB.text };
+        const card = checkCard({ ...draft, answerKind: answerKindFor(c.valueA.kind) }, c.a.text, c.b.text);
+        if (!card.shareable) {
+          misses.push(`${label}: ${card.problems.join("; ")}`);
+          continue;
         }
-        if (!best || verdict.confidence > best.verdict.confidence) best = candidate;
+        best = {
+          path: "code",
+          passageIndex: c.b.page,
+          quoteA: c.a.text,
+          quoteB: c.b.text,
+          confidence: verdict.confidence,
+          explanation: "",
+          inconsistencyType: c.valueA.kind === "number" || c.valueA.kind === "ordinal" ? "Numerical" : "Temporal",
+          draft,
+          card,
+        };
+        break;
       }
       if (stopped) break;
-
-      let repaired = false;
-      if (best && !best.card.shareable && best.verdict.question.trim()) {
-        const passage = item.passages[best.passageIndex];
-        const input = {
-          titleA: item.source.title,
-          quoteA: best.verdict.quoteA,
-          titleB: passage.title,
-          quoteB: best.verdict.quoteB,
-          draft: best.draft,
-          problems: best.card.problems,
-        };
-        const draft = await call(`cards-${item.claim_id}-repair`, repairPrompt(input), REPAIR_MAX_OUTPUT, () =>
-          repairCard({ ...input, cacheKey: `cards_${item.claim_id}_repair` }).then((r) => ({
-            value: r.draft,
-            usage: r.usage,
-          }))
-        );
-        if (draft) {
-          const second = checkCard(draft, best.verdict.quoteA, best.verdict.quoteB);
-          if (second.shareable) {
-            best = { ...best, draft, card: second };
-            repaired = true;
-          }
-        }
-      }
 
       done[item.claim_id] = best
         ? {
             found: true,
             split: splitFor(item.claim_id),
+            path: best.path,
             passageIndex: best.passageIndex,
-            quoteA: best.verdict.quoteA,
-            quoteB: best.verdict.quoteB,
+            quoteA: best.quoteA,
+            quoteB: best.quoteB,
             question: best.card.question,
             answerA: best.card.answerA,
             answerB: best.card.answerB,
             ...(best.card.answerKind ? { answerKind: best.card.answerKind } : {}),
             shareable: best.card.shareable,
             problems: best.card.problems,
-            repaired,
-            confidence: best.verdict.confidence,
-            explanation: best.verdict.explanation,
-            inconsistencyType: best.verdict.inconsistencyType,
-            ...(best.card.shareable
-              ? {}
-              : {
-                  draft: {
-                    question: best.draft.question,
-                    answerA: best.draft.answerA,
-                    answerB: best.draft.answerB,
-                  },
-                }),
+            confidence: best.confidence,
+            explanation: best.explanation,
+            inconsistencyType: best.inconsistencyType,
+            ...(best.card.shareable ? {} : { draft: best.draft }),
             misses,
           }
         : {
@@ -278,7 +239,7 @@ async function main(): Promise<void> {
       await save();
       const e = done[item.claim_id];
       console.log(
-        `[${n + 1}/${todo.length}] ${item.claim_id} ${!e.found ? "not confirmed" : e.shareable ? `"${e.question}" ${e.answerA} ≠ ${e.answerB}` : `found, not shareable (${e.problems.join("; ")})`}  $${spent.toFixed(4)}`
+        `[${n + 1}/${todo.length}] ${item.claim_id} ${!e.found ? "not confirmed" : e.shareable ? `[${e.path}] "${e.question}" ${e.answerA} ≠ ${e.answerB}` : `found, not shareable (${e.problems.join("; ")})`}  $${spent.toFixed(4)}`
       );
     } catch (e) {
       if (e instanceof BudgetError) {
