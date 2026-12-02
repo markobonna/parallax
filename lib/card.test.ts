@@ -138,4 +138,14 @@ describe("card gate", () => {
     const halves = new Set(Array.from({ length: 40 }, (_, i) => splitFor(`dev-${i}`)));
     assert.deepEqual([...halves].sort(), ["holdout", "tune"]);
   });
+
+  test("a year range against a year is the same detail (live run: Ford hydraulic brakes)", () => {
+    const r = checkCard(
+      { question: "When did Ford cars get hydraulic brakes?", answerA: "1935–1936", answerB: "1939" },
+      "Ford automobiles did not adopt hydraulic brakes and all-metal roofs until 1935–1936.",
+      "Hydraulic brakes were added to Ford cars in 1939."
+    );
+    assert.equal(r.shareable, true, r.problems.join("; "));
+  });
 });
+

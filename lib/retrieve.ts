@@ -33,8 +33,10 @@ const PAGES_PER_FACT = 5;
 const MAX_PAGES = 60;
 /** Sentences per passage. */
 const PASSAGE_SENTENCES = 3;
+/** A passage from a page this fact's own search found gets a small lift. */
+const OWN_SEARCH_BONUS = 1;
 /** Wikipedia searches in flight at once. */
-const SEARCH_CONCURRENCY = 8;
+const SEARCH_CONCURRENCY = 5;
 
 /** A tiny limiter so dozens of searches never hit Wikipedia all at once. */
 function limiter(size: number) {
@@ -123,6 +125,21 @@ export async function retrieveEvidence(
           })
         )
       );
+      // Nothing at all: one short search, the fact's first few names.
+      if (results.every((r) => r.filter((t) => t.toLowerCase() !== own).length === 0)) {
+        const short = fact.text
+          .split(/\s+/)
+          .filter((w) => /^\p{Lu}/u.test(w))
+          .map((w) => w.replace(/[^\p{L}\p{N}.-]+$/gu, ""))
+          .slice(0, 3)
+          .join(" ");
+        if (short) {
+          stats.searches += 1;
+          results.push(
+            await searchSlot(() => searchTitles(article.lang, short, PAGES_PER_FACT + 1).catch(() => [] as string[]))
+          );
+        }
+      }
       // Interleave: best of each search first, never the fact's own article.
       const merged: string[] = [];
       for (let i = 0; i < PAGES_PER_FACT + 1; i++) {
@@ -140,16 +157,18 @@ export async function retrieveEvidence(
   stats.pagesFetched = pages.size;
   stats.pageFailures = failed;
 
-  // 3. For each fact, the best passages across its pages.
+  // 3. For each fact, the best passages across EVERY page read in this check,
+  //    not just its own search results: a page found for one fact often holds
+  //    the conflicting sentence for another (one shared index, as Stanford had).
+  const pool = [...pages.values()].flatMap((page) =>
+    passagesOf(page).map((p) => ({ ...p, title: page.title, url: page.url, revid: page.revid }))
+  );
   const perFact = facts.map(({ text: fact }, i) => {
-    const candidates = titlesPerFact[i].flatMap((t) => {
-      const page = pages.get(t);
-      return page ? passagesOf(page).map((p) => ({ ...p, title: page.title, url: page.url, revid: page.revid })) : [];
-    });
-    const scores = rank(fact, candidates);
-    return candidates
-      .map((c, k) => ({ c, s: scores[k] }))
-      .filter((x) => x.s > 0)
+    const own = new Set(titlesPerFact[i]);
+    const scores = rank(fact, pool);
+    return pool
+      .map((c, k) => ({ c, s: scores[k] + (own.has(c.title) ? OWN_SEARCH_BONUS : 0) }))
+      .filter((x) => x.s > OWN_SEARCH_BONUS / 2)
       .sort((a, b) => b.s - a.s)
       .slice(0, PASSAGES_PER_FACT)
       .map((x, k) => ({ n: k + 1, ...x.c }));

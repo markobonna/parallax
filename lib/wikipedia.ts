@@ -269,7 +269,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function apiGet(lang: string, params: QueryParams): Promise<ApiResponse> {
+async function apiGet(lang: string, params: QueryParams, attempts = FETCH_ATTEMPTS): Promise<ApiResponse> {
   const search = new URLSearchParams({
     action: "query",
     format: "json",
@@ -279,14 +279,14 @@ async function apiGet(lang: string, params: QueryParams): Promise<ApiResponse> {
   for (const [key, value] of Object.entries(params)) search.set(key, value);
   const target = `${apiFor(lang)}?${search}`;
   let lastError: unknown = new Error("Wikipedia API request failed");
-  for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     const res = await fetch(target, {
       headers: wikiHeaders(),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (res.status === 429 || res.status >= 500) {
       lastError = new Error(`Wikipedia API HTTP ${res.status}`);
-      if (attempt < FETCH_ATTEMPTS) {
+      if (attempt < attempts) {
         const retryAfter = Number(res.headers.get("retry-after"));
         await sleep(
           Number.isFinite(retryAfter) && retryAfter > 0
@@ -301,7 +301,7 @@ async function apiGet(lang: string, params: QueryParams): Promise<ApiResponse> {
     const json = (await res.json()) as ApiResponse;
     if (json?.error?.code === "maxlag") {
       lastError = new Error("Wikipedia API maxlag");
-      if (attempt < FETCH_ATTEMPTS) {
+      if (attempt < attempts) {
         await sleep(MAXLAG_WAIT_MS);
         continue;
       }
@@ -564,18 +564,22 @@ export async function recentTopDay(): Promise<TopDay> {
 
 /** Titles of the articles Wikipedia's own search ranks best for a query. */
 export async function searchTitles(lang: string, query: string, limit: number): Promise<string[]> {
-  const json = await apiGet(lang, {
-    list: "search",
-    srsearch: query,
-    srlimit: String(limit),
-    srnamespace: "0",
-    srprop: "",
-  });
+  const json = await apiGet(
+    lang,
+    {
+      list: "search",
+      srsearch: query,
+      srlimit: String(limit),
+      srnamespace: "0",
+      srprop: "",
+    },
+    2
+  );
   return (json?.query?.search ?? []).map((r) => r.title ?? "").filter(Boolean);
 }
 
 /** Pages fetched at once when reading evidence. Authenticated requests allow this. */
-const EVIDENCE_CONCURRENCY = 6;
+const EVIDENCE_CONCURRENCY = 4;
 
 /**
  * Full text of several pages, one request each, in parallel. Keyed by the
@@ -591,15 +595,21 @@ export async function fetchPages(
   await mapPool(titles, EVIDENCE_CONCURRENCY, async (title) => {
     if (signal?.aborted) return;
     try {
-      const json = await apiGet(lang, {
-        redirects: "1",
-        prop: "extracts|info|revisions",
-        titles: title,
-        explaintext: "1",
-        exsectionformat: "wiki",
-        inprop: "url",
-        rvprop: "ids|timestamp",
-      });
+      // Evidence pages overlap a lot; one that is rate-limited is skipped
+      // after a single retry instead of holding up the whole check.
+      const json = await apiGet(
+        lang,
+        {
+          redirects: "1",
+          prop: "extracts|info|revisions",
+          titles: title,
+          explaintext: "1",
+          exsectionformat: "wiki",
+          inprop: "url",
+          rvprop: "ids|timestamp",
+        },
+        2
+      );
       const page = json?.query?.pages?.[0];
       if (!page || page.missing) {
         failed.push(`${title}: missing`);

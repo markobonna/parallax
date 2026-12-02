@@ -432,7 +432,9 @@ async function runInner(
   const extractStage = startStage(trace, "ember-facts");
   let extracted: AtomicClaim[] = [];
   if (mode === "live") {
-    const parts = splitForExtraction(promptArticle.modelText).map((modelText) => ({ ...promptArticle, modelText }));
+    const halves = splitForExtraction(promptArticle.modelText);
+    const perPart = Math.ceil((opts.maxClaims ?? MAX_FACTS) / halves.length) + 2;
+    const parts = halves.map((modelText) => ({ ...promptArticle, modelText, maxClaims: perPart }));
     const { results, stopped, errors } = await batchCalls<AtomicClaim[]>(
       "extract",
       parts.map((part, i) => ({

@@ -101,7 +101,8 @@ export function answerShape(text: string): Shape {
  * plain count ("10th place" vs "11").
  */
 function detail(normalized: string): string {
-  if (/^(1\d{3}|20\d{2})s?$/.test(normalized)) return "year";
+  // A year, a decade, or a year range ("1935-1936") are all year-level.
+  if (/^(1\d{3}|20\d{2})s?(-(1\d{3}|20\d{2}|\d{2}))?$/.test(normalized)) return "year";
   if (MONTH_RE.test(normalized)) return "date";
   if (/\d(st|nd|rd|th)\b/.test(normalized)) return "ordinal";
   if (/\d/.test(normalized)) return "number";

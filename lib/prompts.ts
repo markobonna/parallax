@@ -11,6 +11,8 @@ export type PromptArticle = {
   title: string;
   url: string;
   modelText: string;
+  /** Most facts to extract from this text (default 25). */
+  maxClaims?: number;
 };
 
 export type PairClaim = {
@@ -104,7 +106,7 @@ export function extractPrompt(article: PromptArticle): string {
     "For each claim, write two Wikipedia searches that would find OTHER articles stating the same fact, the way a researcher would look it up:",
     "the first specific (the subject plus what identifies the event: a year, place, team, or title), the second broader (the subject and the topic).",
     "Search words must appear in such an article; use names and key terms, not full questions.",
-    "Return at most 25 atomic claims, most checkable first.",
+    `Return at most ${article.maxClaims ?? 25} atomic claims, most checkable first.`,
     `TITLE: ${article.title}`,
     `URL: ${article.url}`,
     "ARTICLE TEXT:",
@@ -199,7 +201,7 @@ export function verifyPrompt(input: VerifyInput): string {
     ...input.passages.map((p) => `[${p.n}] ${p.title}: ${p.text}`),
     "",
     "The fact is inconsistent only if a passage directly conflicts with it: both cannot be true about the same thing.",
-    "Not a conflict: missing information, extra detail, different wording, a rounded versus an exact figure, or a passage about a different person, event, place, or thing with a similar name.",
+    "Not a conflict: missing information, extra detail, different wording, a rounded versus an exact figure, a figure for one member versus a range or total for a whole group, a different time or study, or a passage about a different person, event, place, or thing with a similar name.",
     "",
     "s1_fact_in_context: the fact rewritten to stand alone, naming its subject.",
     "s2_analysis: at most 60 words comparing the fact with the most relevant passages.",
@@ -207,7 +209,7 @@ export function verifyPrompt(input: VerifyInput): string {
     "If s3_score is 0.5 or more, also fill in:",
     "s4_passage: the number of the conflicting passage.",
     "s5_quote_b: the sentence in that passage that conflicts, copied word for word.",
-    's6_question: the one question the sentence and the passage answer differently, at most 8 words, ending with "?", naming the subject, without either answer.',
+    's6_question: the one question the sentence and the passage answer differently: a complete, plain-English question a stranger understands, naming the subject, at most 10 words, ending with "?", without either answer. Example: "When did the Brooklyn Bridge open to traffic?"',
     "s7_answer_a: the answer in the article's sentence, copied word for word from it, at most 4 words.",
     "s8_answer_b: the answer in the passage's sentence, copied word for word from it, at most 4 words.",
     "Otherwise set s4_passage to 0 and leave s5 to s8 empty.",
