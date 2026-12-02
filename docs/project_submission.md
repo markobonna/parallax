@@ -79,7 +79,9 @@ claim/passage pairs twice over (extraction plus pairwise verdicts with
 confidence, inconsistency type, a minimal question, and short answers). A
 contradiction only survives if both quotes appear word-for-word on the
 fetched pages — everything else is thrown out and counted on screen, so
-the app cannot fabricate a finding. Results stream live as cards: one
+the app cannot fabricate a finding. The rule, stated plainly: a
+contradiction without two verbatim quotes counts as nothing. Results
+stream live as cards: one
 question, two answers, two quotes, two links, shareable as a rendered
 photo.
 

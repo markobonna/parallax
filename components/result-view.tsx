@@ -81,6 +81,31 @@ function BrandIcon({ name, label }: { name: string; label: string }) {
  * Instagram has none for websites, so on phones it goes through the phone's
  * own share sheet, which lists Instagram when the app is installed.
  */
+async function copyText(value: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    /* fall through to the legacy path */
+  }
+  try {
+    // Legacy path for pages the browser doesn't count as secure (e.g. http://127.0.0.1).
+    const ta = document.createElement("textarea");
+    ta.value = value;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 function ShareButton({ card, path }: { card: Contradiction; path: string }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -140,14 +165,13 @@ function ShareButton({ card, path }: { card: Contradiction; path: string }) {
     { name: "x", label: "X", run: () => go(`https://x.com/intent/tweet?text=${enc(text)}&url=${enc(url())}`) },
   ];
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url());
+    if (await copyText(url())) {
       setCopied(true);
       setTimeout(() => {
         setCopied(false);
         setOpen(false);
       }, 1200);
-    } catch {
+    } else {
       setOpen(false);
     }
   };

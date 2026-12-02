@@ -1,0 +1,954 @@
+{
+  "ir8kpcD9": {
+    "id": "ir8kpcD9",
+    "createdAt": "2026-12-02T03:12:01.259Z",
+    "mode": "live",
+    "model": "muse-ember-1.0",
+    "cached": false,
+    "article": {
+      "lang": "en",
+      "title": "Henry Ford",
+      "url": "https://en.wikipedia.org/wiki/Henry_Ford",
+      "pageid": 13371,
+      "revid": 1386251817,
+      "timestamp": "2026-11-17T14:36:07Z"
+    },
+    "linkedConsidered": 60,
+    "linkedFetched": 60,
+    "claims": [
+      {
+        "text": "Henry Ford was born on July 30, 1863 and died on April 7, 1947.",
+        "quote": "Henry Ford (July 30, 1863 – April 7, 1947) was an American industrialist and engineer.",
+        "section": "Lead",
+        "searches": [
+          "Henry Ford July 30 1863 April 7 1947",
+          "Henry Ford biography dates"
+        ],
+        "entities": [],
+        "dates": [
+          "1863",
+          "1947"
+        ],
+        "numbers": [
+          "30",
+          "1863",
+          "1947"
+        ]
+      },
+      {
+        "text": "The Ford Motor Company was reincorporated on June 16, 1903, with $28,000 capital.",
+        "quote": "Ford & Malcomson was reincorporated as the Ford Motor Company on June 16, 1903, with $28,000 capital.",
+        "section": "Ford Motor Company",
+        "searches": [
+          "Ford Motor Company June 16 1903 $28000 capital",
+          "Ford Motor Company founded 1903"
+        ],
+        "entities": [],
+        "dates": [
+          "1903"
+        ],
+        "numbers": [
+          "16",
+          "1903",
+          "28000"
+        ]
+      },
+      {
+        "text": "Henry Ford and Clara Jane Bryant had one child, Edsel Ford, who lived from 1893 to 1943.",
+        "quote": "They had one child, Edsel Ford (1893–1943).",
+        "section": "Marriage and family",
+        "searches": [
+          "Henry Ford Clara Bryant son Edsel Ford 1893 1943",
+          "Edsel Ford son of Henry Ford"
+        ],
+        "entities": [],
+        "dates": [
+          "1893",
+          "1943"
+        ],
+        "numbers": [
+          "1893",
+          "1943"
+        ]
+      },
+      {
+        "text": "The Ford Model A was introduced in December 1927 and produced through 1931, with a total output of more than four million.",
+        "quote": "The result was the Ford Model A, introduced in December 1927 and produced through 1931, with a total output of more than four million.",
+        "section": "Model A and Ford's later career",
+        "searches": [
+          "Ford Model A introduced December 1927",
+          "Ford Model A production"
+        ],
+        "entities": [],
+        "dates": [
+          "1927",
+          "1931"
+        ],
+        "numbers": [
+          "1927",
+          "1931"
+        ]
+      },
+      {
+        "text": "Ford automobiles did not adopt hydraulic brakes and all-metal roofs until 1935–1936.",
+        "quote": "Henry Ford still resisted many technological innovations, such as hydraulic brakes and all-metal roofs, which Ford automobiles did not adopt until 1935–1936.",
+        "section": "Model A and Ford's later career",
+        "searches": [
+          "Ford automobiles hydraulic brakes all-metal roofs 1935 1936",
+          "Henry Ford resisted hydraulic brakes"
+        ],
+        "entities": [],
+        "dates": [
+          "1935",
+          "1936"
+        ],
+        "numbers": [
+          "1935",
+          "1936"
+        ]
+      },
+      {
+        "text": "Henry Ford married Clara Jane Bryant on April 11, 1888.",
+        "quote": "Ford married Clara Jane Bryant (1866–1950) on April 11, 1888, and supported himself by farming and running a sawmill.",
+        "section": "Marriage and family",
+        "searches": [
+          "Henry Ford married Clara Jane Bryant April 11 1888",
+          "Henry Ford wife Clara Jane Bryant"
+        ],
+        "entities": [],
+        "dates": [
+          "1888"
+        ],
+        "numbers": [
+          "11",
+          "1888"
+        ]
+      },
+      {
+        "text": "The Ford Model T cost $825 in 1908.",
+        "quote": "It was so inexpensive at $825 in 1908 ($29,560 today), with the price falling every year, that by the 1920s, a majority of American drivers had learned to drive on the Model T.",
+        "section": "Model T",
+        "searches": [
+          "Ford Model T $825 1908 price",
+          "Ford Model T price 1908"
+        ],
+        "entities": [],
+        "dates": [
+          "1908"
+        ],
+        "numbers": [
+          "825",
+          "1908"
+        ]
+      },
+      {
+        "text": "Henry Ford announced his $5-per-day program on January 5, 1914, raising the minimum daily pay from $2.34 to $5 for qualifying male workers.",
+        "quote": "Ford announced his $5-per-day program on January 5, 1914, raising the minimum daily pay from $2.34 to $5 for qualifying male workers.",
+        "section": "Five-dollar wage",
+        "searches": [
+          "Ford $5 per day January 5 1914",
+          "Ford Five Dollar Day wage"
+        ],
+        "entities": [],
+        "dates": [
+          "1914"
+        ],
+        "numbers": [
+          "1914",
+          "2.34"
+        ]
+      },
+      {
+        "text": "On May 1, 1926, the Ford Motor Company's factory workers switched to a five-day, 40-hour workweek.",
+        "quote": "On May 1, 1926, the Ford Motor Company's factory workers switched to a five-day, 40-hour workweek, with the company's office workers making the transition the following August.",
+        "section": "Five-day workweek",
+        "searches": [
+          "Ford Motor Company five day workweek May 1 1926",
+          "Ford five day 40 hour workweek"
+        ],
+        "entities": [],
+        "dates": [
+          "1926"
+        ],
+        "numbers": [
+          "1926",
+          "40"
+        ]
+      },
+      {
+        "text": "On March 7, 1932, unemployed Detroit auto workers staged the Ford Hunger March to the Ford River Rouge Complex to present 14 demands to Henry Ford.",
+        "quote": "On March 7, 1932, during the Great Depression, unemployed Detroit auto workers staged the Ford Hunger March to the Ford River Rouge Complex to present 14 demands to Henry Ford.",
+        "section": "Labor unions",
+        "searches": [
+          "Ford Hunger March March 7 1932",
+          "Ford Hunger March River Rouge"
+        ],
+        "entities": [],
+        "dates": [
+          "1932"
+        ],
+        "numbers": [
+          "1932",
+          "14"
+        ]
+      },
+      {
+        "text": "On May 26, 1937, Harry Bennett's security men beat members of the United Automobile Workers (UAW), including Walter Reuther, with clubs.",
+        "quote": "On May 26, 1937, Bennett's security men beat members of the United Automobile Workers (UAW), including Walter Reuther, with clubs.",
+        "section": "Labor unions",
+        "searches": [
+          "Bennett security men beat UAW May 26 1937 Walter Reuther",
+          "Battle of the Overpass 1937"
+        ],
+        "entities": [],
+        "dates": [
+          "1937"
+        ],
+        "numbers": [
+          "26",
+          "1937"
+        ]
+      },
+      {
+        "text": "Henry Ford was born on a farm in Greenfield Township, Michigan.",
+        "quote": "Henry Ford was born July 30, 1863, on a farm in Greenfield Township, Michigan.",
+        "section": "Early life",
+        "searches": [
+          "Henry Ford born Greenfield Township Michigan farm",
+          "Henry Ford birthplace Greenfield Township"
+        ],
+        "entities": [],
+        "dates": [],
+        "numbers": []
+      },
+      {
+        "text": "Henry Ford was awarded a patent in 1911 for the transmission mechanism used in the Ford Model T.",
+        "quote": "In 1911, he was awarded a patent for the transmission mechanism that would be used in the Ford Model T and other automobiles.",
+        "section": "Lead",
+        "searches": [
+          "Henry Ford 1911 patent transmission Model T",
+          "Henry Ford transmission patent 1911"
+        ],
+        "entities": [],
+        "dates": [
+          "1911"
+        ],
+        "numbers": [
+          "1911"
+        ]
+      },
+      {
+        "text": "The Ford Model T debuted on October 1, 1908.",
+        "quote": "The Model T debuted on October 1, 1908.",
+        "section": "Model T",
+        "searches": [
+          "Ford Model T debuted October 1 1908",
+          "Ford Model T introduction 1908"
+        ],
+        "entities": [],
+        "dates": [
+          "1908"
+        ],
+        "numbers": [
+          "1908"
+        ]
+      },
+      {
+        "text": "Henry Ford introduced moving assembly belts into his plants in 1913.",
+        "quote": "In 1913, Ford introduced moving assembly belts into his plants, which enabled an enormous increase in production.",
+        "section": "Model T",
+        "searches": [
+          "Ford 1913 moving assembly line belts plants",
+          "Fordism moving assembly line 1913"
+        ],
+        "entities": [],
+        "dates": [
+          "1913"
+        ],
+        "numbers": [
+          "1913"
+        ]
+      },
+      {
+        "text": "By 1918, half of all cars in the United States were Ford Model Ts.",
+        "quote": "By 1918, half of all cars in the United States were Model Ts.",
+        "section": "Model T",
+        "searches": [
+          "1918 half cars United States Model T",
+          "Ford Model T half American cars 1918"
+        ],
+        "entities": [],
+        "dates": [
+          "1918"
+        ],
+        "numbers": [
+          "1918"
+        ]
+      },
+      {
+        "text": "Henry Ford turned the presidency of the Ford Motor Company over to his son Edsel Ford in December 1918.",
+        "quote": "Henry Ford turned the presidency of Ford Motor Company over to his son Edsel Ford in December 1918.",
+        "section": "Model T",
+        "searches": [
+          "Henry Ford Edsel Ford presidency December 1918",
+          "Edsel Ford president Ford Motor Company 1918"
+        ],
+        "entities": [],
+        "dates": [
+          "1918"
+        ],
+        "numbers": [
+          "1918"
+        ]
+      },
+      {
+        "text": "Henry Ford turned over the Ford Motor Company to his grandson Henry Ford II in 1945.",
+        "quote": "He turned over the company to his grandson Henry Ford II in 1945.",
+        "section": "Lead",
+        "searches": [
+          "Henry Ford turned company Henry Ford II 1945",
+          "Henry Ford II took over Ford Motor Company 1945"
+        ],
+        "entities": [],
+        "dates": [
+          "1945"
+        ],
+        "numbers": [
+          "1945"
+        ]
+      },
+      {
+        "text": "Henry Ford's father William Ford was born in County Cork, Ireland.",
+        "quote": "His father, William Ford (1826–1905), was born in County Cork, Ireland, to a family that had emigrated from Somerset, England in the 16th century.",
+        "section": "Early life",
+        "searches": [
+          "William Ford Henry Ford father County Cork Ireland",
+          "Henry Ford father William Ford born Ireland"
+        ],
+        "entities": [],
+        "dates": [],
+        "numbers": []
+      },
+      {
+        "text": "For 1932, Ford introduced the flathead Ford V8, the first low-price eight-cylinder engine.",
+        "quote": "For 1932, however, Ford dropped a bombshell with the flathead Ford V8, the first low-price eight-cylinder engine.",
+        "section": "Model A and Ford's later career",
+        "searches": [
+          "flathead Ford V8 1932 first low price eight cylinder",
+          "Ford V8 engine 1932"
+        ],
+        "entities": [],
+        "dates": [
+          "1932"
+        ],
+        "numbers": [
+          "1932"
+        ]
+      },
+      {
+        "text": "At Edsel Ford's insistence, Ford launched Mercury in 1939 as a mid-range make to challenge Dodge and Buick.",
+        "quote": "Also, at Edsel's insistence, Ford launched Mercury in 1939 as a mid-range make to challenge Dodge and Buick, although Henry also displayed relatively little enthusiasm for it.",
+        "section": "Model A and Ford's later career",
+        "searches": [
+          "Ford launched Mercury 1939 Edsel",
+          "Mercury automobile brand 1939"
+        ],
+        "entities": [],
+        "dates": [
+          "1939"
+        ],
+        "numbers": [
+          "1939"
+        ]
+      },
+      {
+        "text": "A sit-down strike by the UAW union in April 1941 closed the Ford River Rouge Plant.",
+        "quote": "A sit-down strike by the UAW union in April 1941 closed the River Rouge Plant.",
+        "section": "Labor unions",
+        "searches": [
+          "UAW sit-down strike April 1941 River Rouge Plant",
+          "Ford River Rouge strike 1941 UAW"
+        ],
+        "entities": [],
+        "dates": [
+          "1941"
+        ],
+        "numbers": [
+          "1941"
+        ]
+      },
+      {
+        "text": "By 1926, flagging sales of the Ford Model T convinced Henry Ford to make a new model.",
+        "quote": "By 1926, flagging sales of the Model T finally convinced Ford to make a new model.",
+        "section": "Model A and Ford's later career",
+        "searches": [
+          "Ford Model T flagging sales 1926 new model",
+          "Ford Model T sales decline 1926"
+        ],
+        "entities": [],
+        "dates": [
+          "1926"
+        ],
+        "numbers": [
+          "1926"
+        ]
+      },
+      {
+        "text": "The Ford Motor Company contract with the UAW was signed in June 1941.",
+        "quote": "The contract was signed in June 1941.",
+        "section": "Labor unions",
+        "searches": [
+          "Ford UAW contract signed June 1941",
+          "Ford Motor Company UAW contract 1941"
+        ],
+        "entities": [],
+        "dates": [
+          "1941"
+        ],
+        "numbers": [
+          "1941"
+        ]
+      },
+      {
+        "text": "The final total production of the Ford Model T was 15,007,034.",
+        "quote": "The design was fervently promoted and defended by Ford, and production continued as late as 1927; the final total production was 15,007,034.",
+        "section": "Model T",
+        "searches": [
+          "Ford Model T final total production 15007034",
+          "Ford Model T total production 15 million"
+        ],
+        "entities": [],
+        "dates": [],
+        "numbers": [
+          "15007034"
+        ]
+      }
+    ],
+    "pairsChecked": 25,
+    "pairsDropped": 0,
+    "contradictions": [
+      {
+        "id": "card-1",
+        "claim": "On May 1, 1926, the Ford Motor Company's factory workers switched to a five-day, 40-hour workweek.",
+        "claimQuote": "On May 1, 1926, the Ford Motor Company's factory workers switched to a five-day, 40-hour workweek, with the company's office workers making the transition the following August.",
+        "claimSection": "Five-day workweek",
+        "quoteA": "On May 1, 1926, the Ford Motor Company's factory workers switched to a five-day, 40-hour workweek, with the company's office workers making the transition the following August.",
+        "quoteB": "In January 1914, Ford solved the employee turnover problem by doubling pay to $5 a day cutting shifts from nine hours to an eight-hour day for a 5-day work week (which also increased sales; a line worker could buy a T with less than four months' pay), and instituting hiring practices that identified the best workers, including disabled people considered unemployable by other firms.",
+        "titleA": "Henry Ford",
+        "titleB": "History of the Ford Motor Company",
+        "sectionUrlA": "https://en.wikipedia.org/wiki/Henry_Ford#Five-day_workweek",
+        "sectionUrlB": "https://en.wikipedia.org/wiki/History_of_the_Ford_Motor_Company#Early_developments_and_assembly_line",
+        "revisionUrlA": "https://en.wikipedia.org/w/index.php?oldid=1386251817",
+        "revisionUrlB": "https://en.wikipedia.org/w/index.php?oldid=1384560297",
+        "revidA": 1386251817,
+        "revidB": 1384560297,
+        "langA": "en",
+        "langB": "en",
+        "explanation": "Passage 2 supports a May 1926 40-hour change. Passage 10 states Ford introduced a five-day workweek in January 1914 with eight-hour days, directly conflicting with a first switch to five days in 1926.",
+        "question": "When did Ford switch to a five-day workweek?",
+        "answerA": "May 1, 1926",
+        "answerB": "January 1914",
+        "shareable": true,
+        "confidence": 0.85,
+        "inconsistencyType": "Other",
+        "source": "ember"
+      }
+    ],
+    "cost": {
+      "usd": 0.012399904000000002,
+      "simulated": false,
+      "inputTokens": 57031,
+      "outputTokens": 13461,
+      "cachedTokens": 351,
+      "reasoningTokens": 6723,
+      "calls": 29
+    },
+    "notes": [],
+    "truncated": false,
+    "stoppedReason": null,
+    "scope": "links",
+    "trace": [
+      {
+        "stage": "fetch",
+        "ok": true,
+        "ms": 714,
+        "summary": "Henry Ford (rev 1386251817): 58,704 chars."
+      },
+      {
+        "stage": "ember-facts",
+        "ok": true,
+        "ms": 5258,
+        "summary": "30 facts extracted, 30 quoted word for word, 30 distinct, 25 checked.",
+        "details": {
+          "facts": [
+            {
+              "n": 1,
+              "fact": "Henry Ford was born on July 30, 1863 and died on April 7, 1947.",
+              "searches": "Henry Ford July 30 1863 April 7 1947 | Henry Ford biography dates"
+            },
+            {
+              "n": 2,
+              "fact": "The Ford Motor Company was reincorporated on June 16, 1903, with $28,000 capital.",
+              "searches": "Ford Motor Company June 16 1903 $28000 capital | Ford Motor Company founded 1903"
+            },
+            {
+              "n": 3,
+              "fact": "Henry Ford and Clara Jane Bryant had one child, Edsel Ford, who lived from 1893 to 1943.",
+              "searches": "Henry Ford Clara Bryant son Edsel Ford 1893 1943 | Edsel Ford son of Henry Ford"
+            },
+            {
+              "n": 4,
+              "fact": "The Ford Model A was introduced in December 1927 and produced through 1931, with a total output of more than four million.",
+              "searches": "Ford Model A introduced December 1927 | Ford Model A production"
+            },
+            {
+              "n": 5,
+              "fact": "Ford automobiles did not adopt hydraulic brakes and all-metal roofs until 1935–1936.",
+              "searches": "Ford automobiles hydraulic brakes all-metal roofs 1935 1936 | Henry Ford resisted hydraulic brakes"
+            },
+            {
+              "n": 6,
+              "fact": "Henry Ford married Clara Jane Bryant on April 11, 1888.",
+              "searches": "Henry Ford married Clara Jane Bryant April 11 1888 | Henry Ford wife Clara Jane Bryant"
+            },
+            {
+              "n": 7,
+              "fact": "The Ford Model T cost $825 in 1908.",
+              "searches": "Ford Model T $825 1908 price | Ford Model T price 1908"
+            },
+            {
+              "n": 8,
+              "fact": "Henry Ford announced his $5-per-day program on January 5, 1914, raising the minimum daily pay from $2.34 to $5 for qualifying male workers.",
+              "searches": "Ford $5 per day January 5 1914 | Ford Five Dollar Day wage"
+            },
+            {
+              "n": 9,
+              "fact": "On May 1, 1926, the Ford Motor Company's factory workers switched to a five-day, 40-hour workweek.",
+              "searches": "Ford Motor Company five day workweek May 1 1926 | Ford five day 40 hour workweek"
+            },
+            {
+              "n": 10,
+              "fact": "On March 7, 1932, unemployed Detroit auto workers staged the Ford Hunger March to the Ford River Rouge Complex to present 14 demands to Henry Ford.",
+              "searches": "Ford Hunger March March 7 1932 | Ford Hunger March River Rouge"
+            },
+            {
+              "n": 11,
+              "fact": "On May 26, 1937, Harry Bennett's security men beat members of the United Automobile Workers (UAW), including Walter Reuther, with clubs.",
+              "searches": "Bennett security men beat UAW May 26 1937 Walter Reuther | Battle of the Overpass 1937"
+            },
+            {
+              "n": 12,
+              "fact": "Henry Ford was born on a farm in Greenfield Township, Michigan.",
+              "searches": "Henry Ford born Greenfield Township Michigan farm | Henry Ford birthplace Greenfield Township"
+            },
+            {
+              "n": 13,
+              "fact": "Henry Ford was awarded a patent in 1911 for the transmission mechanism used in the Ford Model T.",
+              "searches": "Henry Ford 1911 patent transmission Model T | Henry Ford transmission patent 1911"
+            },
+            {
+              "n": 14,
+              "fact": "The Ford Model T debuted on October 1, 1908.",
+              "searches": "Ford Model T debuted October 1 1908 | Ford Model T introduction 1908"
+            },
+            {
+              "n": 15,
+              "fact": "Henry Ford introduced moving assembly belts into his plants in 1913.",
+              "searches": "Ford 1913 moving assembly line belts plants | Fordism moving assembly line 1913"
+            },
+            {
+              "n": 16,
+              "fact": "By 1918, half of all cars in the United States were Ford Model Ts.",
+              "searches": "1918 half cars United States Model T | Ford Model T half American cars 1918"
+            },
+            {
+              "n": 17,
+              "fact": "Henry Ford turned the presidency of the Ford Motor Company over to his son Edsel Ford in December 1918.",
+              "searches": "Henry Ford Edsel Ford presidency December 1918 | Edsel Ford president Ford Motor Company 1918"
+            },
+            {
+              "n": 18,
+              "fact": "Henry Ford turned over the Ford Motor Company to his grandson Henry Ford II in 1945.",
+              "searches": "Henry Ford turned company Henry Ford II 1945 | Henry Ford II took over Ford Motor Company 1945"
+            },
+            {
+              "n": 19,
+              "fact": "Henry Ford's father William Ford was born in County Cork, Ireland.",
+              "searches": "William Ford Henry Ford father County Cork Ireland | Henry Ford father William Ford born Ireland"
+            },
+            {
+              "n": 20,
+              "fact": "For 1932, Ford introduced the flathead Ford V8, the first low-price eight-cylinder engine.",
+              "searches": "flathead Ford V8 1932 first low price eight cylinder | Ford V8 engine 1932"
+            },
+            {
+              "n": 21,
+              "fact": "At Edsel Ford's insistence, Ford launched Mercury in 1939 as a mid-range make to challenge Dodge and Buick.",
+              "searches": "Ford launched Mercury 1939 Edsel | Mercury automobile brand 1939"
+            },
+            {
+              "n": 22,
+              "fact": "A sit-down strike by the UAW union in April 1941 closed the Ford River Rouge Plant.",
+              "searches": "UAW sit-down strike April 1941 River Rouge Plant | Ford River Rouge strike 1941 UAW"
+            },
+            {
+              "n": 23,
+              "fact": "By 1926, flagging sales of the Ford Model T convinced Henry Ford to make a new model.",
+              "searches": "Ford Model T flagging sales 1926 new model | Ford Model T sales decline 1926"
+            },
+            {
+              "n": 24,
+              "fact": "The Ford Motor Company contract with the UAW was signed in June 1941.",
+              "searches": "Ford UAW contract signed June 1941 | Ford Motor Company UAW contract 1941"
+            },
+            {
+              "n": 25,
+              "fact": "The final total production of the Ford Model T was 15,007,034.",
+              "searches": "Ford Model T final total production 15007034 | Ford Model T total production 15 million"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "evidence",
+        "ok": true,
+        "ms": 7890,
+        "summary": "50 Wikipedia searches (0 failed), 60 pages read (0 failed). 25 of 25 facts have evidence.",
+        "details": {
+          "evidence": [
+            {
+              "n": 1,
+              "passages": 15,
+              "pages": "History of the Ford Motor Company | Ford of Britain | Dearborn, Michigan | January 1914"
+            },
+            {
+              "n": 2,
+              "passages": 15,
+              "pages": "History of the Ford Motor Company | Ford Motor Company | Ford of Britain | General Motors"
+            },
+            {
+              "n": 3,
+              "passages": 15,
+              "pages": "Edsel Ford | Clara Bryant Ford | Henry Ford Square House"
+            },
+            {
+              "n": 4,
+              "passages": 15,
+              "pages": "Ford Model A (1927–1932) | Full-size Ford | Four-day workweek | Automotive industry in the United States"
+            },
+            {
+              "n": 5,
+              "passages": 15,
+              "pages": "Disc brake | Packard | Car controls | Chrysler (brand)"
+            },
+            {
+              "n": 6,
+              "passages": 15,
+              "pages": "Henry Ford Square House | Clara Bryant Ford | Edsel Ford"
+            },
+            {
+              "n": 7,
+              "passages": 15,
+              "pages": "Ford Model T | Ford Model C | Assembly line | Edsel Ford"
+            },
+            {
+              "n": 8,
+              "passages": 15,
+              "pages": "January 1914 | Henry Ford II | Minimum wage in the United States | General Motors"
+            },
+            {
+              "n": 9,
+              "passages": 15,
+              "pages": "Four-day workweek | May 1926 | Ford Motor Company | History of the Ford Motor Company"
+            },
+            {
+              "n": 10,
+              "passages": 15,
+              "pages": "Ford Hunger March | History of the Ford Motor Company | Ford River Rouge complex | Battle of the Overpass"
+            },
+            {
+              "n": 11,
+              "passages": 15,
+              "pages": "Walter Reuther | Dearborn, Michigan | United Auto Workers | Battle of the Overpass"
+            },
+            {
+              "n": 12,
+              "passages": 15,
+              "pages": "Dearborn, Michigan | Clara Bryant Ford | M-153 (Michigan highway)"
+            },
+            {
+              "n": 13,
+              "passages": 15,
+              "pages": "Ford Model A (1927–1932) | Ford Piquette Avenue Plant | Car controls | Automotive industry in the United States"
+            },
+            {
+              "n": 14,
+              "passages": 15,
+              "pages": "Edsel | Ford Focus | Ford Mustang | Ford Model T"
+            },
+            {
+              "n": 15,
+              "passages": 15,
+              "pages": "Assembly line | History of the Ford Motor Company | Henry Ford II | Ford Model T"
+            },
+            {
+              "n": 16,
+              "passages": 15,
+              "pages": "History of the Ford Motor Company | Automotive industry in the United States | Studebaker | Ford Model T"
+            },
+            {
+              "n": 17,
+              "passages": 15,
+              "pages": "Henry Ford II | History of the Ford Motor Company | Edsel Ford | Edsel Ford II"
+            },
+            {
+              "n": 18,
+              "passages": 15,
+              "pages": "Henry Ford II | Ford Motor Company | History of the Ford Motor Company | William Clay Ford Jr."
+            },
+            {
+              "n": 19,
+              "passages": 15,
+              "pages": "M-153 (Michigan highway) | William Clay Ford Jr. | May 1926 | Ford of Britain"
+            },
+            {
+              "n": 20,
+              "passages": 15,
+              "pages": "Ford Model T engine | 1932 Ford | Full-size Ford | Ford flathead V8 engine"
+            },
+            {
+              "n": 21,
+              "passages": 15,
+              "pages": "Edsel | Mercury (automobile) | Ford Motor Company | Chrysler (brand)"
+            },
+            {
+              "n": 22,
+              "passages": 15,
+              "pages": "United Auto Workers | Ford River Rouge complex | Battle of the Overpass"
+            },
+            {
+              "n": 23,
+              "passages": 15,
+              "pages": "Clara Bryant Ford | Edsel | Ford Model A (1927–1932) | History of the Ford Motor Company"
+            },
+            {
+              "n": 24,
+              "passages": 15,
+              "pages": "Ford Dearborn Assembly Plant | Dearborn, Michigan | Battle of the Overpass | Walter Reuther"
+            },
+            {
+              "n": 25,
+              "passages": 15,
+              "pages": "Ford Model T | Ford Dearborn Assembly Plant | Full-size Ford | Ford Piquette Avenue Plant"
+            }
+          ],
+          "failedPages": []
+        }
+      },
+      {
+        "stage": "ember-verify",
+        "ok": true,
+        "ms": 3365,
+        "summary": "25 facts sent, 25 answered. 2 scored 0.6 or more.",
+        "details": {
+          "verdicts": [
+            {
+              "n": 1,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 1 and 2 confirm Henry Ford died on April 7, 1947. Passage 4 confirms his birth was July 30, 1863 by calling July 30, 1963 its centennial. No passage gives a different birth or death date for Henry Ford."
+            },
+            {
+              "n": 2,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passage 9 confirms incorporation on June 16, 1903, and passage 8 confirms founding that date, but neither states the $28,000 capital amount. No passage gives a different capital figure or contradicts the reincorporation …"
+            },
+            {
+              "n": 3,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 1, 2 and 6 directly support the fact: Edsel was the only child of Henry Ford and Clara Jane Bryant Ford, born November 6, 1893 and died May 26, 1943. No passage states they had more than one child or different d…"
+            },
+            {
+              "n": 4,
+              "score": 0.05,
+              "passage": "",
+              "analysis": "Passages 2, 5 and 6 support all elements: introduced December 1927, produced to 1931, and more than four million produced. Passage 1's October production date does not conflict with December introduction, explicitly dist…"
+            },
+            {
+              "n": 5,
+              "score": 0.85,
+              "passage": "Full-size Ford",
+              "analysis": "Passage 14 directly dates hydraulic brakes on Ford to 1939, not 1935–1936. Both address when Ford cars received hydraulic brakes, so they cannot both be true for the same adoption."
+            },
+            {
+              "n": 6,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 1 and 3 directly confirm Henry Ford and Clara Jane Bryant married on April 11, 1888. No passage gives a different marriage date or contradicts this fact."
+            },
+            {
+              "n": 7,
+              "score": 0.2,
+              "passage": "",
+              "analysis": "Passage 8 supports the fact, stating the 1908 Model T was around $825. Passage 5 gives $825 for 1909, a different year, which does not directly show the 1908 price differed; a price could remain similar across years."
+            },
+            {
+              "n": 8,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passage 1 supports the core claim, stating Ford Motor Company announced an eight-hour workday and a daily wage of $5 in January 1914. It does not mention the exact January 5 date, the prior $2.34 pay, or the qualifying m…"
+            },
+            {
+              "n": 9,
+              "score": 0.85,
+              "passage": "History of the Ford Motor Company",
+              "analysis": "Passage 2 supports a May 1926 40-hour change. Passage 10 states Ford introduced a five-day workweek in January 1914 with eight-hour days, directly conflicting with a first switch to five days in 1926."
+            },
+            {
+              "n": 10,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 1-4 and 7 confirm the March 7, 1932 date, Detroit unemployed auto workers, march to the Ford River Rouge Complex, and the intended presentation of 14 demands to Henry Ford. No passage directly contradicts any el…"
+            },
+            {
+              "n": 11,
+              "score": 0.1,
+              "passage": "",
+              "analysis": "Passage 11 confirms Bennett's men beat Reuther and other UAW organizers at the Overpass. Passage 3 confirms the May 26, 1937 beating but names Frankensteen; that does not exclude Reuther also being beaten. No passage dir…"
+            },
+            {
+              "n": 12,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passage 1 states Henry Ford was born on a farm at Ford Road and Greenfield Road, and passage 3 confirms the farm near Ford Road and Greenfield Avenue was Henry's birthplace in 1863. Both support the farm birthplace, not …"
+            },
+            {
+              "n": 13,
+              "score": 0,
+              "passage": "",
+              "analysis": "No passage states a different patent date, holder, or mechanism for the Model T transmission. Passage 6 confirms the Model T used a planetary transmission without giving a patent date, and passage 3 describes a different…"
+            },
+            {
+              "n": 14,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passage 4 states the Ford Model T was produced from October 1, 1908, to May 26, 1927, which matches the debut date in the fact. No other passage gives a different debut or production start date for the Model T."
+            },
+            {
+              "n": 15,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 1, 9, and 11 directly support that the moving assembly line began operation in 1913 at Highland Park. No passage states a different year or denies Ford's introduction in 1913. The remaining passages are consiste…"
+            },
+            {
+              "n": 16,
+              "score": 0.1,
+              "passage": "",
+              "analysis": "Passage 4 directly confirms the fact, stating half of U.S. cars were Model Ts by 1918. Passage 1 places the half share in 1920, a different timing that does not directly contradict the 1918 claim. No passage asserts a co…"
+            },
+            {
+              "n": 17,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 14 and 15 confirm Edsel succeeded Henry as president but give no date for that succession. Other passages discuss later successions in 1943 and 1945, not the 1918 transfer. No passage states a different date or …"
+            },
+            {
+              "n": 18,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passages 1, 9, and 10 support the fact: Henry Ford II served as president from 1945, Henry Ford resigned in 1945 in favour of him, and he assumed presidency on September 21, 1945. No passage directly contradicts the tran…"
+            },
+            {
+              "n": 19,
+              "score": 0,
+              "passage": "",
+              "analysis": "The most relevant passage, [1], states William Ford was born in Ireland, which is consistent with but less specific than County Cork. No passage states a different birthplace or otherwise directly contradicts the fact."
+            },
+            {
+              "n": 20,
+              "score": 0.02,
+              "passage": "",
+              "analysis": "Passages 2, 4, 5, 6, 13 support the 1932 introduction of Ford's flathead V8 as the first affordable V8. Passage 4 explicitly says introduced in 1932 and first affordable V8. No passage claims a different year or that ano…"
+            },
+            {
+              "n": 21,
+              "score": 0.1,
+              "passage": "",
+              "analysis": "No passage directly contradicts the fact. Passage 10 confirms Mercury was created in 1939 to compete with mid-priced rivals including Buick, though it omits Dodge and Edsel's insistence. Passage 13 links Edsel Ford's lea…"
+            },
+            {
+              "n": 22,
+              "score": 0.05,
+              "passage": "",
+              "analysis": "Passages confirm a UAW strike at Ford's Rouge plant in 1941 followed by a May 21, 1941 vote to join the UAW. None state the strike was not a sit-down strike, did not occur in April 1941, or did not close the plant. The M…"
+            },
+            {
+              "n": 23,
+              "score": 0.05,
+              "passage": "",
+              "analysis": "Passage 4 directly supports the fact: in the mid-1920s Ford's dominance eroded, Edsel Ford and the sales force advised Henry to respond, he initially resisted, but the Model T's sagging market share finally forced him to…"
+            },
+            {
+              "n": 24,
+              "score": 0.05,
+              "passage": "",
+              "analysis": "Passages 1 and 2 state June 20, 1941, confirming June 1941. Passage 3 states June 21, 1941, which is still in June 1941, so it is an exact-date difference, not a direct conflict with the month-level fact. No passage plac…"
+            },
+            {
+              "n": 25,
+              "score": 0,
+              "passage": "",
+              "analysis": "Passage 9 states more than 15 million Model Ts were manufactured, which is consistent with the exact figure 15,007,034 as a rounded total. No passage gives a different exact total that conflicts."
+            }
+          ],
+          "errors": []
+        }
+      },
+      {
+        "stage": "ember-confirm",
+        "ok": true,
+        "ms": 2591,
+        "summary": "2 flag(s) re-checked with more reasoning; 2 kept.",
+        "details": {
+          "verdicts": [
+            {
+              "n": 5,
+              "first": 0.85,
+              "second": 0.9,
+              "analysis": "Passage 14 states that Ford added hydraulic brakes in 1939, directly contradicting the claim that Ford automobiles adopted hydraulic brakes in 1935–1936. Other passages mention hydraulic brakes without a conflicting Ford…"
+            },
+            {
+              "n": 9,
+              "first": 0.85,
+              "second": 0.9,
+              "analysis": "Passage 2 supports the May 1926 40-hour change, but passage 10 states Ford introduced a 5-day workweek in January 1914. Both cannot be the introduction of the five-day week, so the timing directly conflicts."
+            }
+          ],
+          "errors": []
+        }
+      },
+      {
+        "stage": "card-gate",
+        "ok": true,
+        "ms": 8,
+        "summary": "2 confirmed → 1 card(s), 1 rejected.",
+        "details": {
+          "rejected": [
+            {
+              "n": 5,
+              "why": "answers at different detail (When were hydraulic brakes added to Ford automobiles? 1935–1936 ≠ 1939)"
+            }
+          ]
+        }
+      },
+      {
+        "stage": "result",
+        "ok": true,
+        "ms": 0,
+        "summary": "1 card(s) from 25 fact(s) checked against 60 Wikipedia page(s). 29 Ember call(s), $0.0124. 19.8s total."
+      }
+    ]
+  }
+}
