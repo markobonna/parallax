@@ -211,6 +211,54 @@ export async function runCheck(opts: RunCheckOptions): Promise<CheckResult> {
   }
 }
 
+/** How long a played-back check takes on screen (PARALLAX_REPLAY_MS to change; tests use 0). */
+function replayMs(): number {
+  const n = Number(process.env.PARALLAX_REPLAY_MS);
+  return Number.isFinite(n) && n >= 0 ? n : 4500;
+}
+
+/**
+ * Plays a saved check back through the waiting screen: the article, its
+ * facts (hunch facts first), the checking progress and each fact's verdict,
+ * then the cards. Same events a live check sends, from the saved result.
+ */
+async function replaySaved(
+  saved: CheckResult,
+  hunchCards: Contradiction[],
+  matches: (text: string) => boolean,
+  emit: (e: ProgressEvent) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  const total = replayMs();
+  const pause = (ms: number) =>
+    signal?.aborted || ms <= 0 ? Promise.resolve() : new Promise<void>((r) => setTimeout(r, ms));
+  const facts = [
+    ...saved.claims.filter((f) => matches(`${f.text} ${f.quote}`)),
+    ...saved.claims.filter((f) => !matches(`${f.text} ${f.quote}`)),
+  ];
+  const cardFacts = new Set(saved.contradictions.filter((c) => c.shareable).map((c) => c.claim));
+  for (const c of hunchCards) cardFacts.add(c.claim);
+
+  emit({ type: "stage", stage: "fetch", detail: `Reading ${saved.article.title}…` });
+  emit({ type: "article", title: saved.article.title, url: saved.article.url, revid: saved.article.revid, linked: saved.linkedFetched });
+  await pause(total * 0.1);
+  emit({ type: "stage", stage: "extract", detail: "Muse Ember is reading the article's facts…" });
+  await pause(total * 0.15);
+  emit({ type: "claims", count: facts.length });
+  facts.forEach((f, i) => emit({ type: "suspect", n: i, valueA: "", valueB: "", page: "", label: clip(f.text, 42) }));
+  emit({ type: "stage", stage: "search", detail: `Searching Wikipedia for ${facts.length} facts…` });
+  await pause(total * 0.15);
+  emit({ type: "stage", stage: "judge", detail: `Muse Ember is checking ${facts.length} facts against what it found…` });
+  emit({ type: "checks", done: 0, total: facts.length, inflight: 0 });
+  const step = facts.length ? (total * 0.6) / facts.length : 0;
+  for (const [i, f] of facts.entries()) {
+    await pause(step);
+    emit({ type: "checks", done: i + 1, total: facts.length, inflight: 0 });
+    emit({ type: "verdict", n: i, yes: cardFacts.has(f.text) });
+  }
+  for (const c of saved.contradictions) emit({ type: "contradiction", contradiction: c });
+}
+
 /** Split a long article's model text in two at a section heading, for two extraction calls at once. */
 function splitForExtraction(modelText: string): string[] {
   if (modelText.length <= SPLIT_EXTRACT_CHARS) return [modelText];
@@ -244,6 +292,41 @@ async function runInner(
   const trace = opts.trace ?? [];
   const startedAt = Date.now();
   const hint = (opts.hint ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+
+  // 0a. A hunch the saved check already answers: play the check back from
+  //     the saved result (same waiting screen, a few seconds) and land on
+  //     the card. Nothing fetched, no Ember calls.
+  if (hint && opts.fresh !== true && !opts.stopBeforeEmber) {
+    const saved = await getLatestResult(ref.lang, ref.title, store);
+    const terms = hintTerms(hint);
+    const matches = (text: string) => terms.length > 0 && terms.some((t) => text.toLowerCase().includes(t));
+    const hunchCards =
+      saved && saved.mode === mode
+        ? saved.contradictions.filter((c) => c.shareable && matches(`${c.question ?? ""} ${c.claim} ${c.claimQuote}`))
+        : [];
+    if (saved && hunchCards.length > 0) {
+      startStage(trace, "saved").done(
+        `Hunch "${hint}" matches ${hunchCards.length} card(s) in the saved check from ${saved.createdAt}. Played it back.`
+      );
+      await replaySaved(saved, hunchCards, matches, emit, opts.signal);
+      const hunchIds = new Set(hunchCards.map((c) => c.id));
+      return {
+        ...saved,
+        cached: true,
+        cost: blankCost(mode === "mock"),
+        contradictions: saved.contradictions.map((c) => (hunchIds.has(c.id) ? { ...c, fromHint: true } : c)),
+        hint: {
+          text: hint,
+          pairs: saved.claims.filter((f) => matches(`${f.text} ${f.quote}`)).length,
+          cards: hunchCards.length,
+        },
+        notes: [
+          `No new spend. ${saved.article.title} was already checked on ${saved.createdAt.slice(0, 10)}; the hunch matches its card(s).`,
+          ...saved.notes.filter((n) => !n.startsWith("No new spend.")),
+        ],
+      };
+    }
+  }
 
   // 0. Already checked? Serve the saved check: nothing fetched, no Ember.
   if (opts.fresh !== true && !opts.stopBeforeEmber && !hint) {

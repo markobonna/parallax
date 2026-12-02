@@ -254,7 +254,7 @@ test("a repeat check of the same article is served from the saved check with no 
   assert.equal(fresh.cached, false);
 });
 
-test("a hunch is checked fresh and its outcome is recorded", async () => {
+test("a hunch the saved check answers is played back; any other hunch is checked fresh", async () => {
   const article = makeArticle({
     title: "Charles Dickens",
     extract: "Charles Dickens was born in Portsmouth in 1812. He wrote many novels.",
@@ -277,11 +277,28 @@ test("a hunch is checked fresh and its outcome is recorded", async () => {
       return { article, linked: [linked] };
     },
   };
-  await runCheck(opts);
-  const withHunch = await runCheck({ ...opts, hint: "his birth year" });
-  assert.equal(fetches, 2, "a hunch never serves the saved check");
-  assert.equal(withHunch.hint?.text, "his birth year");
-  assert.equal(withHunch.hint?.pairs, 1);
+  process.env.PARALLAX_REPLAY_MS = "0";
+  const first = await runCheck(opts);
+  assert.ok(first.contradictions.some((c) => c.shareable), "the first check finds the birth-year card");
+
+  // The saved check already has a card about the hunch: played back, nothing fetched.
+  const events: string[] = [];
+  const replayed = await runCheck({ ...opts, hint: "his birth year", onEvent: (e) => events.push(e.type) });
+  assert.equal(fetches, 1, "a hunch the saved check answers is served from it");
+  assert.equal(replayed.cached, true);
+  assert.equal(replayed.cost.calls, 0);
+  assert.equal(replayed.hint?.text, "his birth year");
+  assert.ok((replayed.hint?.cards ?? 0) >= 1);
+  assert.ok(replayed.contradictions.some((c) => c.fromHint));
+  for (const type of ["stage", "suspect", "checks", "verdict", "contradiction"]) {
+    assert.ok(events.includes(type), `the waiting screen gets "${type}" events`);
+  }
+
+  // A hunch the saved check doesn't answer runs a fresh check.
+  const other = await runCheck({ ...opts, hint: "number of novels" });
+  assert.equal(fetches, 2, "a hunch with no matching saved card is checked fresh");
+  assert.equal(other.cached, false);
+  assert.equal(other.hint?.text, "number of novels");
 });
 });
 
