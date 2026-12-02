@@ -1,142 +1,142 @@
 {
-  "generatedAt": "2026-12-01T20:59:26.373Z",
+  "generatedAt": "2026-12-02T04:10:13.190Z",
   "model": "muse-ember-1.0",
   "cards": {
-    "dev-004": {
-      "found": false,
-      "split": "holdout",
-      "shareable": false,
-      "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
-      ]
-    },
     "dev-006": {
       "found": false,
       "split": "holdout",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
-      ]
-    },
-    "dev-008": {
-      "found": false,
-      "split": "holdout",
-      "shareable": false,
-      "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
-      ]
-    },
-    "dev-012": {
-      "found": true,
-      "split": "tune",
-      "passageIndex": 5,
-      "quoteA": "All games of the 2009 Letran Knights basketball team during NCAA Season 85 were aired on Studio 23.",
-      "quoteB": "However, on July 27, 2009, ABS-CBN, through UHF channel Studio 23 did not air the scheduled NCAA games to give way for the State of the Nation Address of President Gloria Macapagal Arroyo.",
-      "question": "",
-      "answerA": "",
-      "answerB": "",
-      "shareable": false,
-      "problems": [
-        "no question",
-        "missing answer"
+        "Ember did not confirm a quoted contradiction"
       ],
-      "repaired": false,
-      "confidence": 0.85,
-      "explanation": "The claim says all Letran games aired on Studio 23, but the other passage says scheduled NCAA games were not aired on Studio 23 on July 27, 2009, so both cannot be true.",
-      "inconsistencyType": "Other"
-    },
-    "dev-015": {
-      "found": true,
-      "split": "holdout",
-      "passageIndex": 2,
-      "quoteA": "Infanta Amalia of Spain moved to Munich after marrying Prince Adalbert of Bavaria in 1865.",
-      "quoteB": "In Madrid on 25 August 1856 he married Infanta Amalia of Spain (1834–1905), sister of King-Consort Francis, Duke of Cádiz, sixth daughter and eleventh child of Infante Francisco de Paula of Spain (a younger son of King Charles IV of Spain) and Princess Luisa Carlotta of Bourbon-Two Sicilies.  They had five children :",
-      "question": "When did Prince Adalbert marry Infanta Amalia of Spain?",
-      "answerA": "1865",
-      "answerB": "25 August 1856",
-      "answerKind": "date",
-      "shareable": true,
-      "problems": [],
-      "repaired": false,
-      "confidence": 0.98,
-      "explanation": "The claim says Infanta Amalia married Prince Adalbert in 1865, while the other passage says he married her on 25 August 1856 in Madrid. Both cannot be the marriage year.",
-      "inconsistencyType": "Temporal"
+      "misses": [
+        "Ember scored 0: Passages discuss Battery A, Battery D, and 1st Battalion assignments, including 15 November 1962 for 1st Battalion, but none mention Battery C or a conflicting assignment date for it. Missing informat"
+      ]
     },
     "dev-023": {
       "found": false,
       "split": "tune",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passage 6 lists Samuel Khachikian's 1964 film as The Strike (Zarbat). It confirms Khachikian as director and 1964 as year; title wording differs, likely translation variant, not a direct contradiction"
       ]
     },
-    "dev-034": {
+    "dev-004": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Saad Abdulrahman played for Al-Rayyan during the 2005 FIBA Asia Champions Cup.",
+      "quoteB": "| 2005–2007 | Al\\-Sadd |",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answer not copied from its quote"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 1 lists Saad Abdulrahman's career history as 2005-2007 with Al-Sadd, then 2007-2010 with Al-Rayyan. In 2005 he was therefore at Al-Sadd, not Al-Rayyan, directly contradicting the fact that he played for Al-Rayyan during the 2005 tournament.",
+      "inconsistencyType": "NamedEntity",
+      "draft": {
+        "question": "Which club did Saad Abdulrahman play for in 2005?",
+        "answerA": "Al-Rayyan",
+        "answerB": "Al-Sadd"
+      },
+      "misses": []
+    },
+    "dev-008": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "second check scored 0.1: Passage 2 confirms Columbanus died 23 November 615. Passage 6 attributes the precept of using holy water to Apostle Matthew in the Apostolic Constitutions, but it does not deny a different attribution"
+      ]
+    },
+    "dev-015": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Infanta Amalia of Spain moved to Munich after marrying Prince Adalbert of Bavaria in 1865.",
+      "quoteB": "In Madrid on 25 August 1856 he married Infanta Amalia of Spain (1834–1905), sister of King-Consort Francis, Duke of Cádiz, sixth daughter and eleventh child of Infante Francisco de Paula of Spain (a younger son of King Charles IV of Spain) and Princess Luisa Carlotta of Bourbon-Two Sicilies.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 3 states Prince Adalbert married Infanta Amalia in Madrid on 25 August 1856, directly contradicting the fact's claim they married in 1865. Passage 5 also lists the marriage as 1856.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When did Prince Adalbert marry Infanta Amalia?",
+        "answerA": "1865",
+        "answerB": "25 August 1856"
+      },
+      "misses": []
+    },
+    "dev-012": {
       "found": true,
       "split": "tune",
-      "passageIndex": 1,
-      "quoteA": "A second Neptune-like exoplanet was discovered in 2022 in the 83 Leonis system.",
-      "quoteB": "However, in 2023 a different second planet was discovered, also given the designation \"c\".",
-      "question": "When was the second planet in the 83 Leonis system discovered?",
-      "answerA": "2022",
-      "answerB": "2023",
-      "answerKind": "year",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "All games of the 2009 Letran Knights basketball team during NCAA Season 85 were aired on Studio 23.",
+      "quoteB": "However, on July 27, 2009, ABS-CBN, through UHF channel Studio 23 did not air the scheduled NCAA games to give way for the State of the Nation Address of President Gloria Macapagal Arroyo.",
+      "question": "Were all NCAA Season 85 games aired on Studio 23?",
+      "answerA": "All games",
+      "answerB": "did not air",
       "shareable": true,
       "problems": [],
-      "repaired": false,
-      "confidence": 0.9,
-      "explanation": "The claim dates discovery of the second planet to 2022, while the other passage dates discovery of the different second planet to 2023.",
-      "inconsistencyType": "Temporal"
+      "confidence": 0.95,
+      "explanation": "Passage 6 states Studio 23 did not air scheduled NCAA games on July 27 and August 5, 2009, during Season 85. This directly contradicts the claim that all games were aired on Studio 23.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-001": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Broccoli, You Too? won the Best Modern Rock Song at the 2010 Korean Music Awards for \"Song is Universal.\"",
+      "quoteB": "The album's title track Graduation won the best modern rock song at the 2011 Korean Music Awards.",
+      "question": "When did Broccoli, You Too? win Best Modern Rock Song?",
+      "answerA": "2010",
+      "answerB": "2011",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.92,
+      "explanation": "Passage 3 says the winning song was Graduation, not Song is Universal, and that it won at the 2011, not 2010, Korean Music Awards. Passage 1's table likewise lists Broccoli, You Too? for 2011 with Graduation. These directly contradict the fact's year and song.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
     },
     "dev-035": {
       "found": false,
       "split": "holdout",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passage 4 lists Friedrich VII and Friedrich VIII, then Jolanda and Yolantha, but never states Yolantha's father. The list order does not directly establish parentage, so no passage directly contradict"
       ]
     },
-    "dev-036": {
-      "found": true,
-      "split": "tune",
-      "passageIndex": 0,
-      "quoteA": "Hyacinthe Libelli served as Archbishop of Avignon from 1673 to 1684.",
-      "quoteB": "1673–1686: Hyacinthe Libelli",
-      "question": "When did Hyacinthe Libelli's term as Archbishop of Avignon end?",
-      "answerA": "1684",
-      "answerB": "1686",
-      "answerKind": "year",
-      "shareable": true,
-      "problems": [],
-      "repaired": false,
-      "confidence": 0.95,
-      "explanation": "Claim says Libelli served as Archbishop of Avignon until 1684, while the other list gives his term as ending in 1686. Both cannot be the end year of the same term.",
-      "inconsistencyType": "Temporal"
-    },
     "dev-037": {
-      "found": true,
-      "split": "holdout",
-      "passageIndex": 5,
-      "quoteA": "Coleura is a genus of sac-winged bats that contains four species.",
-      "quoteB": "Genus Coleura\nAfrican sheath-tailed bat (Coleura afra)\nMadagascar sheath-tailed bat (Coleura kibomalandy)\nSeychelles sheath-tailed bat (Coleura seychellensis)",
-      "question": "",
-      "answerA": "",
-      "answerB": "",
-      "shareable": false,
-      "problems": [
-        "no question",
-        "missing answer"
-      ],
-      "repaired": false,
-      "confidence": 0.85,
-      "explanation": "Claim says Coleura contains four species, but the other passage lists only three Coleura species: afra, kibomalandy, and seychellensis. The counts cannot both be correct, though the passage gives the number only implicitly by listing.",
-      "inconsistencyType": "Numerical"
-    },
-    "dev-039": {
       "found": false,
       "split": "holdout",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passages 1-3 concern Colura, a different liverwort genus, not Coleura bats. Passages 4-5 concern other genera. Passage 6 lists three Coleura species, but a list omitting a fourth is missing informatio"
       ]
     },
     "dev-040": {
@@ -144,7 +144,77 @@
       "split": "holdout",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: No passage describes the businessman. Passage 6 describes a different Donnie Smith, the soccer player born in Detroit in 1990. A different person with a similar name is not a conflict, and other passa"
+      ]
+    },
+    "dev-039": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: No passage states that larger 5 deletions do not cause more severe delays. Passages describe 5p deletion causes, regions, and variability, but none directly contradicts a size-severity relationship fo"
+      ]
+    },
+    "dev-034": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "A second Neptune-like exoplanet was discovered in 2022 in the 83 Leonis system.",
+      "quoteB": "However, in 2023 a different second planet was discovered, also given the designation \"c\".",
+      "question": "When was a second planet in 83 Leonis discovered?",
+      "answerA": "in 2022",
+      "answerB": "in 2023",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 2 directly discusses the second planet in the 83 Leonis system, stating the 2010 claim was a false positive and a different second planet was discovered in 2023. This contradicts the fact's claim that it was discovered in 2022.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-042": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passage 1, apparently the 2009 list, names Le Diable rouge for Best Stage Design/Set but does not state it won only one award or deny a second. Other passages are about different topics. Missing or in"
+      ]
+    },
+    "dev-036": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Hyacinthe Libelli served as Archbishop of Avignon from 1673 to 1684.",
+      "quoteB": "1673–1686: Hyacinthe Libelli",
+      "question": "Until when was Hyacinthe Libelli Archbishop of Avignon?",
+      "answerA": "1684",
+      "answerB": "1686",
+      "shareable": true,
+      "problems": [],
+      "confidence": 1,
+      "explanation": "Passage 1 lists Hyacinthe Libelli as Archbishop of Avignon from 1673 to 1686, directly conflicting with the fact's end date of 1684. Both cannot be true for the same tenure.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-068": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: Passage 1 lists Tōno among the seven northern Mutsu districts confirmed to Nanbu Nobunao in 1590. Passage 2 says those seven districts were already under Nanbu control at the end of the Sengoku period"
       ]
     },
     "dev-041": {
@@ -152,75 +222,1881 @@
       "split": "tune",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "second check scored 0.15: Passage 6 says Richard Waring created \"...And Mother Makes Three\" and did not write all episodes. Creating a series does not preclude Peter Buchanan writing it, and the passage leaves room for other w"
       ]
     },
-    "dev-051": {
+    "dev-055": {
       "found": true,
       "split": "holdout",
-      "passageIndex": 5,
-      "quoteA": "Cosmin Radu's European Championship result in 2018 Barcelona was 10th place.",
-      "quoteB": "| 10 | Netherlands |\n| 11 | Romania |",
-      "question": "What place did Cosmin Radu finish at Euro 2018?",
-      "answerA": "10th place",
-      "answerB": "11",
-      "answerKind": "number",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "The Sennar army, during the Battle of the Dindar River in 1738, was under King Badi IV.",
+      "quoteB": "When Emperor Iyasu II of Ethiopia invaded his realm in 1738, the army of Sennar under the leadership of Hamis, a prince of Darfur, inflicted a significant defeat of the invaders at the Battle of the Dindar River.",
+      "question": "Who led the Sennar army at Dindar River?",
+      "answerA": "King Badi IV",
+      "answerB": "Hamis",
       "shareable": true,
       "problems": [],
-      "repaired": false,
       "confidence": 0.85,
-      "explanation": "Radu's claim gives a 10th-place finish, but the 2018 tournament ranking places Romania, Radu's team, 11th, so the results cannot both be correct.",
-      "inconsistencyType": "Numerical"
+      "explanation": "Passage 2 states Badi IV reigned then, but says the Sennar army was under the leadership of Hamis, a prince of Darfur, not Badi IV. That directly gives a different leader for the same army at the same battle.",
+      "inconsistencyType": "Definition",
+      "misses": []
     },
     "dev-054": {
       "found": true,
       "split": "tune",
+      "path": "ember",
       "passageIndex": 0,
       "quoteA": "Bologna F.C. won Serie A in the 1928–29 season.",
-      "quoteB": "The 1928–29 Divisione Nazionale season was won by Bologna. This was the last edition of the Divisione Nazionale until it was succeeded by the creation of the Serie A and the Serie B.",
-      "question": "What competition did Bologna win in 1928-29?",
+      "quoteB": "The 1928–29 Divisione Nazionale season was won by Bologna.",
+      "question": "What did Bologna F.C. win in the 1928–29 season?",
       "answerA": "Serie A",
       "answerB": "Divisione Nazionale",
-      "answerKind": "title",
       "shareable": true,
       "problems": [],
-      "repaired": false,
       "confidence": 0.85,
-      "explanation": "The claim says Bologna won Serie A in 1928-29, while the other passage says that season was the Divisione Nazionale, which was only succeeded by the creation of Serie A afterward, so Serie A could not have been won that season.",
-      "inconsistencyType": "Temporal"
+      "explanation": "Passage 1 says the 1928-29 Divisione Nazionale was won by Bologna and was the last such edition before creation of Serie A, implying Serie A did not exist that season. Passage 3 confirms Serie A began in 1929-30. Thus Bologna won Divisione Nazionale, not Serie A, in 1928-29.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
     },
-    "dev-055": {
+    "dev-075": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "\"Georgia\" was released on 9 November 2014.",
+      "quoteB": "\"Georgia\" was released as a single in February 2015.",
+      "question": "When was \"Georgia\" released as a single?",
+      "answerA": "9 November 2014",
+      "answerB": "February 2015",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passage 1 lists \"Georgia\" Released: 9 November 2014, supporting the fact. However passage 3 states it was released as a single in February 2015, and passage 6 lists its year as 2015. February 2015 cannot also be 9 November 2014 for the same single release.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-051": {
       "found": false,
       "split": "holdout",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "quote not word for word in passage: 2018 – 11th place"
       ]
     },
-    "dev-068": {
-      "found": false,
-      "split": "holdout",
+    "dev-081": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Rommel Adducul played for the San Miguel basketball team in 2005.",
+      "quoteB": "In October 2006, he was traded to the San Miguel Beermen in a three-way trade involving the Gin Kings and the Red Bull Barako.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
       "shareable": false,
       "problems": [
-        "Ember did not confirm a quoted contradiction in any passage"
-      ]
+        "answers at different detail"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 2 lists Adducul with Barangay Ginebra Kings from 2003 to 2006 and San Miguel only from 2006 to 2007. Passage 3 confirms he was traded to San Miguel in October 2006. This directly conflicts with playing for San Miguel in 2005, when he was still with Ginebra.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When did Rommel Adducul join San Miguel?",
+        "answerA": "in 2005",
+        "answerB": "In October 2006"
+      },
+      "misses": []
+    },
+    "dev-086": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Aulacus is one of two extant genera within the family Aulacidae.",
+      "quoteB": "Aulacidae consists of 5 genera, 3 extant and 2 extinct.",
+      "question": "How many extant genera does Aulacidae have?",
+      "answerA": "two",
+      "answerB": "3 extant",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 supports two extant genera, but passage 2 directly states Aulacidae has 3 extant genera, which conflicts with only two extant genera including Aulacus. Both cannot be true.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-087": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "In 1954, Bernard Ringeissen won the International Music Performance Competition in Geneva.",
+      "quoteB": "1954 Voice Pamela Bowden United Kingdom",
+      "question": "Who won the Geneva International Music Competition in 1954?",
+      "answerA": "Bernard Ringeissen",
+      "answerB": "Pamela Bowden",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 6 lists Geneva International Music Competition winners by year and category. For 1954 it lists Voice Pamela Bowden, not Bernard Ringeissen. No other passage mentions Ringeissen or contradicts the fact. This directly conflicts with Ringeissen being the 1954 winner.",
+      "inconsistencyType": "Other",
+      "misses": []
     },
     "dev-072": {
       "found": true,
       "split": "tune",
-      "passageIndex": 1,
+      "path": "ember",
+      "passageIndex": 5,
       "quoteA": "The Etoile Nord-Africaine was renamed to the Mouvement pour le Triomphe des Libertés Démocratiques in 1946.",
-      "quoteB": "The Movement for the Triumph of Democratic Liberties (MTLD), name proposed by Maiza, was created October 1946 to replace the outlawed Parti du Peuple Algerien (PPA).",
-      "question": "What organization did the MTLD replace or rename from?",
-      "answerA": "Etoile Nord-Africaine",
-      "answerB": "Parti du Peuple Algerien",
-      "answerKind": "organization",
+      "quoteB": "The PPA was reconstituted October 1946 under the name Mouvement pour le Triomphe des Libertes Democratiques (MTLD).",
+      "question": "What was renamed to the MTLD in 1946?",
+      "answerA": "The Etoile Nord-Africaine",
+      "answerB": "The PPA",
       "shareable": true,
       "problems": [],
-      "repaired": false,
+      "confidence": 0.9,
+      "explanation": "Passages state the MTLD was created in October 1946 to replace the outlawed Algerian People's Party, and that the PPA was reconstituted under the MTLD name. The Etoile Nord-Africaine was dissolved in 1937 and succeeded by the PPA, so it cannot have been renamed to the MTLD in 1946.",
+      "inconsistencyType": "Temporal",
+      "misses": []
+    },
+    "dev-120": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Arnold I, Lord of Egmond, married Jolanthe of Leiningen, daughter of Frederick VII of Leiningen-Dagsburg.",
+      "quoteB": "John II, Lord of Egmond (c. 1385 – 4 January 1451) was the son of Arnold I of Egmond (d. 9 April 1409, the son of John I and Guida D'Armstall) and Jolanthe of Leiningen (d. 24 April 1434, the daughter of Frederick VIII of Leningen and Jolanthe of Jülich).",
+      "question": "Who was Jolanthe of Leiningen's father?",
+      "answerA": "Frederick VII",
+      "answerB": "Frederick VIII",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 identifies Jolanthe of Leiningen, wife of Arnold I of Egmond, as daughter of Frederick VIII, not Frederick VII. Passage 2 also links Jolanda, wife of Friedrich VIII, to descendants including the Lords of Egmont, supporting VIII over VII.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-138": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: All passages only state 'Source: [citation needed](R) Relegated' for the 2004–05 Tercera División, with no mention of Compostela, its location, or its division. They neither confirm nor directly contr"
+      ]
+    },
+    "dev-130": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Hekking was captured during the 1941 Japanese invasion of Timor.",
+      "quoteB": "In February 1942, in response to the Australian and Dutch occupation, Japanese forces invaded Timor.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 0.9,
+      "explanation": "Passage 1 dates the Japanese invasion of Timor to February 1942, following the December 1941 Allied occupation, not 1941. Passage 6 likewise says February 1942. A capture during a 1941 Japanese invasion therefore conflicts with the 1942 invasion date.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When did Japanese forces invade Timor?",
+        "answerA": "1941",
+        "answerB": "February 1942"
+      },
+      "misses": []
+    },
+    "dev-146": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: Passage 1 lists 1989 Jeux de la Francophonie athletics results, showing Richardson won gold in the 400 metres and silver in the 4x100 metres relay, but the 4x400 metres relay entry is truncated. No pa"
+      ]
+    },
+    "dev-136": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "TGO, the Trace Gas Orbiter, began its science activities related to Mars in late 2017.",
+      "quoteB": "Additional thruster firings through mid-April circularised the spacecraft's orbit to 400 km (250 mi), and full science activities began on 21 April 2018.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 0.9,
+      "explanation": "Passage 6 states TGO underwent aerobraking March 2017 to February 2018 and full science activities began on 21 April 2018. This directly contradicts late 2017 as the start of science activities for the same spacecraft.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When did TGO begin full science activities?",
+        "answerA": "late 2017",
+        "answerB": "21 April 2018"
+      },
+      "misses": []
+    },
+    "dev-150": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Prof Kenneth Cameron was a Professor of English Language at the University of Nottingham from 1964 to 1987.",
+      "quoteB": "Having taught at the University of Sheffield from 1947 to 1950, he moved to the University of Nottingham where he spent the rest of his career and was Professor of English Language from 1963 to 1987.",
+      "question": "When did Kenneth Cameron become Professor of English Language?",
+      "answerA": "1964",
+      "answerB": "1963",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 states he was Professor of English Language at Nottingham from 1963 to 1987, while the fact states 1964 to 1987. The start year directly conflicts; both cannot be true about the same appointment.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-151": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Prof Ian Hargreaves was Editor of The Independent from 1994 to 1996.",
+      "quoteB": "**Editor of *The Independent*** 1994–1995",
+      "question": "When was Ian Hargreaves editor of The Independent?",
+      "answerA": "1994 to 1996",
+      "answerB": "1994–1995",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 gives Ian Hargreaves' tenure as Editor of The Independent as 1994–1995, while the fact states 1994 to 1996. The end year differs, so both cannot be true about the same tenure.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-132": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Charles Wenman had a half-brother named Ned, who was born in 1808.",
+      "quoteB": "Edward Gower Wenman (18 August 1803 – 28 December 1879) was an English cricketer whose top-class career spanned the 1825 to 1854 seasons.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passages identify Ned Wenman as Charles Wenman's half-brother, confirming relationship, but give his birth as 18 August 1803, not 1808. Both cannot be true for the same person, so this is a direct conflict on birth year.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When was Ned Wenman born?",
+        "answerA": "1808",
+        "answerB": "18 August 1803"
+      },
+      "misses": []
+    },
+    "dev-148": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Caterina Rangoni held the lordship of Forlì with her brother Ugo Rangoni from 1449 to 1454.",
+      "quoteB": "The son of Antonio I Ordelaffi, he succeeded him at Forlì in 1448, under the regency of his mother Caterina Rangoni and, after her death the following year, of her brother Ugo Rangoni.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.9,
+      "explanation": "Passage 1 says Francesco succeeded in 1448 under Caterina's regency, and she died the following year, after which Ugo alone was regent until expelled in 1454. That contradicts Caterina jointly holding Forlì with Ugo through 1454, because she was already dead.",
+      "inconsistencyType": "Temporal",
+      "draft": {
+        "question": "Until when did Caterina Rangoni hold Forlì?",
+        "answerA": "1449 to 1454",
+        "answerB": "the following year"
+      },
+      "misses": []
+    },
+    "dev-147": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "In 2000, Jürgen Rüttgers succeeded Norbert Blüm as chairman of the CDU in North Rhine-Westphalia.",
+      "quoteB": "Since 2005, Radomski has been part of the CDU’s leadership in North Rhine-Westphalia, under successive chairmen Jürgen Rüttgers (2005–2010), Norbert Röttgen (2010–2012), Armin Laschet (2012–2021) and Hendrik Wüst (since 2021).",
+      "question": "When did Jürgen Rüttgers become CDU chairman in North Rhine-Westphalia?",
+      "answerA": "2000",
+      "answerB": "2005",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 2 lists Rüttgers as CDU chairman in North Rhine-Westphalia from 2005 to 2010, directly contradicting a 2000 start after Blüm. Passage 1 gives no start year for his chairmanship and does not conflict.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-155": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Luís de Ataíde's term as viceroy of Portuguese India ended in 1572.",
+      "quoteB": "Dom Luís de Ataíde was succeeded in office by Dom António de Noronha in September 1571.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 0.85,
+      "explanation": "Passages 1 and 2 support a 1572 end, but passage 3 says Ataíde was succeeded by António de Noronha in September 1571, and passage 6 lists his term as 1568-1571. A successor taking office in 1571 directly conflicts with his term ending in 1572.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When did Luís de Ataíde's term as viceroy end?",
+        "answerA": "in 1572",
+        "answerB": "in September 1571"
+      },
+      "misses": []
+    },
+    "dev-158": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "A. T. Krishnaswamy was the script writer for \"Kangkanam\" in 1948.",
+      "quoteB": "A. T. Krishnaswamy wrote the story while the dialogues were penned by Chandrasekar.",
+      "question": "Who wrote the script for Kangkanam?",
+      "answerA": "A. T. Krishnaswamy",
+      "answerB": "Chandrasekar",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.75,
+      "explanation": "Passage 2 credits A. T. Krishnaswamy only with the story and Chandrasekar with the dialogues, while Passage 1 lists Written by Chandrasekhar and Story by A. T. Krishnaswamy. This directly contradicts Krishnaswamy being the script writer.",
+      "inconsistencyType": "Definition",
+      "misses": []
+    },
+    "dev-159": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "A. T. Krishnaswamy wrote the screenplay for \"Gumastha\" in 1953.",
+      "quoteB": "| Screenplay by | Acharya Aatreya |",
+      "question": "Who wrote the screenplay for Gumastha?",
+      "answerA": "A. T. Krishnaswamy",
+      "answerB": "Acharya Aatreya",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 3 lists Gumastha credits: Screenplay by Acharya Aatreya, while A. T. Krishnasami is credited only with dialogues. This directly contradicts the fact that Krishnaswamy wrote the screenplay.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-170": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "From 1949 until her death, Helene Weber's parliamentary constituency was Aachen City.",
+      "quoteB": "The constituency was first represented by Helene Weber of the Christian Democratic Union (CDU) from 1949 to 1957, followed by fellow CDU member Franz Meyers until 1961 and Edmund Sinn from 1961 to 1969.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.9,
+      "explanation": "Passage 1 states Helene Weber first represented Aachen I from 1949 to 1957, then Franz Meyers until 1961. This directly limits her tenure to 1957, contradicting the fact that her constituency remained Aachen City until her death.",
+      "inconsistencyType": "Temporal",
+      "draft": {
+        "question": "When was Aachen I represented by Helene Weber?",
+        "answerA": "until her death",
+        "answerB": "1949 to 1957"
+      },
+      "misses": []
+    },
+    "dev-174": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Amy B. Lyman died on December 5, 1959.",
+      "quoteB": "She died on December 4, 1959.",
+      "question": "When did Amy B. Lyman die?",
+      "answerA": "December 5, 1959",
+      "answerB": "December 4, 1959",
+      "shareable": true,
+      "problems": [],
+      "confidence": 1,
+      "explanation": "Passage 2 directly states Amy B. Lyman died on December 4, 1959, which cannot both be true with December 5, 1959. Other passages do not give her death date.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-171": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Bill Stern, a disgraced former news reporter, travels to Oklahoma with Ben Urich to cover Osborn's Siege of Asgard.",
+      "quoteB": "Meanwhile, longtime investigative journalist Ben Urich, editor of the New York City newspaper The Front Line, heads to the Oklahoma battle site with cameraman Will Stern.",
+      "question": "Who travels with Ben Urich to Oklahoma?",
+      "answerA": "Bill Stern",
+      "answerB": "Will Stern",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 directly describes the same event: Ben Urich heads to the Oklahoma battle site, but with cameraman Will Stern, not Bill Stern. Passage 6 confirms Will Stern. The companion's name conflicts; both cannot be the person traveling with Urich.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
+    },
+    "dev-187": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: Passages 1 and 3 state identically that Cape Cross stands at Kildangan Stud in County Kildare. Passage 4 says he stood at Kildangan Stud in Ireland, which is consistent with County Kildare location. N"
+      ]
+    },
+    "dev-188": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: Passages 2 and 3 describe a lake named Uyaly in Kazakhstan, not a city. They do not state the city Uyaly is not in Uzbekistan, and a lake with the same name is a different thing. No passage directly c"
+      ]
+    },
+    "dev-177": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "The CCPA began publishing the Alternative Federal Budget in 1994.",
+      "quoteB": "In 1995, the CCPA published its first alternative federal budget (AFB) with the Winnipeg-based CHO!CES.",
+      "question": "When did CCPA first publish Alternative Federal Budget?",
+      "answerA": "1994",
+      "answerB": "1995",
+      "shareable": true,
+      "problems": [],
+      "confidence": 1,
+      "explanation": "Passage 1 says the CCPA published its first alternative federal budget in 1995, which directly conflicts with beginning publication in 1994. No other passage addresses the CCPA Alternative Federal Budget.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-190": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Teotig was assisted by his wife, Arshaguhi Teotig, in compiling the \"Golgotha of the Armenian Clergy\" until her death in 1921.",
+      "quoteB": "Arshaguhi Teotig was subsequently sent to Lausanne, Switzerland where she managed to live until 1922.",
+      "question": "When did Arshaguhi Teotig die?",
+      "answerA": "1921",
+      "answerB": "1922",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 2 states Arshaguhi Teotig lived until 1922 after being sent to Lausanne, directly contradicting the fact's claim she died in 1921. Passages 3 and 5 also give 1922.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-198": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "The Paragould School District includes the Stanford School District, which was part of a merger involving the original Paragould School District and the Oak Grove School District on July 1, 1985.",
+      "quoteB": "On July 1, 1994, the Stanford School District merged into the Northeast Arkansas district.",
+      "question": "When did the Stanford School District merge?",
+      "answerA": "July 1, 1985",
+      "answerB": "July 1, 1994",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 says the July 1, 1985 merger formed the Northeast Arkansas district from Paragould and Oak Grove only, and Stanford merged separately on July 1, 1994. Thus Stanford was not part of the 1985 merger, directly contradicting the fact's timing.",
+      "inconsistencyType": "Temporal",
+      "misses": []
+    },
+    "dev-191": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Arshaguhi Teotig, the wife of Teotig and a writer, lived from 1875 to 1921.",
+      "quoteB": "Arshaguhi Teotig (Armenian: Արշակուհի Թեոդիկ, 1875–1922) was an Armenian social worker, educator, publicist, writer, and translator.",
+      "question": "What years did Arshaguhi Teotig live?",
+      "answerA": "1875 to 1921",
+      "answerB": "1875–1922",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passages 1, 3, and 4 state a birth in 1875 but death in 1922, not 1921. This directly contradicts the fact's death year and lifespan. Passage 3 says she lived until 1922 in Lausanne, and passage 4 gives 1875–1922.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-208": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passage 1 directly states acting chairman Green B. Raum, supporting the fact. Passage 6 says George Frisbie Hoar was temporary and later permanent chairman, which does not directly conflict because ac"
+      ]
+    },
+    "dev-181": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "second check scored 0.05: Passages identify Donnie Anderson, formerly Donald, as executive minister of the Rhode Island Council of Churches from 2007 to 2020, covering the Ahlquist v. Cranston period, and state he resigned at "
+      ]
+    },
+    "dev-238": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: No passage states Howard Brown did or did not appear on Hypothetical, nor lists a conflicting guest roster for 2021. Passages discuss the show's origins and 2020 guests, and separate people named Brow"
+      ]
+    },
+    "dev-239": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: No passage mentions Howard Brown (Halifax Bank), his television appearance, or its date. Passage 6 describes Hypothetical (TV series) generally but gives no episode dates or guests, so it neither conf"
+      ]
+    },
+    "dev-153": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Traité théorique et pratique de l'art de bâtir by Jean-Baptiste Rondelet was published from 1802 to 1817.",
+      "quoteB": "Rondelet published a treatise on architecture between 1805 and 1816.",
+      "question": "When was Rondelet's treatise on architecture published?",
+      "answerA": "from 1802 to 1817",
+      "answerB": "between 1805 and 1816",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 supports 1802-1817. Passage 2 states Rondelet published his treatise on architecture between 1805 and 1816, which gives a different publication period for the same treatise and cannot both be correct.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-202": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Red Fife, a type of wheat developed in Canada at the beginning of the twentieth century, could be seeded in the fall.",
+      "quoteB": "Red Fife soon became the standard variety of \"hard spring\" wheat in North America and by the end of the 19th century was widely considered as the world's best spring wheat because of its resistance to rust, early maturing, high productivity and excellent milling and baking qualities.",
+      "question": "When could Red Fife wheat be seeded?",
+      "answerA": "in the fall",
+      "answerB": "\"hard spring\"",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.65,
+      "explanation": "Passage 1 calls Red Fife a hard spring wheat, which is planted in spring rather than fall. That directly conflicts with the claim it could be seeded in fall. Other passages give no seeding season.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-247": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.08: No passage states who heads ASTI. Passage 6 lists Jaf Shah as Executive Director and The Princess Royal as Patron, but Executive Director is not the same role as head, and listing key people does not "
+      ]
+    },
+    "dev-203": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Red Fife, a type of wheat developed in Canada at the beginning of the twentieth century, could sprout in the early spring.",
+      "quoteB": "Red Fife was first grown in 1842 by David Fife, a farmer in Otonabee Township in Peterborough County, Upper Canada, who had been sent Halychanka seed by a friend in Scotland.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 3 agrees Red Fife could sprout in early spring, but passages 1, 2, 4 and 5 place Red Fife decades earlier: grown in 1842, dominant from mid-1800s, and replaced in early 1900s. That directly conflicts with development at the beginning of the twentieth century.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When was Red Fife first grown?",
+        "answerA": "the twentieth century",
+        "answerB": "1842"
+      },
+      "misses": []
+    },
+    "dev-262": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: No passage directly states niobium decreases steel weldability. Passages discuss niobium strengthening steel, HSLA properties, Inconel weldability concerns, and knifeline corrosion in niobium-stabiliz"
+      ]
+    },
+    "dev-204": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "\"Red Fife, developed at the beginning of the twentieth century in Canada, ripened a week and a half sooner than other spring wheat varieties available at that time.\"",
+      "quoteB": "Red Fife was first grown in 1842 by David Fife, a farmer in Otonabee Township in Peterborough County, Upper Canada, who had been sent Halychanka seed by a friend in Scotland.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.9,
+      "explanation": "Passage 2 states Red Fife was first grown in 1842, while the fact claims it was developed at the beginning of the twentieth century. These timelines directly conflict. Passage 5 matches the ripening claim but also places Red Fife among varieties developed at the beginning of the 20th century.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When was Red Fife first grown?",
+        "answerA": "twentieth century",
+        "answerB": "1842"
+      },
+      "misses": []
+    },
+    "dev-246": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 4,
+      "quoteA": "From July 1874, the newspaper \"The Far East,\" which covered the history, arts, and customs of Japan, was published in Shanghai.",
+      "quoteB": "From 1876, The Far East was published in Shanghai, where J. R. Black had settled.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 5 states The Far East was published in Shanghai from 1876, after Black settled there. This directly contradicts the fact's July 1874 start for Shanghai publication, while passage 2 also places its publication in Yokohama.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When was The Far East published in Shanghai?",
+        "answerA": "July 1874",
+        "answerB": "1876"
+      },
+      "misses": []
+    },
+    "dev-269": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passages describe the 11 herbs and spices recipe as a trade secret and say it is not patented. None directly states it is not trademarked, and trade secret status does not explicitly contradict tradem"
+      ]
+    },
+    "dev-248": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "In 1860, twelve farms on the land at Bradgate, owned by George Grey, 7th Earl of Stamford, were submerged to form Cropston Reservoir.",
+      "quoteB": "Cropston Reservoir was constructed in the south-east corner of the park in 1871, submerging the Head Keeper's house and a substantial area of former parkland.",
+      "question": "When was Cropston Reservoir constructed?",
+      "answerA": "1860",
+      "answerB": "1871",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passage 4 dates Cropston Reservoir construction to 1871, while passages 1 and 2 place purchase in 1867, completion in 1870 and opening in 1871. A reservoir formed in 1860 cannot also have been constructed in 1871, so the dates directly conflict.",
+      "inconsistencyType": "Temporal",
+      "misses": []
+    },
+    "dev-263": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 4,
+      "quoteA": "The Ferrari 250 GT Lusso was produced from 1963 to 1964.",
+      "quoteB": "The Ferrari 250 GT Berlinetta Lusso is a GT car which was manufactured by Italian automaker Ferrari from 1962 to 1964.",
+      "question": "When was the Ferrari 250 GT Lusso produced?",
+      "answerA": "1963 to 1964",
+      "answerB": "1962 to 1964",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passages 1, 2, 3, and 5 give production starting in 1962, ending 1964. This directly contradicts the fact's 1963 start year; both cannot be true about the same production period.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-270": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Rhinolophus has about 106 species.",
+      "quoteB": "The family Rhinolophidae consists of a single genus, Rhinolophus, containing 92 species.",
+      "question": "How many species does Rhinolophus contain?",
+      "answerA": "about 106",
+      "answerB": "92 species",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passages 1 and 2 both state Rhinolophus contains 92 species, directly contradicting about 106 species. This is the same genus and same kind of total, not a member figure, missing detail, or different subject.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-284": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "An East German boundary stone has the letters \"DDR\" carved on the western-facing edge.",
+      "quoteB": "It was marked by granite border stones (Grenzsteine), 20 centimetres (7.9 in) square with a + carved on the top and the letters \"DDR\" on the east-facing edge.",
+      "question": "Which edge of a border stone had DDR carved?",
+      "answerA": "western-facing edge",
+      "answerB": "east-facing edge",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.97,
+      "explanation": "Passage 3 describes the same granite border stones and says DDR was on the east-facing edge, directly contradicting the fact's western-facing edge. Other passages do not address the stone's edge orientation.",
+      "inconsistencyType": "Spatial",
+      "misses": []
+    },
+    "dev-255": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "HMS Endymion was commanded by Captain James Gambier in 1781.",
+      "quoteB": "The ship was recommissioned by Captain Edward Smith in October 1781 and sailed to join the Leeward Islands Station on 11 February the following year.",
+      "question": "Who commanded HMS Endymion in 1781?",
+      "answerA": "James Gambier",
+      "answerB": "Edward Smith",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 shows Carteret commanded Endymion until it was paid off in July 1781, and passage 2 states it was recommissioned by Captain Edward Smith in October 1781. This directly conflicts with Gambier commanding it in 1781.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
+    },
+    "dev-288": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 4,
+      "quoteA": "Tea originally came from the colony of Macau.",
+      "quoteB": "Yunnan province has also been identified as \"the birthplace of tea...the first area where humans figured out that eating tea leaves or brewing a cup could be pleasant.\"",
+      "question": "Where did tea originally come from?",
+      "answerA": "colony of Macau",
+      "answerB": "Yunnan province",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 5 states Yunnan province was the birthplace of tea and tea drinking began there in the 2nd millennium BC, directly contradicting the claim that tea originally came from Macau. Other passages only discuss Macau as a trade post, not the origin.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
+    },
+    "dev-289": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Seongnam Ilhwa Chunma won 7 league titles, 2 FA Cups, 3 League Cups, and 2 AFC Champions League titles.",
+      "quoteB": "Founded in 1989 as Ilhwa Chunma Football Club, the club has won seven national league titles, three FA Cups, three League Cups, and two AFC Champions League titles.",
+      "question": "How many FA Cups did Seongnam Ilhwa Chunma win?",
+      "answerA": "2 FA Cups",
+      "answerB": "three FA Cups",
+      "shareable": true,
+      "problems": [],
+      "confidence": 1,
+      "explanation": "Passage 1 states the same club won seven league titles, three League Cups and two AFC Champions League titles, matching the fact except for FA Cups. It says three FA Cups, directly contradicting the fact's 2 FA Cups.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-298": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: Passage 4 directly states city courts in New York state handle mostly the same types of cases but are not justice courts, matching the fact. No passage contradicts this; others describe jurisdiction w"
+      ]
+    },
+    "dev-299": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: No passage gives a number of High Valyrian learners or sign-ups. Passage 6 only gives course construction and release dates, which do not contradict the 2017-2020 sign-up figure. Other passages concer"
+      ]
+    },
+    "dev-295": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "The poem \"The Vanity of Human Wishes\" was written in 1749.",
+      "quoteB": "It was written in late 1748 and published in 1749 (see 1749 in poetry).",
+      "question": "When was \"The Vanity of Human Wishes\" written?",
+      "answerA": "in 1749",
+      "answerB": "in late 1748",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 directly dates the writing to late 1748, distinct from its 1749 publication, contradicting the claim it was written in 1749. Other passages give 1749 publication but do not support writing in 1749.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-291": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "In 2007, Davenport and Rock Island won the title of \"most livable small city\" from the National Council of Mayors.",
+      "quoteB": "Davenport (along with neighboring Rock Island, Illinois) won the \"2007 City Livability Award\" in the small-city category from the U.S. Conference of Mayors.",
+      "question": "Who gave Davenport and Rock Island the 2007 livability award?",
+      "answerA": "National Council of Mayors",
+      "answerB": "U.S. Conference of Mayors",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passages 1 and 2 describe the same 2007 small-city livability award for Davenport and Rock Island, but attribute it to the U.S. Conference of Mayors, not the National Council of Mayors. The awarding organization therefore differs directly.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
+    },
+    "dev-307": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passage 1 explicitly states rods and furlongs remained unchanged when the shorter foot was adopted, only feet per furlong changed. Passage 2 likewise retains the rod, and furlong is 40 rods, so its ph"
+      ]
+    },
+    "dev-280": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Between 1740 and 1756, Gohad occupied Gwalior Fort.",
+      "quoteB": "* Scindia Dynasty (mid 18th century; 1740–1948\\)",
+      "question": "Who owned Gwalior Fort in 1740?",
+      "answerA": "Gohad",
+      "answerB": "Scindia Dynasty",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.8,
+      "explanation": "Passage 4's owner list gives Scindia Dynasty control from 1740 to 1948, directly conflicting with Gohad occupying the fort beginning in 1740. Other passages support Gohad holding it until 1755-1756, but not its ownership from 1740.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-297": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "Block prints produced between 1400 and 1450 were all religious in nature.",
+      "quoteB": "When paper became relatively easily available, around 1400, the technique transferred very quickly to small woodcut religious images and playing cards printed on paper.",
+      "question": "Were block prints produced between 1400 and 1450 all religious?",
+      "answerA": "all religious in nature",
+      "answerB": "playing cards",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 6 states that around 1400 the technique transferred to small woodcut religious images and playing cards printed on paper. Playing cards are not religious, so they cannot both be true for that period.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-311": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: Passage 1 says nearly 10% of South Dakota is Native American, with higher shares west of the Missouri River, consistent with a large portion. Other passages give smaller Native American percentages fo"
+      ]
+    },
+    "dev-312": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passage 1 notes Sadlermiut show a closer genetic profile to paleo-Eskimo groups and lists Dorset descent as one theory, alongside Thule and mixed theories, but does not state genetic testing refutes D"
+      ]
+    },
+    "dev-300": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "The German L 33 came down almost intact in Yorkshire on 24 September 1916.",
+      "quoteB": "Despite the efforts of the crew, L33 was forced to the ground at around 1:15 a.m. in a field close to New Hall Cottages, Little Wigborough.",
+      "question": "Where did L33 come down?",
+      "answerA": "Yorkshire",
+      "answerB": "Little Wigborough",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 locates L33's forced landing at Little Wigborough, not Yorkshire, and says it was set alight, contradicting descent in Yorkshire almost intact. Passage 2 confirms Little Wigborough; passage 5 only says English soil and nearly intact.",
+      "inconsistencyType": "Spatial",
+      "misses": []
+    },
+    "dev-322": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passages 1, 2, 3, 5 and 6 give around or about 5,000, or 5,000 prisoners aboard. That is a rounded approximate figure, which per instructions is not a direct conflict with an exact 4,500 figure. No pa"
+      ]
+    },
+    "dev-324": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passages 1 and 2 place Gutenberg and his collaboration with Richter at California Institute of Technology and describe the Seismological Laboratory transferred from Carnegie to Caltech. They do not st"
+      ]
+    },
+    "dev-318": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "second check scored 0.15: Passage 1 lists several Hebrew terms for sin (het, avon, pesha, resha), but having several words does not contradict one word having the four senses stated. Other passages discuss sin offerings or exa"
+      ]
+    },
+    "dev-306": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "The tomb at Hashihaka measures about a hundred paces in diameter.",
+      "quoteB": "On the other hand, the size of the posterior circle of the Hashihaka Kofun, which is about 160m in diameter, may not match the description of Himiko's tomb in the Wajinden.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.85,
+      "explanation": "Passage 6 states the Hashihaka posterior circle is about 160m in diameter, while interpreting the hundred-paces description as about 30m and concluding Hashihaka is too big. Passage 4 also gives about 150m for the rear diameter. Thus the passage directly contradicts a hundred-paces diameter for Hashihaka.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "How wide is the Hashihaka tomb in diameter?",
+        "answerA": "about a hundred paces",
+        "answerB": "about 160m"
+      },
+      "misses": []
+    },
+    "dev-331": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0: Passage 1 directly states the series lasted only seven episodes, matching the fact. Other passages concern the different show Dice (TV series) or list only five episodes without stating a total, so th"
+      ]
+    },
+    "dev-317": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Dorothy Fischer was one of the patients and lived for over thirteen years.",
+      "quoteB": "She survived for twelve and a half years after the operation and was held up by Barnard as proof that heart transplants were a viable long-term option in spite of the body's rejection of foreign tissue.",
+      "question": "How long did Dorothy Fischer survive after her transplant?",
+      "answerA": "over thirteen years",
+      "answerB": "twelve and a half",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 gives Dorothy Fischer's post-transplant survival as twelve and a half years, directly contradicting the claim she lived over thirteen years. Other passages concern different recipients.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-356": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passages 1 and 2 state Moruya is about 305 km (190 mi) south of Sydney. 300 km is a rounded form of 305 km, not a direct contradiction. No passage gives a materially different distance."
+      ]
+    },
+    "dev-323": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "The Baixa de Cassanje revolt was not directly related to calls for independence.",
+      "quoteB": "Workers employed by Cotonang, a Portuguese-Belgian cotton plantation company, revolted on January 3, 1961 calling on the Portuguese to improve their working rights and leave Angola.",
+      "question": "Was the revolt related to calls for independence?",
+      "answerA": "not directly related",
+      "answerB": "leave Angola",
+      "shareable": true,
+      "problems": [],
       "confidence": 0.7,
-      "explanation": "The claim says the MTLD was a renamed Etoile Nord-Africaine, while the other passage says it was newly created to replace the PPA, giving incompatible predecessor organizations.",
-      "inconsistencyType": "NamedEntity"
+      "explanation": "Passage 4 states the revolting workers called on the Portuguese to leave Angola, directly linking the revolt to independence demands. This contradicts the claim it was not directly related to such calls, unlike other passages merely calling it a trigger for war.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-326": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Dutch Ceylon was a Dutch colony from 1656 to 1796.",
+      "quoteB": "Dutch Ceylon existed from 1640 until 1796.",
+      "question": "When did Dutch Ceylon start?",
+      "answerA": "1656",
+      "answerB": "1640",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passages 1-4 state Dutch Ceylon began in 1640, not 1656, while agreeing it ended in 1796. Passage 4 explicitly says it existed from 1640 until 1796, directly conflicting on the start year.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-359": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passage 1 lists service frequency as Bi-Weekly and Passage 2 lists departures Monday and Thursday from Bilaspur and Tuesday and Saturday from New Delhi, which aligns with running twice in a week rathe"
+      ]
+    },
+    "dev-321": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Queen Catherine introduced marmalade to the English.",
+      "quoteB": "In 1524, Henry VIII received a \"box of marmalade\" from Mr Hull of Exeter.",
+      "question": "Who first introduced marmalade to the English?",
+      "answerA": "Queen Catherine",
+      "answerB": "Mr Hull",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 3 records marmalade in England in 1524 and 1530, long before Catherine of Braganza arrived in 1662. If marmalade was already being received and served in England decades earlier, she cannot have introduced it to the English.",
+      "inconsistencyType": "Temporal",
+      "misses": []
+    },
+    "dev-333": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "IAST has been the academic standard since 1888.",
+      "quoteB": "It is based on a standard established by the Congress of Orientalists at Athens in 1912.",
+      "question": "When was the standard behind IAST established?",
+      "answerA": "1888",
+      "answerB": "1912",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passage 4 calls IAST the academic standard but says it is based on a standard established in 1912, not 1888. Passage 2 likewise dates formalisation to 1894. Both directly contradict an 1888 origin for the academic standard.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-362": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "The Saffarids made Nishapur their capital.",
+      "quoteB": "The Saffarid capital was Zaranj (now in Afghanistan).",
+      "question": "What was the Saffarid capital?",
+      "answerA": "Nishapur",
+      "answerB": "Zaranj",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passages 4, 5 and 6 state the Saffarid capital was Zaranj, used as their base for expansion. This directly conflicts with Nishapur being their capital; both cannot be the capital city.",
+      "inconsistencyType": "NamedEntity",
+      "misses": []
+    },
+    "dev-357": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Pangolins are habitual bipeds.",
+      "quoteB": "Furthermore, some exhibit a bipedal stance for some behavior, and may walk a few steps bipedally.",
+      "question": "Do pangolins habitually walk bipedally?",
+      "answerA": "habitual bipeds",
+      "answerB": "a few steps",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "The fact claims pangolins habitually walk bipedally. Passage 4 says only some exhibit a bipedal stance for some behavior and may walk a few steps bipedally, implying bipedalism is occasional, not habitual. Passages 2 and 6 also describe quadrupedal walking as normal.",
+      "inconsistencyType": "Categorical",
+      "misses": []
+    },
+    "dev-360": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Governor Sánchez Vilella purchased the franchise of The People's Party (Partido del Pueblo).",
+      "quoteB": "The People's Party (PP) (Spanish: Partido del Pueblo, PP) was a political party in Puerto Rico, founded by Roberto Sánchez Vilella in 1968.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answer too long"
+      ],
+      "confidence": 0.75,
+      "explanation": "The fact says Sánchez Vilella purchased the People's Party franchise, implying acquiring an existing party. Passages instead say he created and founded that party, which conflicts with purchasing it rather than founding it.",
+      "inconsistencyType": "Definition",
+      "draft": {
+        "question": "How did Sánchez Vilella obtain the People's Party?",
+        "answerA": "purchased the franchise",
+        "answerB": "founded by Roberto Sánchez Vilella"
+      },
+      "misses": []
+    },
+    "dev-361": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "At Artemisium, large storms destroyed ships from the Greek side.",
+      "quoteB": "The stormy winds and huge waves did not harm the Athenian ships.",
+      "question": "Did storms at Artemisium destroy Greek ships?",
+      "answerA": "the Greek side",
+      "answerB": "the Athenian ships",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 says the storm cost Persians ships but did not harm Athenian ships, who were Greek. Passages 4 and 5 also say storms wrecked the Persian detachment. This directly conflicts with storms destroying Greek ships.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-372": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passage 1 gives c. 40 Ma for the India-Asia collision completing Tethys closure, broadly consistent in timing and plate with about 50 million years ago. Passage 6 describes later Miocene closure of At"
+      ]
+    },
+    "dev-373": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "Bori Sanctuary covers an area of 518.00 km².",
+      "quoteB": "The sanctuary covers an area of 646 km2 (249 sq mi), located in the northern foothills of the Satpura Range.",
+      "question": "What area does Bori Wildlife Sanctuary cover?",
+      "answerA": "518.00 km²",
+      "answerB": "646 km2",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 6 directly states Bori Wildlife Sanctuary covers 646 km2, conflicting with the fact's 518.00 km² for the same sanctuary. Other passages concern different Bor sanctuary.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-368": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "\"Dil To Pagal Hai\" was the highest-grossing film of the year in India.",
+      "quoteB": "It is the 2nd-highest-grossing film of 1997 in India after Border which grossed ₹39.45 crore (US$10.86 million) nett.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "one answer contains the other"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 4 directly ranks Dil To Pagal Hai in India in 1997 and places Border ahead of it, contradicting the claim it was highest-grossing that year in India. Passages 1 and 3 likewise name Border as the top Hindi film domestically in 1997.",
+      "inconsistencyType": "Other",
+      "draft": {
+        "question": "Was Dil To Pagal Hai highest-grossing in India in 1997?",
+        "answerA": "highest-grossing film",
+        "answerB": "2nd-highest-grossing film"
+      },
+      "misses": []
+    },
+    "dev-375": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Prior to this incident, Garvey had never expressed antisemitic sentiment.",
+      "quoteB": "At the same time, Garvey regularly criticized Jews in his columns in his newspaper Negro World for allegedly trying to destroy the Black population of America.",
+      "question": "Did Marcus Garvey express antisemitic sentiment before the incident?",
+      "answerA": "never",
+      "answerB": "regularly criticized Jews",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.8,
+      "explanation": "Passage 1 states Garvey regularly criticized Jews in his Negro World columns for allegedly trying to destroy the Black population of America. That is an expression of antisemitic sentiment, contradicting the claim he had never expressed any prior to the incident.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-376": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Ireland West Airport is 86 km from Galway.",
+      "quoteB": "Galway is 89 km (55 mi) away and Dublin is 220 km (140 mi) from the airport.",
+      "question": "How far is Ireland West Airport from Galway?",
+      "answerA": "86 km",
+      "answerB": "89 km",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 1 directly states the distance from Ireland West Airport to Galway as 89 km, while the fact states 86 km. Both give specific distances for the same airport-city pair, so they cannot both be correct.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-386": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "On 18 January 1650, Mazarin had Condé arrested.",
+      "quoteB": "On 14 January 1650, Cardinal Mazarin, having come to an understanding with Monsieur Gondi and Madame de Chevreuse, suddenly arrested Condé, Conti, and Longueville.",
+      "question": "When did Mazarin arrest Condé?",
+      "answerA": "18 January 1650",
+      "answerB": "14 January 1650",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passages 2 and 3 directly give the arrest date as 14 January 1650, not 18 January. Passage 1 confirms a January 1650 arrest without an exact day, so the specific date in the fact conflicts with passages 2 and 3.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-393": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "\"Chat en poche\" was produced in 1888.",
+      "quoteB": "Chat en poche is a comedy in three acts by Georges Feydeau which was performed for the first time on the 19 September 1892 at the Théâtre Déjazet.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers at different detail"
+      ],
+      "confidence": 1,
+      "explanation": "Passage 1 states Chat en poche was performed for the first time on 19 September 1892, directly contradicting production in 1888. Passage 3 also dates it to 1892. The 1888 date cannot be the first production date.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "When was Chat en poche first performed?",
+        "answerA": "1888",
+        "answerB": "19 September 1892"
+      },
+      "misses": []
+    },
+    "dev-374": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.02: Passages mention Liberty Bell replicas, tours, and celebrations, but none state how Chicago and San Francisco obtained the bell or address children's petitions. Passage 6 describes the 1915 tour witho"
+      ]
+    },
+    "dev-407": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.1: Passage 6 gives Christians at 3.50% but for Coimbatore district, not the city of Coimbatore in the fact. A city and its district are different places, so the figures can both be true. Passages 1-2 onl"
+      ]
+    },
+    "dev-395": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "second check scored 0.15: Passages show SMRT was listed and described as a 'private state-owned company', and SBS Transit is 75% owned by listed ComfortDelGro. State ownership or subsidiary status does not directly contradict "
+      ]
+    },
+    "dev-385": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Bovidae includes 143 extant species.",
+      "quoteB": "Bovidae comprises 144 extant species, divided into 52 genera.",
+      "question": "How many extant species does Bovidae include?",
+      "answerA": "143 extant species",
+      "answerB": "144 extant species",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 2 states Bovidae comprises 144 extant species, directly contradicting the fact's count of 143 extant species for the same family. Passages 5 and 6 also give 146, reinforcing the conflict.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-378": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "The keep of the Château de Vincennes was restored in the 1860s.",
+      "quoteB": "The keep of the château was given landmark status in 1913, though restoration did not begin until after the First World War.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 4 directly addresses the keep's restoration timing, stating landmark status in 1913 and restoration only after the First World War. This contradicts restoration in the 1860s, though both refer to the same keep and restoration event.",
+      "inconsistencyType": "Temporal",
+      "draft": {
+        "question": "When was restoration of the keep begun?",
+        "answerA": "the 1860s",
+        "answerB": "First World War"
+      },
+      "misses": []
+    },
+    "dev-401": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "B.K.S. Iyengar was a pupil of Krishnamacharya from 1933.",
+      "quoteB": "In 1934, B. K. S. Iyengar's brother-in-law, the yogi Sri Tirumalai Krishnamacharya, asked him to come to Mysore, so as to improve his health through the practice of yoga asanas.",
+      "question": "When did Iyengar start learning yoga from Krishnamacharya?",
+      "answerA": "from 1933",
+      "answerB": "In 1934",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "The fact dates Iyengar's pupilage under Krishnamacharya to 1933. Passages 4 and 5 date his being asked to Mysore and encouraged to learn yoga to 1934, directly conflicting on the start year for the same relationship.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-410": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "The four lumbricals are inserted on the medial margins of the proximal phalanges.",
+      "quoteB": "The muscles end in tendons, which pass forward on the medial sides of the four lesser toes, and are inserted into the expansions of the tendons of the extensor digitorum longus muscle on the dorsal surfaces of the proximal phalanges.",
+      "question": "Where on the proximal phalanges are the four lumbricals inserted?",
+      "answerA": "medial margins",
+      "answerB": "dorsal surfaces",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.75,
+      "explanation": "Passage 2 describes the same four foot lumbricals as inserted into extensor expansions on the dorsal surfaces of the proximal phalanges, not on their medial margins. This gives a different anatomical insertion site for the same muscles, so both statements cannot be correct.",
+      "inconsistencyType": "Spatial",
+      "misses": []
+    },
+    "dev-414": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 4,
+      "quoteA": "NASA launched STEREO on 25 October 2006.",
+      "quoteB": "It consists in two nearly identical spacecraft, launched on October 26, 2006.",
+      "question": "When did NASA launch STEREO?",
+      "answerA": "25 October 2006",
+      "answerB": "October 26, 2006",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Most passages agree STEREO launched in 2006. Passage 5 gives a specific conflicting date, 26 October 2006, rather than 25 October 2006. Both cannot be the launch date of the same mission, so this is a direct conflict.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-412": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Shō Kei died in 1751.",
+      "quoteB": "Shō Kei (尚 敬, August 3, 1700 – March 14, 1752) was king of the Ryukyu Kingdom from 1713 to 1752.",
+      "question": "When did Shō Kei die?",
+      "answerA": "1751",
+      "answerB": "1752",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 3 gives Shō Kei's lifespan ending March 14, 1752, and reign 1713 to 1752. Passage 6 also lists Died March 14, 1752. This directly contradicts dying in 1751; both cannot be true.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-425": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: Passage 1 directly supports the fact, stating all charges in the Trial of the Twenty-One are considered fabricated. Passage 6 only reports Yaroslavsky's contemporary claim that charges were proven, no"
+      ]
+    },
+    "dev-402": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "The Northwest Aroostook unorganized territory has an area of 2,668 square miles (6,910 km²).",
+      "quoteB": "According to the United States Census Bureau, the unorganized territory has a total area of 2,669.2 square miles (6,913.2 km2), of which 2,629.4 square miles (6,810.1 km2) is land and 39.8 square miles (103.2 km2), or 1.49%, is water.",
+      "question": "What is the total area of Northwest Aroostook?",
+      "answerA": "2,668 square miles",
+      "answerB": "2,669.2 square miles",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passage 1 agrees with 2,668 square miles, but passages 2 and 3 give the territory's total area as 2,669.2 square miles (6,913.2 km2). These are different total-area figures for the same territory, so both cannot be correct.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-427": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.05: Passage 1 describes Edith, a young Jewish prisoner, but does not mention an escape attempt, which is missing information rather than a contradiction. Passage 6 explicitly mentions Terese trying to esc"
+      ]
+    },
+    "dev-420": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Block books appeared in Germany around ca. 1400.",
+      "quoteB": "There is still some controversy among scholars as to whether their introduction preceded or, the majority view, followed the introduction of movable type, with the range of estimated dates being between about 1440–1460.",
+      "question": "When did block books appear in Germany?",
+      "answerA": "around ca. 1400",
+      "answerB": "between about 1440–1460",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passage 1 dates block-book introduction to about 1440-1460, and other passages place them in the mid-to-late 15th century. That directly contradicts appearance around 1400, which is a different half-century, not a rounding difference.",
+      "inconsistencyType": "Temporal",
+      "misses": []
+    },
+    "dev-432": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "The estimated numerical strength of the Venezuelan Marine Corps is approximately 8,000 men and women.",
+      "quoteB": "Headquartered in Meseta de Mamo, Vargas, the estimated numerical strength of this unit is of approx. 11,000 men and women.",
+      "question": "What is the estimated strength of the Venezuelan Marine Corps?",
+      "answerA": "8,000 men and women",
+      "answerB": "11,000 men and women",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 1 directly states the same estimated strength for the same unit as approximately 11,000 men and women, contradicting the fact's approximately 8,000. Passage 2 also lists size as 11,000.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-431": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "The Handy Writers' Colony dissolved after a few years.",
+      "quoteB": "The Handy Writers' Colony, often called simply the Handy Colony or The Colony, was a writers' colony located in Marshall, Illinois, which operated from 1950–1964.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.7,
+      "explanation": "The fact says the Colony dissolved after a few years (founded 1950). Passage 2 states it operated from 1950-1964, a 14-year span, and passage 3 says it dissolved with Lowney Handy's death in 1964. Fourteen years directly contradicts 'a few years.'",
+      "inconsistencyType": "Definition",
+      "draft": {
+        "question": "How long did the Handy Writers' Colony operate?",
+        "answerA": "after a few years",
+        "answerB": "1950–1964"
+      },
+      "misses": []
+    },
+    "dev-433": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 5,
+      "quoteA": "The summit of Mount Everest is made of unmetamorphosed marine Ordovician limestone.",
+      "quoteB": "The Cenozoic collision of India with Asia subsequently deformed and metamorphosed these strata as it thrust them southward and upward.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answer too long",
+        "question gives away an answer"
+      ],
+      "confidence": 0.7,
+      "explanation": "Passage 2 supports Ordovician marine limestone to the summit but does not address metamorphism. Passage 6 says the Qomolangma strata, which extend to the summit, were deformed and metamorphosed by the collision, directly contradicting unmetamorphosed.",
+      "inconsistencyType": "Categorical",
+      "draft": {
+        "question": "Is the Everest summit limestone metamorphosed or unmetamorphosed?",
+        "answerA": "unmetamorphosed marine Ordovician limestone",
+        "answerB": "metamorphosed"
+      },
+      "misses": []
+    },
+    "dev-434": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Sheep's milk contains about 4.7% lactose.",
+      "quoteB": "Sheep milk contains 4.8% lactose, which may affect those who are intolerant.",
+      "question": "What percentage of lactose is in sheep's milk?",
+      "answerA": "4.7%",
+      "answerB": "4.8%",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.85,
+      "explanation": "Passages 1 and 2 state sheep milk contains 4.8% lactose, directly contradicting the 4.7% figure for the same substance. Passages 3 and 4 give 5.1g per 100g, also differing. The 4.8% statement is the clearest direct numerical conflict.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-442": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "Horst Dassler died on 9 April 1987.",
+      "quoteB": "Horst Dassler died on 10 April 1987 from complications due to cancer.",
+      "question": "When did Horst Dassler die?",
+      "answerA": "9 April 1987",
+      "answerB": "10 April 1987",
+      "shareable": true,
+      "problems": [],
+      "confidence": 1,
+      "explanation": "The fact gives Horst Dassler's death date as 9 April 1987. Passage 3 explicitly states he died on 10 April 1987, and passages 2 and 6 give the same 10 April date. These cannot both be true for the same death date.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-437": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "Mainz Central Station is one of the busiest 21 stations in Germany.",
+      "quoteB": "| 21 | **Leipzig Hbf** | 49\\.3 | 21 | Leipzig | Sa",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answers are different kinds"
+      ],
+      "confidence": 0.85,
+      "explanation": "Passage 2 lists ranks 1 to 21 for Germany's busiest stations, with Leipzig Hbf ranked 21st. Mainz Hbf does not appear anywhere in that top-21 ranking, directly contradicting the claim that it is one of the busiest 21.",
+      "inconsistencyType": "Numerical",
+      "draft": {
+        "question": "Is Mainz Central Station among Germany's 21 busiest stations?",
+        "answerA": "busiest 21 stations",
+        "answerB": "Leipzig Hbf"
+      },
+      "misses": []
+    },
+    "dev-449": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "The division of plants into dicotyledons and monocotyledons is used in taxonomy today.",
+      "quoteB": "No longer could the angiosperms be simply divided into monocotyledons and dicotyledons;",
+      "question": "Are angiosperms simply divided into monocotyledons and dicotyledons today?",
+      "answerA": "is used",
+      "answerB": "No longer could",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 2 directly states angiosperms can no longer be simply divided into monocotyledons and dicotyledons, and passage 6 says the traditional division disappeared. This contradicts the claim that this division is used in taxonomy today.",
+      "inconsistencyType": "Other",
+      "misses": []
+    },
+    "dev-451": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Editions 3 to 6 of \"An Essay on the Principle of Population\" were published in 1806, 1807, 1816, and 1826 with relatively minor changes from the second edition.",
+      "quoteB": "1806, 1807, 1817 and 1826: editions 3–6, with relatively minor changes from the second edition.",
+      "question": "When was the fifth edition published?",
+      "answerA": "1816",
+      "answerB": "1817",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passages 1 and 3 list editions 3-6 as 1806, 1807, 1817 and 1826, not 1816. The third date directly conflicts: 1816 in the fact versus 1817 in the passages, so both cannot be true.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-446": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 1,
+      "quoteA": "The Krishna River is a closed river basin.",
+      "quoteB": "It originates near Mahabaleshwar in Maharashtra and runs for a distance of 303 km in Maharashtra, 480 km through the breadth of North Karnataka and the rest of its 1300 km journey in Telangana and Andhra Pradesh before it empties into the Bay of Bengal.",
+      "question": "Does the Krishna River empty into the sea?",
+      "answerA": "closed",
+      "answerB": "Bay of Bengal",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "A closed river basin has no outlet to the sea, while passage 2 states the Krishna River empties into the Bay of Bengal after flowing through Maharashtra, Karnataka, Telangana and Andhra Pradesh. An open outlet to the sea directly contradicts a closed basin.",
+      "inconsistencyType": "Definition",
+      "misses": []
+    },
+    "dev-448": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "quote not word for word in passage: Zemships: Boat for 100 passengers, 25.56 m long, 5.2 m wide, electric motor 100 kW, a hydrogen storage tank 350 bars, wi"
+      ]
+    },
+    "dev-456": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 4,
+      "quoteA": "On November 25, 1947, the House of Representatives approved citations of contempt for the Hollywood Ten.",
+      "quoteB": "On November 24, the House of Representatives voted 346 to 17 to approve citations against the Hollywood Ten for contempt of Congress.",
+      "question": "When did the House approve citations against the Hollywood Ten?",
+      "answerA": "November 25, 1947,",
+      "answerB": "November 24,",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.95,
+      "explanation": "Passage 5 directly gives a different date for the same House vote approving contempt citations against the Hollywood Ten: November 24, not November 25, 1947. Both cannot be true for that vote.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-439": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "In Singapore and Taipei, women have more leadership jobs.",
+      "quoteB": "Thirdly, Singapore's female managers are still fewer in number despite their rising educational level and attainments when compared to male managers.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "question gives away an answer"
+      ],
+      "confidence": 0.85,
+      "explanation": "Passage 4 directly addresses female managers in Singapore and states they are fewer than male managers, contradicting the claim that women have more leadership jobs in Singapore. Other passages provide supportive or neutral context but do not directly conflict.",
+      "inconsistencyType": "Definition",
+      "draft": {
+        "question": "Do Singapore women have more leadership jobs than men?",
+        "answerA": "women have more",
+        "answerB": "still fewer in number"
+      },
+      "misses": []
+    },
+    "dev-474": {
+      "found": false,
+      "split": "tune",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.08: Passages place Pilcher's documented flights in 1895-1897 and Montgomery's in the 1880s, but none state Pilcher made no flights in the 1880s or that his flights were dissimilar. Missing information abo"
+      ]
+    },
+    "dev-475": {
+      "found": false,
+      "split": "holdout",
+      "shareable": false,
+      "problems": [
+        "Ember did not confirm a quoted contradiction"
+      ],
+      "misses": [
+        "Ember scored 0.15: Passage 1 says quilts began to appear in households in the 11th to 13th centuries, and passage 2 says European quilting goes back at least to Medieval times. Neither directly contradicts a fifth-centu"
+      ]
+    },
+    "dev-471": {
+      "found": true,
+      "split": "holdout",
+      "path": "ember",
+      "passageIndex": 3,
+      "quoteA": "Dayan Khan stationed 30,000 cavalry on Ming territory.",
+      "quoteB": "He built forts in Xuanhua and Datong and stationed 15000 troops on Ming territory.",
+      "question": "How many troops did Dayan Khan station on Ming territory?",
+      "answerA": "30,000 cavalry",
+      "answerB": "15000 troops",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 4 describes Dayan Khan invading China in 1514 and 1517, building forts, and stationing troops on Ming territory. It gives 15000 troops, directly conflicting with the fact's 30,000 cavalry for the same stationing action.",
+      "inconsistencyType": "Numerical",
+      "misses": []
+    },
+    "dev-461": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 2,
+      "quoteA": "University of Gondar is in Gondar and was established in 2003.",
+      "quoteB": "Established as the Public Health College in 1954, it is located in Gondar, in Amhara Region of Ethiopia.",
+      "question": "When was the University of Gondar established?",
+      "answerA": "2003",
+      "answerB": "1954",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.9,
+      "explanation": "Passage 3 states the institution was established as the Public Health College in 1954 and only known by other names until 2003, while the fact claims establishment in 2003. Location in Gondar agrees, but the founding date directly conflicts.",
+      "inconsistencyType": "Definition",
+      "misses": []
+    },
+    "dev-476": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 0,
+      "quoteA": "Hearing and speech disabilities are the most commonly reported disabilities in China.",
+      "quoteB": "According to the China Disabled Persons' Federation, approximately 12.33 million (14.86%) people have visual disabilities, 20.04 million (24.16%) have a hearing disability, 1.27 million (1.53%) have a speech disability, 24.12 million (29.07%) have a physical disability, 5.54 million (6.68%) have an intellectual disability, 6.14 million (7.40%) have a developmental disability, and 13.52 million (16.30%) have multiple disabilities.",
+      "question": "",
+      "answerA": "",
+      "answerB": "",
+      "shareable": false,
+      "problems": [
+        "answer too long"
+      ],
+      "confidence": 0.95,
+      "explanation": "Passage 1 gives Federation counts: hearing 20.04 million, speech 1.27 million, total 21.31 million, while physical disability is 24.12 million (29.07%), the largest category. This directly contradicts hearing and speech being most common.",
+      "inconsistencyType": "Other",
+      "draft": {
+        "question": "What disability type is most common in China?",
+        "answerA": "Hearing and speech disabilities",
+        "answerB": "physical disability"
+      },
+      "misses": []
+    },
+    "dev-454": {
+      "found": true,
+      "split": "tune",
+      "path": "ember",
+      "passageIndex": 4,
+      "quoteA": "γ-Hydroxyvaleric acid (GHV) is a prodrug that metabolizes into GHB.",
+      "quoteB": "GHV (γ-hydroxyvaleric acid) – designer drug; analogue of GHB with similar effects",
+      "question": "Is γ-hydroxyvaleric acid a prodrug to GHB?",
+      "answerA": "is a prodrug",
+      "answerB": "analogue of GHB",
+      "shareable": true,
+      "problems": [],
+      "confidence": 0.65,
+      "explanation": "Passage 5 classifies GHV as an analogue of GHB, not its prodrug, and lists GVL as the prodrug to GHV. Passage 1 likewise places GHV parallel to GHB, with GVL as GHV's prodrug, contradicting GHV metabolizing into GHB.",
+      "inconsistencyType": "Categorical",
+      "misses": []
     }
   }
 }

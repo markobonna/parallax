@@ -17,12 +17,14 @@ function Side({
   big,
   lang,
   sectionUrl,
+  large,
 }: {
   tone: "red" | "cyan";
   title: string;
   big: string;
   lang?: string;
   sectionUrl: string;
+  large: boolean;
 }) {
   const red = tone === "red";
   return (
@@ -30,47 +32,143 @@ function Side({
       href={sectionUrl}
       target="_blank"
       rel="noreferrer"
-      className={`flex min-w-0 flex-col rounded-2xl p-5 transition hover:brightness-125 ${red ? "bg-ember/10" : "bg-cyan/10"}`}
+      title={`Open ${title} on Wikipedia`}
+      className={`flex min-w-0 flex-col rounded-xl transition hover:brightness-125 ${large ? "p-5" : "p-3"} ${red ? "bg-ember/10" : "bg-cyan/10"}`}
     >
       <span
-        className={`flex items-center gap-2 font-mono text-xs uppercase tracking-wider ${red ? "text-ember-soft" : "text-cyan-soft"}`}
+        className={`flex items-center gap-1.5 font-mono uppercase tracking-wider ${large ? "text-xs" : "text-[10px]"} ${red ? "text-ember-soft" : "text-cyan-soft"}`}
       >
         <span className="truncate">{title}</span>
         {lang && lang !== "en" && (
-          <span title={languageLabel(lang)} className="shrink-0 rounded border border-current px-1.5 py-0.5">
+          <span title={languageLabel(lang)} className="shrink-0 rounded border border-current px-1 py-0.5">
             {languageBadge(lang)}
           </span>
         )}
         <span className="ml-auto shrink-0">↗</span>
       </span>
-      <span className={`mt-2 font-serif text-5xl leading-none ${red ? "text-ember-soft" : "text-cyan"}`}>{big}</span>
+      <span
+        className={`mt-1.5 break-words font-serif leading-none ${large ? "text-5xl" : "text-3xl"} ${red ? "text-ember-soft" : "text-cyan"}`}
+      >
+        {big}
+      </span>
     </a>
   );
 }
 
-/** Shares the card's own page. Its preview image is the card itself. */
+/**
+ * A network's official logo from public/brands/<name>.png, as
+ * downloaded from its brand center. Falls back to the network's name.
+ */
+function BrandIcon({ name, label }: { name: string; label: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="text-xs font-bold">{label}</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- tiny static logo
+    <img
+      src={`/brands/${name}.png`}
+      alt=""
+      width={28}
+      height={28}
+      className="size-7 object-contain"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+/**
+ * The share button. Every option shares the card's own page, whose preview
+ * image is the card itself. No API: each network has a public share link.
+ * Instagram has none for websites, so on phones it goes through the phone's
+ * own share sheet, which lists Instagram when the app is installed.
+ */
 function ShareButton({ card, path }: { card: Contradiction; path: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const share = async () => {
-    const url = `${window.location.origin}${path}`;
-    const text = `${card.question} ${card.answerA} vs ${card.answerB}`;
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  // Instagram is reachable only through a phone's share sheet (no web link,
+  // no desktop app), so its button appears on touch devices only.
+  const [isPhone] = useState(
+    () =>
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse)").matches
+  );
+  const url = () => `${window.location.origin}${path}`;
+  const text = `${card.question} ${card.answerA} or ${card.answerB}? Wikipedia says both.`;
+  const enc = encodeURIComponent;
+  const go = (href: string) => {
+    window.open(href, "_blank", "noopener,noreferrer,width=600,height=640");
+    setOpen(false);
+  };
+  const native = async () => {
+    setOpen(false);
     try {
-      if (navigator.share) {
-        await navigator.share({ title: card.question, text, url });
-        return;
-      }
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setState("copied");
-    } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") return;
-      setState("failed");
+      await navigator.share({ title: card.question, text, url: url() });
+    } catch {
+      /* dismissed */
     }
-    setTimeout(() => setState("idle"), 2000);
+  };
+  const networks: { name: string; label: string; run: () => void }[] = [
+    { name: "threads", label: "Threads", run: () => go(`https://www.threads.com/intent/post?text=${enc(text)}&url=${enc(url())}`) },
+    { name: "facebook", label: "Facebook", run: () => go(`https://www.facebook.com/sharer/sharer.php?u=${enc(url())}`) },
+    ...(isPhone ? [{ name: "instagram", label: "Instagram", run: native }] : []),
+    { name: "whatsapp", label: "WhatsApp", run: () => go(`https://wa.me/?text=${enc(`${text} ${url()}`)}`) },
+    { name: "x", label: "X", run: () => go(`https://x.com/intent/tweet?text=${enc(text)}&url=${enc(url())}`) },
+  ];
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url());
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+        setOpen(false);
+      }, 1200);
+    } catch {
+      setOpen(false);
+    }
   };
   return (
-    <button type="button" onClick={share} className="font-bold text-cyan hover:text-ink">
-      {state === "copied" ? "Link copied" : state === "failed" ? "Share failed" : "Share ↗"}
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="rounded-full bg-cyan px-4 py-2 text-sm font-bold text-paper transition hover:bg-ink"
+      >
+        Share ↗
+      </button>
+      {open && (
+        <>
+          <button type="button" aria-label="Close share menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
+          <div role="menu" className="absolute bottom-full left-0 z-50 mb-2 rounded-2xl border border-edge bg-panel-2 p-3 shadow-xl">
+            <div className="flex gap-2">
+              {networks.map((n) => (
+                <button
+                  key={n.name}
+                  type="button"
+                  role="menuitem"
+                  aria-label={`Share on ${n.label}`}
+                  title={n.label}
+                  onClick={n.run}
+                  className="flex size-11 items-center justify-center rounded-full bg-paper-deep transition hover:scale-110"
+                >
+                  <BrandIcon name={n.name} label={n.label} />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={copy}
+              className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-cyan/10 hover:text-cyan"
+            >
+              {copied ? "Link copied ✓" : "Copy link"}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -84,31 +182,41 @@ export function ContradictionCard({
   contradiction: Contradiction;
   topic: Topic;
   checkedLabel: string;
+  /** Compact grid card. Without it, the large card on a card's own page. */
   stack?: boolean;
   sharePath?: string;
 }) {
   // A card is category, date, short question, two answers, share. A
   // contradiction that never became a short question gets no card.
   if (!c.shareable || !c.question || !c.answerA || !c.answerB) return null;
-  const bigA = c.answerA;
-  const bigB = c.answerB;
+  const large = !stack;
   return (
-    <article id={`card-${c.id}`} className="flex scroll-mt-6 flex-col gap-5 rounded-3xl border border-line bg-panel p-5 sm:p-7">
-      <header className="flex items-baseline justify-between gap-4 font-mono text-xs uppercase tracking-wider">
+    <article
+      id={`card-${c.id}`}
+      className={`flex scroll-mt-6 flex-col rounded-2xl border border-line bg-panel ${large ? "gap-5 p-6 sm:p-8" : "gap-3 p-4"}`}
+    >
+      <header
+        className={`flex items-baseline justify-between gap-3 font-mono uppercase tracking-wider ${large ? "text-xs" : "text-[10px]"}`}
+      >
         <span className="text-amber">
           {topic.charAt(0).toUpperCase() + topic.slice(1)}
-          {c.fromHint && <span className="ml-3 rounded-full bg-cyan/15 px-2 py-0.5 text-cyan">You suspected this</span>}
+          {c.fromHint && <span className="ml-2 rounded-full bg-cyan/15 px-2 py-0.5 text-cyan">You suspected this</span>}
         </span>
         <span className="shrink-0 text-ink-faint">{checkedLabel}</span>
       </header>
-      <p className="font-serif text-2xl leading-snug sm:text-3xl">{c.question}</p>
-      <div className={stack ? "grid gap-3" : "grid gap-3 md:grid-cols-2"}>
-        <Side tone="red" title={c.titleA} big={bigA} lang={c.langA} sectionUrl={c.sectionUrlA} />
-        <Side tone="cyan" title={c.titleB} big={bigB} lang={c.langB} sectionUrl={c.sectionUrlB} />
+      <p className={`font-serif leading-snug ${large ? "text-3xl sm:text-4xl" : "text-xl"}`}>{c.question}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <Side tone="red" title={c.titleA} big={c.answerA} lang={c.langA} sectionUrl={c.sectionUrlA} large={large} />
+        <Side tone="cyan" title={c.titleB} big={c.answerB} lang={c.langB} sectionUrl={c.sectionUrlB} large={large} />
       </div>
       {sharePath && (
-        <footer className="text-sm">
+        <footer className="flex items-center justify-between gap-3">
           <ShareButton card={c} path={sharePath} />
+          {!large && (
+            <a href={sharePath} className="text-xs text-ink-faint hover:text-cyan">
+              Card page
+            </a>
+          )}
         </footer>
       )}
     </article>
@@ -176,7 +284,7 @@ export function ResultView({ result, onCheckAgain }: { result: CheckResult; onCh
         </>
       )}
       {cards.length > 0 && (
-        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {cards.map((c) => (
             <ContradictionCard
               key={c.id}

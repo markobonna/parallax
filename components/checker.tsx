@@ -278,7 +278,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
         )}
 
         {!result && found.length > 0 && (
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {found.map((c) => (
               <ContradictionCard
                 key={c.id}

@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { readShares } from "./published";
 import { publishedDir } from "./store";
-import { cardHref, formatCheckedDate, isCard, RESEARCH_CHECKED_LABEL, RESEARCH_GROUP, topCards } from "./format";
+import { isCard } from "./format";
 import type { Contradiction } from "./types";
 
 /** A card ready to show anywhere: the contradiction, its own page, its date. */
@@ -12,31 +11,6 @@ export type SharedCard = {
   href: string;
   checkedLabel: string;
 };
-
-/**
- * Up to `limit` cards for the home page: cards from published live checks
- * first (newest first), then Stanford benchmark cards Ember confirmed.
- */
-export async function getExampleCards(limit = 3): Promise<SharedCard[]> {
-  "use cache";
-  const shares = await readShares();
-  const live = Object.values(shares)
-    .filter((r) => !!r && r.mode === "live")
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
-    .flatMap((r) =>
-      topCards(r.contradictions, 1).map((c) => ({
-        contradiction: c,
-        href: cardHref(r.id, c),
-        checkedLabel: formatCheckedDate(r.createdAt),
-      }))
-    );
-  const research = (await getResearch()).filter(isCard).map((c) => ({
-    contradiction: c,
-    href: cardHref(RESEARCH_GROUP, c),
-    checkedLabel: RESEARCH_CHECKED_LABEL,
-  }));
-  return [...live, ...research].slice(0, limit);
-}
 
 export type RawResearchItem = {
   claim_id?: string;

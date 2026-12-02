@@ -25,8 +25,8 @@ export function cardHref(group: string, c: Contradiction): string {
   return `/c/${group}/${c.id.replace(/^wclc:/, "")}`;
 }
 
-/** The Wikipedia snapshot Stanford's benchmark was built from. */
-export const RESEARCH_CHECKED_LABEL = "Sep 2025";
+/** The Wikipedia snapshot Stanford's benchmark was built from (frozen 1 November 2024). */
+export const RESEARCH_CHECKED_LABEL = "Nov 2024";
 export const RESEARCH_GROUP = "stanford";
 
 /** An article's page on Parallax mirrors Wikipedia: /wiki/Henry_Ford. */

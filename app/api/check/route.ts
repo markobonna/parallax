@@ -51,6 +51,11 @@ export async function POST(req: Request): Promise<Response> {
     forwarded?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip")?.trim() ||
     "local";
+  // The submit script (pnpm run submit) sends PARALLAX_SUBMIT_KEY to skip the
+  // per-visitor hourly limit. The total budget cap still applies.
+  const submitKey = process.env.PARALLAX_SUBMIT_KEY;
+  const trusted =
+    !!submitKey && req.headers.get("x-parallax-submit-key") === submitKey;
   const { store } = resolveStore();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -66,7 +71,7 @@ export async function POST(req: Request): Promise<Response> {
           fresh,
           hint,
           signal: req.signal,
-          ip,
+          ip: trusted ? null : ip,
           store,
           onEvent: send,
         });

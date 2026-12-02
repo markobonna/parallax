@@ -2,8 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Checker } from "@/components/checker";
+import { connection } from "next/server";
+
 import { ExampleCards } from "@/components/gallery";
-import { getExampleCards } from "@/lib/gallery";
+import { resolveStore } from "@/lib/services";
+import { getLatestCards } from "@/lib/share";
 
 function PageSketch({ tone, highlightRow }: { tone: "red" | "cyan"; highlightRow: number }) {
   const red = tone === "red";
@@ -43,8 +46,14 @@ const STATS = [
   },
 ];
 
+/** The six newest contradictions people found, read fresh on every visit. */
+async function LatestCards() {
+  await connection();
+  const { store } = resolveStore();
+  return <ExampleCards cards={await getLatestCards(6, store)} />;
+}
+
 export default async function Home() {
-  const examples = await getExampleCards(3);
   return (
     <>
       <section className="px-5 pb-12 pt-8 sm:px-10 sm:pt-14">
@@ -75,7 +84,9 @@ export default async function Home() {
         <Checker />
       </Suspense>
 
-      <ExampleCards cards={examples} />
+      <Suspense fallback={<div aria-hidden="true" className="min-h-[400px]" />}>
+        <LatestCards />
+      </Suspense>
 
       <section className="border-y border-line bg-paper/85 px-5 py-10 sm:px-10">
         <dl className="grid gap-8 sm:grid-cols-3">

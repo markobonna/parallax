@@ -45,3 +45,25 @@ export async function getExploreCards(store?: Store): Promise<SharedCard[]> {
   }));
   return [...live, ...research];
 }
+
+/**
+ * The home page's latest cards: the newest checks first, one card per
+ * article so no single article fills the row, then Stanford's if needed.
+ */
+export async function getLatestCards(limit: number, store?: Store): Promise<SharedCard[]> {
+  const entries = await readExploreIndex(store);
+  const out: SharedCard[] = [];
+  for (const e of entries.slice(0, limit * 3)) {
+    if (out.length >= limit) break;
+    const r = await getResult(e.id, store);
+    const top = r?.contradictions.filter(isCard).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))[0];
+    if (r && top) out.push({ contradiction: top, href: cardHref(r.id, top), checkedLabel: formatCheckedDate(r.createdAt) });
+  }
+  if (out.length < limit) {
+    const research = (await getResearch()).filter(isCard).slice(0, limit - out.length);
+    for (const c of research) {
+      out.push({ contradiction: c, href: cardHref(RESEARCH_GROUP, c), checkedLabel: RESEARCH_CHECKED_LABEL });
+    }
+  }
+  return out;
+}

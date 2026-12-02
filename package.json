@@ -16,7 +16,8 @@
     "score": "tsx scripts/score-cards.ts",
     "clashes": "tsx scripts/clash-stats.ts",
     "debug": "tsx scripts/debug.ts",
-    "probe-search": "tsx scripts/probe-search.ts"
+    "probe-search": "tsx scripts/probe-search.ts",
+    "submit": "tsx scripts/submit.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

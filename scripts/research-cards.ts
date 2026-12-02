@@ -1,37 +1,36 @@
 /**
- * Build the Stanford benchmark cards with the SAME path a live check uses:
- * our code looks for a clash (lib/clash.ts) and Muse Ember referees it. If
- * code finds nothing, Ember is never called. Every card goes through the
- * same gate (lib/card.ts).
+ * Turn Stanford's labeled contradictions into cards with the SAME verify step
+ * a live check uses (lib/model.ts verifyFact, Stanford's retrieve-and-verify):
+ * each claim is checked against Stanford's own evidence passages, flags at
+ * 0.6 get a second, more careful check, and every card passes the same
+ * word-for-word checks and card rules (lib/card.ts). Stanford's notes
+ * (label_reasoning) never reach the model.
  *
  *   pnpm run cards                      # plan and cost ceiling, no spend
- *   pnpm run cards -- --live --limit 20 # small first run (about 2 cents)
- *   pnpm run cards -- --live            # everything not yet done
- *   pnpm run cards -- --live --fresh    # redo all after a change
- *   --split tune|holdout                # only one half (see lib/card.ts splitFor)
- *
- * Nothing from Stanford's annotations (label_reasoning) reaches the model:
- * a real article has no such notes, so the benchmark must not either.
+ *   pnpm run cards -- --live            # every item not yet done
+ *   pnpm run cards -- --live --fresh    # redo all
+ *   --limit N, --split tune|holdout
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 import type { BenchmarkFile, BenchmarkItem } from "../lib/benchmark";
 import { checkCard, splitFor, type CardCheck } from "../lib/card";
-import { answerKindFor, findClashes, sentencesOf } from "../lib/clash";
 import { estimateCost, usageCostUsd } from "../lib/cost";
 import { emberModelId, type EmberUsage } from "../lib/ember";
 import { RESEARCH_CARDS_FILE, type ResearchCardEntry } from "../lib/gallery";
 import { BudgetError, Ledger } from "../lib/ledger";
-import { REFEREE_MAX_OUTPUT, refereeClash } from "../lib/model";
+import { CONFIRM_EFFORT, VERIFY_MAX_OUTPUT, VERIFY_THRESHOLD, verifyFact, type FactVerdict } from "../lib/model";
 import { estimateTokens } from "../lib/mock-ember";
 import { SpendGuard, budgetCapUsd, runCapUsd } from "../lib/pipeline";
-import { refereePrompt } from "../lib/prompts";
+import { verifyPrompt, type VerifyInput } from "../lib/prompts";
 import { resolveStore } from "../lib/services";
+import { quoteAppears } from "../lib/text";
 import { loadEnvFiles } from "./load-env";
 
 const BENCHMARK_PATH = "data/benchmark/wikicollide-all.json";
 const OUT_PATH = `data/published/${RESEARCH_CARDS_FILE}`;
-const MIN_CONFIDENCE = 0.5; // same bar as a live check
+/** Items checked at once. */
+const CONCURRENCY = 6;
 
 function flagValue(name: string, def: string): string {
   const args = process.argv.slice(2);
@@ -41,18 +40,6 @@ function flagValue(name: string, def: string): string {
   }
   return def;
 }
-
-type Candidate = {
-  path: "code" | "ember";
-  passageIndex: number;
-  quoteA: string;
-  quoteB: string;
-  confidence: number;
-  explanation: string;
-  inconsistencyType: string;
-  draft: { question: string; answerA: string; answerB: string };
-  card: CardCheck;
-};
 
 async function main(): Promise<void> {
   loadEnvFiles();
@@ -97,8 +84,8 @@ async function main(): Promise<void> {
     .filter((it) => !done[it.claim_id])
     .slice(0, limit);
 
-  // Worst case: three code clashes refereed per item.
-  const ceiling = todo.length * 3 * estimateCost(900, REFEREE_MAX_OUTPUT).usd;
+  // Worst case: every item verified and confirmed.
+  const ceiling = todo.length * (estimateCost(2500, VERIFY_MAX_OUTPUT).usd + estimateCost(2500, VERIFY_MAX_OUTPUT * 3).usd);
 
   const { store } = resolveStore();
   const totalCapUsd = budgetCapUsd();
@@ -110,7 +97,7 @@ async function main(): Promise<void> {
   console.log(
     `cards: ${todo.length} items to build (split ${split}), ${Object.keys(done).length} already done`
   );
-  console.log(`ceilingUsd: ${ceiling.toFixed(4)} (most runs spend well under this: judging stops at the first good card)`);
+  console.log(`ceilingUsd: ${ceiling.toFixed(4)} (most runs spend well under this: only flagged items get a second check)`);
   console.log(`remainingUsd: ${remainingUsd.toFixed(4)}`);
   if (!live) {
     console.log("cards: plan only. Re-run with --live to spend.");
@@ -155,102 +142,106 @@ async function main(): Promise<void> {
 
   let stopped = false;
   const failed: string[] = [];
-  for (const [n, item] of todo.entries()) {
-    let best: Candidate | null = null;
-    // Why each try was passed over, so a "not confirmed" can be diagnosed.
-    const misses: string[] = [];
-    try {
-      // 1. Our code looks for the clash; Ember only referees it.
-      const clashes = findClashes(
-        [{ text: item.claim_text, section: item.source.section, page: -1 }],
-        item.passages.flatMap((p, i) => sentencesOf(p.content ?? "").map((text) => ({ text, section: "", page: i }))),
-        { limit: 3, perPage: 3, perSentence: 3 }
-      );
-      for (const [k, c] of clashes.entries()) {
-        const passage = item.passages[c.b.page];
-        const input = {
-          titleA: item.source.title,
-          sentenceA: c.a.text,
-          valueA: c.valueA.text,
-          titleB: passage.title,
-          sentenceB: c.b.text,
-          valueB: c.valueB.text,
-        };
-        const verdict = await call(`cards-${item.claim_id}-ref-${k}`, refereePrompt(input), REFEREE_MAX_OUTPUT, () =>
-          refereeClash({ ...input, cacheKey: `cards_${item.claim_id}` }).then((r) => ({ value: r.verdict, usage: r.usage }))
-        );
-        if (verdict === null) {
-          stopped = true;
-          break;
-        }
-        const label = `code clash ${c.valueA.text} vs ${c.valueB.text}`;
-        if (!verdict.sameQuestion || verdict.confidence < MIN_CONFIDENCE) {
-          misses.push(`${label}: Ember said not the same question`);
-          continue;
-        }
-        const draft = { question: verdict.question, answerA: c.valueA.text, answerB: c.valueB.text };
-        const card = checkCard({ ...draft, answerKind: answerKindFor(c.valueA.kind) }, c.a.text, c.b.text);
-        if (!card.shareable) {
-          misses.push(`${label}: ${card.problems.join("; ")}`);
-          continue;
-        }
-        best = {
-          path: "code",
-          passageIndex: c.b.page,
-          quoteA: c.a.text,
-          quoteB: c.b.text,
-          confidence: verdict.confidence,
-          explanation: "",
-          inconsistencyType: c.valueA.kind === "number" || c.valueA.kind === "ordinal" ? "Numerical" : "Temporal",
-          draft,
-          card,
-        };
-        break;
-      }
-      if (stopped) break;
+  let saving = Promise.resolve();
+  const saveSoon = () => (saving = saving.then(save));
+  let finished = 0;
 
-      done[item.claim_id] = best
-        ? {
-            found: true,
-            split: splitFor(item.claim_id),
-            path: best.path,
-            passageIndex: best.passageIndex,
-            quoteA: best.quoteA,
-            quoteB: best.quoteB,
-            question: best.card.question,
-            answerA: best.card.answerA,
-            answerB: best.card.answerB,
-            ...(best.card.answerKind ? { answerKind: best.card.answerKind } : {}),
-            shareable: best.card.shareable,
-            problems: best.card.problems,
-            confidence: best.confidence,
-            explanation: best.explanation,
-            inconsistencyType: best.inconsistencyType,
-            ...(best.card.shareable ? {} : { draft: best.draft }),
-            misses,
-          }
-        : {
-            found: false,
-            split: splitFor(item.claim_id),
-            shareable: false,
-            problems: ["Ember did not confirm a quoted contradiction in any passage"],
-            misses,
-          };
-      await save();
-      const e = done[item.claim_id];
-      console.log(
-        `[${n + 1}/${todo.length}] ${item.claim_id} ${!e.found ? "not confirmed" : e.shareable ? `[${e.path}] "${e.question}" ${e.answerA} ≠ ${e.answerB}` : `found, not shareable (${e.problems.join("; ")})`}  $${spent.toFixed(4)}`
-      );
-    } catch (e) {
-      if (e instanceof BudgetError) {
-        stopped = true;
-        break;
-      }
-      // One bad item must not lose the run; re-running resumes from the saved file.
-      console.error(`cards: ${item.claim_id} failed (${e instanceof Error ? e.message : e}), continuing.`);
-      failed.push(item.claim_id);
+  const one = async (item: BenchmarkItem) => {
+    const passages = item.passages
+      .map((p, i) => ({ i, title: p.title, text: (p.content ?? "").replace(/\s+/g, " ").trim() }))
+      .filter((p) => p.text.length > 0);
+    const input: VerifyInput = {
+      title: item.source.title,
+      fact: item.claim_text,
+      sentence: item.claim_text,
+      passages: passages.map((p, k) => ({ n: k + 1, title: p.title, text: p.text })),
+    };
+    const misses: string[] = [];
+    const first = await call<FactVerdict>(`cards-${item.claim_id}`, verifyPrompt(input), VERIFY_MAX_OUTPUT, () =>
+      verifyFact({ ...input, cacheKey: `cards_${item.claim_id}` }).then((r) => ({ value: r.verdict, usage: r.usage }))
+    );
+    if (first === null) {
+      stopped = true;
+      return;
     }
-  }
+    let verdict: FactVerdict | null = null;
+    if (first.score < VERIFY_THRESHOLD) {
+      misses.push(`Ember scored ${first.score}: ${first.analysis.slice(0, 200)}`);
+    } else {
+      const second = await call<FactVerdict>(`cards-${item.claim_id}-confirm`, verifyPrompt(input), VERIFY_MAX_OUTPUT * 3, () =>
+        verifyFact({ ...input, cacheKey: `cards_${item.claim_id}_c`, effort: CONFIRM_EFFORT }).then((r) => ({
+          value: r.verdict,
+          usage: r.usage,
+        }))
+      );
+      if (second === null) {
+        stopped = true;
+        return;
+      }
+      if (second.score < VERIFY_THRESHOLD) misses.push(`second check scored ${second.score}: ${second.analysis.slice(0, 200)}`);
+      else verdict = first;
+    }
+    const passage = verdict ? passages[verdict.passage - 1] : undefined;
+    let card: CardCheck | null = null;
+    if (verdict && !passage) misses.push(`no passage #${verdict.passage}`);
+    if (verdict && passage) {
+      if (!quoteAppears(verdict.quoteB, passage.text)) misses.push(`quote not word for word in passage: ${verdict.quoteB.slice(0, 120)}`);
+      else card = checkCard({ question: verdict.question, answerA: verdict.answerA, answerB: verdict.answerB }, item.claim_text, verdict.quoteB);
+    }
+    const found = !!(verdict && passage && card);
+    done[item.claim_id] = found
+      ? {
+          found: true,
+          split: splitFor(item.claim_id),
+          path: "ember",
+          passageIndex: passage!.i,
+          quoteA: item.claim_text,
+          quoteB: verdict!.quoteB,
+          question: card!.question,
+          answerA: card!.answerA,
+          answerB: card!.answerB,
+          shareable: card!.shareable,
+          problems: card!.problems,
+          confidence: verdict!.score,
+          explanation: verdict!.analysis,
+          inconsistencyType: item.inconsistency_type ?? "Other",
+          ...(card!.shareable ? {} : { draft: { question: verdict!.question, answerA: verdict!.answerA, answerB: verdict!.answerB } }),
+          misses,
+        }
+      : {
+          found: false,
+          split: splitFor(item.claim_id),
+          shareable: false,
+          problems: ["Ember did not confirm a quoted contradiction"],
+          misses,
+        };
+    saveSoon();
+    finished += 1;
+    const e = done[item.claim_id];
+    console.log(
+      `[${finished}/${todo.length}] ${item.claim_id} ${!e.found ? "not confirmed" : e.shareable ? `"${e.question}" ${e.answerA} ≠ ${e.answerB}` : `found, no card (${e.problems.join("; ")})`}  $${spent.toFixed(4)}`
+    );
+  };
+
+  let next = 0;
+  const worker = async () => {
+    while (next < todo.length && !stopped) {
+      const item = todo[next++];
+      try {
+        await one(item);
+      } catch (e) {
+        if (e instanceof BudgetError) {
+          stopped = true;
+          return;
+        }
+        // One bad item must not lose the run; re-running resumes from the saved file.
+        console.error(`cards: ${item.claim_id} failed (${e instanceof Error ? e.message : e}), continuing.`);
+        failed.push(item.claim_id);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  await saving;
   await save();
   console.log(
     `cards (live): spent $${spent.toFixed(4)}${stopped ? " (stopped: budget)" : ""}` +
