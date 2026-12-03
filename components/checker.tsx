@@ -359,7 +359,7 @@ function CheckerInner({ initialUrl, freshFirst }: { initialUrl: string; freshFir
 
         {result && (
           <div className="mt-8">
-            <ResultView result={result} onCheckAgain={() => run(true)} />
+            <ResultView result={result} onCheckAgain={() => run(true)} celebrate />
             {result.cached && topCards(result.contradictions).length > 0 && (
               <button type="button" onClick={() => run(true)} className="mt-6 text-sm text-ink-faint underline hover:text-ink">
                 Saved check from {formatCheckedDate(result.createdAt)}. Check again on today&apos;s Wikipedia

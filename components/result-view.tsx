@@ -271,13 +271,23 @@ export function ContradictionCard({
   );
 }
 
-export function ResultView({ result, onCheckAgain }: { result: CheckResult; onCheckAgain?: () => void }) {
+export function ResultView({
+  result,
+  onCheckAgain,
+  celebrate,
+}: {
+  result: CheckResult;
+  onCheckAgain?: () => void;
+  /** Confetti at the end of a check, whatever it found. Without it, only when the article holds up. */
+  celebrate?: boolean;
+}) {
   const againHref = `/?url=${encodeURIComponent(result.article.url)}&fresh=1#check`;
   const button = "inline-block rounded-full px-6 py-3 font-bold";
   const cards = topCards(result.contradictions);
   const checked = formatCheckedDate(result.createdAt);
   return (
     <div>
+      {(celebrate ?? cards.length === 0) && <Confetti />}
       <h2 className="font-serif text-5xl leading-none sm:text-6xl">
         {cards.length === 0 ? (
           <>
@@ -303,7 +313,6 @@ export function ResultView({ result, onCheckAgain }: { result: CheckResult; onCh
       )}
       {cards.length === 0 && (
         <>
-          <Confetti />
           <p className="mt-5 font-serif text-3xl text-cyan sm:text-4xl">
             Yay! No contradictions found in this Wikipedia article.
           </p>

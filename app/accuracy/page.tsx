@@ -1,9 +1,10 @@
 /**
  * Frontier Research: the pitch. Why Parallax is frontier tech, in fixed text.
- * No live data is read here. Every number is from the CLAIRE paper or Muse
- * Ember's published pricing, except PARALLAX_AUROC, which is written in by
- * hand once `pnpm run eval -- --live` has measured it.
+ * Every number is from the CLAIRE paper or Muse Ember's published pricing,
+ * except the pipeline strip (counted live from committed research-cards.json)
+ * and PARALLAX_AUROC, written in by hand once `pnpm run eval -- --live` runs.
  */
+import { getFunnelCounts } from "@/lib/gallery";
 
 const STANFORD_AUROC = 75.1;
 /** Parallax's measured WikiCollide AUROC. Null until measured; never estimated. */
@@ -45,7 +46,8 @@ const STEPS = [
   },
 ];
 
-export default function FrontierResearchPage() {
+export default async function FrontierResearchPage() {
+  const funnel = await getFunnelCounts();
   return (
     <div className="px-5 sm:px-10">
       <section className="pb-6 pt-10">
@@ -94,6 +96,28 @@ export default function FrontierResearchPage() {
             </dt>
           </div>
         </dl>
+      </section>
+
+      <section className="py-8">
+        <h2 className="font-serif text-4xl leading-tight">What survives our own pipeline</h2>
+        <p className="mt-2 max-w-2xl text-ink-soft">
+          Stanford&apos;s inconsistent items, re-verified by us. Most candidates fail somewhere;
+          only the survivors reach the feed. Counted from the committed data, not typed in.
+        </p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-3xl border border-line bg-panel p-6">
+            <p className="font-mono text-4xl font-semibold">{funnel.items}</p>
+            <p className="mt-2 leading-relaxed text-ink-soft">benchmark items in</p>
+          </div>
+          <div className="rounded-3xl border border-line bg-panel p-6">
+            <p className="font-mono text-4xl font-semibold text-cyan">{funnel.found}</p>
+            <p className="mt-2 leading-relaxed text-ink-soft">confirmed against a specific passage, both quotes verified</p>
+          </div>
+          <div className="rounded-3xl border border-line bg-panel p-6">
+            <p className="font-mono text-4xl font-semibold text-ember-soft">{funnel.shareable}</p>
+            <p className="mt-2 leading-relaxed text-ink-soft">clean enough to show as cards — the feed</p>
+          </div>
+        </div>
       </section>
 
       <section className="py-12">

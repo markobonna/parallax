@@ -128,6 +128,17 @@ async function readResearchCards(): Promise<Record<string, ResearchCardEntry>> {
   }
 }
 
+/** Honest pipeline counts for the accuracy page, from committed data. */
+export async function getFunnelCounts(): Promise<{ items: number; found: number; shareable: number }> {
+  "use cache";
+  const entries = Object.values(await readResearchCards());
+  return {
+    items: entries.length,
+    found: entries.filter((e) => e.found).length,
+    shareable: entries.filter((e) => e.found && e.shareable).length,
+  };
+}
+
 /** Stanford-labeled contradictions as feed cards (never live-verified). */
 export async function getResearch(): Promise<Contradiction[]> {
   "use cache";
